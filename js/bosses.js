@@ -25,13 +25,13 @@ const BOSS_LOOK = (() => {
       mouth(c, H, e) { grin(c, H, { w: 42, y: e === 'angry' ? 66 : 56, cv: e === 'angry' ? -9 : 13, h: e === 'happy' ? 30 : 20, n: 8, tooth: i => i === 2 ? null : i === 5 ? '#ffc51f' : '#fff6d8' }); return true; },
       build(g, Z, m) { g.add(Z.nose([[0, 20, 90], [0, 2, 110], [0, -20, 130], [0, -44, 122]], 15, 13, m, { root: .7 }), Z.oval(9, 8, 10, m, -13, -30, 100, 3), Z.oval(9, 8, 10, m, 13, -30, 100, 3), Z.ball(5, '#7a3f1c', 10, -8, 118, 2)); const p = new Z.T.Group(); p.add(Z.lock([[0, 4, 0], [3, -20, 8], [-4, -58, 8], [8, -112, 0]], 13, 8, Z.hair('#c98a12'), { root: .8 })); p.position.set(0, -98, 66); g.add(p); Z.talisman(g); }
     },
-    /* 2 華雄：刺蝟武將。豆豆眼加刀疤、黑鼻頭長吻、兩根上翹獠牙 */
+    /* 2 華雄：關西猛將。方臉粗眉、眼上刀疤、寬鼻、絡腮鬍 */
     huaxiong: {
-      skin: '#c67a4e', cape: '#ff8787', colors: ['#a8322a', '#6b2f1c'], brow: '#5a1712', head: { jaw: -.12, cheek: 2.6, chin: .2, wx: 1.06 }, eye: [17, 13, 12, 9], ir: 8.5, ex: 42, sclera: '#ffe9c4', iris: '#d42a1a',
+      skin: '#d99a68', cape: '#ff8787', colors: ['#a8322a', '#6b2f1c'], brow: '#5a1712', head: { jaw: -.12, cheek: 1.2, chin: .9, wx: 1.04 }, eye: [21, 13, 10, 6], ir: 8.5, ex: 38, sclera: '#fffdf8', iris: '#7a3b1e',
       brows: FLAME, noBlush: 1,
-      paint(c, H) { blob(c, H.rgba(Art.shadeHex(H.skin, .45), .9), 0, 58, 47, 38); H.line([-66, -26, -44, 8, -30, 38], 6, '#8c2f22'); [[-60, -14], [-49, 4], [-38, 22]].forEach(([x, y]) => H.line([x - 9, y + 5, x, y, x + 9, y - 6], 3, '#8c2f22')); LEFT.forEach(s => [0, 1, 2].forEach(i => blob(c, H.dk, s * (22 + i * 8), 50 + (i % 2) * 8, 2, 2))); },
-      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 30, y: 62, cv: 8, h: 20, n: 6 }), true; flat(c, H, [-33, 74, 0, e === 'angry' ? 56 : 66, 33, 74]); return true; },
-      build(g, Z, m) { const snout = Z.cm(Art.shadeHex('#c67a4e', .32)); g.add(Z.oval(27, 20, 27, snout, 0, -36, 92, 3), Z.oval(17, 13, 13, '#2a1a24', 0, -24, 116, 3), Z.oval(5, 3.4, 3, '#ffffff', -5, -19, 127, 0)); LEFT.forEach(s => g.add(Z.fang([[s * 27, -76, 80], [s * 33, -62, 96], [s * 32, -44, 100]], 8))); LEFT.forEach(s => { const e = Z.oval(24, 26, 10, m, s * 84, 58, 34, 3); e.add(Z.oval(.6, .6, .5, '#7a2f22', 0, 0, .7, 0)); g.add(e); }); }
+      paint(c, H) { H.rg(0, 76, 62, 'rgba(90,30,20,1)', .42, .55); H.line([-60, -34, -46, 2, -44, 36], 5, '#a8503a'); [[-56, -14], [-47, 24]].forEach(([x, y]) => H.line([x - 7, y + 3, x, y, x + 7, y - 4], 2.6, '#a8503a')); LEFT.forEach(s => { H.line([s * 21, 38, s * 36, 46, s * 38, 58], 2.6, H.dk); H.line([s * 20, 27, s * 36, 34, s * 52, 25], 2, H.dk); }); H.line([-5, -34, -8, -26, -5, -19], 2.4, H.dk); H.line([5, -34, 8, -26, 5, -19], 2.4, H.dk); },
+      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 31, y: 56, cv: 9, h: 20, n: 7 }), true; if (e === 'angry') return grin(c, H, { w: 29, y: 64, cv: -5, h: 17, n: 7 }), true; flat(c, H, [-24, 68, 0, 58, 24, 68]); H.line([-9, 77, 0, 79, 9, 77], 2, H.dk); return true; },
+      build(g, Z, m) { g.add(Z.oval(12, 20, 13, m, 0, -10, 92, 0), Z.oval(21, 12, 15, m, 0, -28, 97, 3), Z.oval(4.5, 3, 3, '#6b3320', -8, -36, 109, 0), Z.oval(4.5, 3, 3, '#6b3320', 8, -36, 109, 0)); const h = Z.hair('#6b1f18'); for (let i = -4; i <= 4; i++) { const a = i / 4 * 1.25, x = Math.sin(a) * 88, z = Math.cos(a) * 82, y = -84 + Math.abs(i) * 13; g.add(Z.lock([[x * .95, y, z - 6], [x * 1.08, y - 22, z + 7], [x * 1.05, y - 50 + Math.abs(i) * 5, z + 2]], 15, 8, h, { root: .85, ink: 3 })); } }
     },
     /* 3 呂布：鬼神。黑眼白紅瞳、額紋、刀鋒鼻、尖牙冷笑、雉雞翎金冠 */
     lubu: {
@@ -75,29 +75,30 @@ const BOSS_LOOK = (() => {
       mouth(c, H, e) { const y = 54, h = 28, w = e === 'happy' ? 42 : 36; c.beginPath(); c.roundRect(-w, y, w * 2, h, 5); const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#f4f9ff'); g.addColorStop(.5, '#9fb3c8'); g.addColorStop(1, '#dfe9f4'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.8; c.stroke(); c.lineWidth = 2; c.beginPath(); c.moveTo(-w, y + h / 2); c.lineTo(w, y + h / 2); for (let i = 1; i < 6; i++) { const x = -w + w * 2 * i / 6; c.moveTo(x, y); c.lineTo(x, y + h); } c.stroke(); return true; },
       build(g, Z, m) { g.add(Z.oval(31, 14, 17, m, 0, -31, 96, 3), Z.oval(19, 15, 17, m, 0, -22, 100, 3), Z.oval(5, 3.4, 3, '#5a2a1c', -11, -40, 110, 0), Z.oval(5, 3.4, 3, '#5a2a1c', 11, -40, 110, 0)); const b = Z.box(44, 14, 8, '#fff0d8', 0, -12, 116, 2.4); b.rotation.x = -.4; g.add(b); LEFT.forEach(s => g.add(Z.cyl(10, 22, Z.STEEL(), s * 106, -34, 6, 3))); }
     },
-    /* 8 夏侯恩：愛現的小跟班。鬥雞眼、雀斑、鼻涕、大暴牙、寶劍髮型 */
+    /* 8 夏侯恩：愛現的年輕跟班。雀斑、臉上貼布、得意的歪嘴笑、一點鼻水 (台詞會提到) */
     xiahouen: {
-      skin: '#ffd2a6', cape: '#8ce99a', colors: ['#2f9e6e', '#5b8e7d', '#86c232'], brow: '#1c4a36', head: { jaw: .12, cheek: 3, chin: .2 }, eye: [25, 30, 27, 0], ir: 9, ex: 32, sclera: '#ffffff', iris: '#4a8f4a', cross: 1,
-      brows: brow(() => [[-9, -14], [6, -26, 20, -14], [6, -16, -9, -14]]),
-      paint(c, H) { LEFT.forEach(s => [[52, 46], [62, 40], [70, 50], [60, 54]].forEach(([x, y]) => blob(c, '#c9743a', s * x, y, 2.8, 2.4))); },
-      mouth(c, H, e) { if (e === 'happy') H.inside(() => { c.beginPath(); c.moveTo(-28, 56); c.quadraticCurveTo(0, 62, 28, 56); c.quadraticCurveTo(22, 96, 0, 96); c.quadraticCurveTo(-22, 96, -28, 56); c.closePath(); }, 0, 1); else flat(c, H, [-24, e === 'angry' ? 68 : 60, 0, e === 'angry' ? 54 : 66, 24, e === 'angry' ? 68 : 60]); c.fillStyle = '#fffdf4'; c.strokeStyle = INK; c.lineWidth = 2.8; [-13, 0].forEach(x => { c.beginPath(); c.roundRect(x, 60, 13, 23, 3); c.fill(); c.stroke(); }); return true; },
-      build(g, Z, m) { g.add(Z.ball(12, Z.cm('#ff9d86'), 0, -27, 101, 3)); const sn = new Z.T.Mesh(new Z.T.SphereGeometry(1, 18, 14), new Z.T.MeshToonMaterial({ color: '#a8f0d8', transparent: true, opacity: .85 })); sn.scale.set(7, 15, 6); sn.position.set(9, -46, 104); g.add(sn); const pl = Z.box(34, 13, 5, '#f7c98f', -62, -48, 66, 2.4); pl.rotation.set(0, -.7, .4); g.add(pl); }
+      skin: '#ffd2a6', cape: '#8ce99a', colors: ['#2f9e6e', '#5b8e7d', '#86c232'], brow: '#1c4a36', head: { jaw: .3, cheek: 1, chin: .5 }, eye: [21, 24, 17, 2], ir: 12.5, ex: 37, sclera: '#ffffff', iris: '#3f8f5a',
+      brows: brow(t => [[-20, t * .5 + 1], [4, -20, 27, -7], [5, -10, -20, t * .5 + 8]]),
+      paint(c, H) { LEFT.forEach(s => [[50, 38], [60, 34], [67, 42], [57, 45]].forEach(([x, y]) => blob(c, '#d08a50', s * x, y, 2.2, 1.9))); },
+      mouth(c, H, e) { if (e === 'happy') return false; if (e === 'angry') return grin(c, H, { w: 24, y: 64, cv: -4, h: 13, n: 6 }), true; H.line([-17, 62, 6, 75, 25, 54], 4, INK); H.line([23, 50, 29, 52, 29, 58], 2.4, H.dk); return true; },
+      build(g, Z, m) { g.add(Z.nose([[0, 14, 90], [0, -4, 100], [0, -20, 113], [0, -29, 102]], 9, 10, m, { root: .6 })); const sn = new Z.T.Mesh(new Z.T.SphereGeometry(1, 16, 12), new Z.T.MeshToonMaterial({ color: '#a8f0d8', transparent: true, opacity: .85 })); sn.scale.set(4, 9, 4); sn.position.set(6, -40, 102); g.add(sn); const pl = Z.box(30, 11, 4, '#f7c98f', -64, -46, 67, 2.2); pl.rotation.set(0, -.7, .4); g.add(pl); }
     },
-    /* 9 蔡瑁：水軍都督。凸魚眼、沒有鼻樑、厚魚唇、鯰魚鬚、鱗片、浪花頭 */
+    /* 9 蔡瑁：精明的水軍都督。半瞇眼、長直鼻、兩撇細長鬍、山羊鬍 */
     caimao: {
-      skin: '#b8cfa8', cape: '#66d9e8', colors: ['#1f8fc4', '#1a6fb0', '#26b3a6', '#1f8fc4'], brow: '#134a68', head: { jaw: .02, cheek: 3.4, chin: -.4, wx: 1.08 }, eye: [24, 28, 26, -4], ir: 11, ex: 52, sclera: '#fff6c9', iris: '#e0862a', noBlush: 1,
-      brows(c) { c.globalAlpha = 0; },
-      paint(c, H) { c.strokeStyle = '#6f9a86'; c.lineWidth = 2.4; LEFT.forEach(s => [[66, 52], [80, 52], [73, 63], [59, 63], [66, 74], [80, 40]].forEach(([x, y]) => { c.beginPath(); c.arc(s * x, y, 7, 0, Math.PI); c.stroke(); })); [-22, 0, 22].forEach(x => { c.beginPath(); c.arc(x, -58, 9, 0, Math.PI); c.stroke(); }); LEFT.forEach(s => H.line([s * 5, 30, s * 9, 36, s * 6, 42], 4, '#4a6a58')); },
-      mouth(c, H, e) { const y = 68, op = e === 'happy' ? 15 : e === 'angry' ? 11 : 5; c.beginPath(); c.ellipse(0, y, 44, 13 + op, 0, 0, TAU); c.fillStyle = '#ff8f7a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.6; c.stroke(); c.beginPath(); c.moveTo(-33, y + 5); c.quadraticCurveTo(0, y - op * 1.5, 33, y + 5); c.quadraticCurveTo(0, y + op * 1.5 + 3, -33, y + 5); c.closePath(); c.fillStyle = '#5a1420'; c.fill(); c.lineWidth = 2.6; c.stroke(); H.line([-20, y - 9 - op * .6, 0, y - 15 - op * .5, 16, y - 10 - op * .6], 3, '#ffd0c4'); return true; },
-      build(g, Z) { const w = Z.cm('#5f8f7c'); LEFT.forEach(s => { g.add(Z.lock([[s * 38, -52, 84], [s * 78, -40, 96], [s * 118, -70, 84], [s * 150, -48, 66]], 6, 5, w, { n: 16, root: 1, ink: 2.6 }), Z.lock([[s * 28, -90, 72], [s * 52, -116, 84], [s * 84, -122, 80], [s * 100, -146, 66]], 5, 4, w, { n: 14, root: 1, ink: 2.6 })); [0, 1, 2].forEach(i => g.add(Z.lock([[s * 100, -8 - i * 12, -4], [s * 122, 14 - i * 22, -14], [s * 146, 32 - i * 34, -22]], 13, 4, Z.cm('#3fa7a0'), { root: .9, ink: 3 }))); }); }
+      skin: '#e8b98c', cape: '#66d9e8', colors: ['#1f8fc4', '#1a6fb0', '#26b3a6', '#1f8fc4'], brow: '#134a68', head: { jaw: .46, cheek: .5, chin: 1.5, wx: .98 }, eye: [23, 11, 11, 3], ir: 9, ex: 37, sclera: '#fffdf4', iris: '#2f7f9e', noBlush: 1,
+      brows: brow(t => [[-22, t * .7 + 1], [2, -17, 30, -10], [4, -9, -22, t * .7 + 7]]),
+      paint(c, H) { LEFT.forEach(s => { H.rg(s * 37, 24, 22, 'rgba(110,60,40,1)', .4, .5); H.line([s * 21, 27, s * 37, 34, s * 53, 24], 2.2, H.dk); H.line([s * 27, 44, s * 41, 54, s * 40, 70], 2.4, H.dk); }); H.line([-22, -58, 0, -62, 22, -58], 2, H.dk); },
+      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 26, y: 60, cv: 7, h: 16, n: 7 }), true; if (e === 'angry') return grin(c, H, { w: 23, y: 68, cv: -4, h: 13, n: 6 }), true; H.line([-16, 66, 4, 74, 22, 60], 4, INK); H.line([-4, 78, 4, 80, 11, 77], 2, H.dk); return true; },
+      build(g, Z, m) { g.add(Z.nose([[0, 24, 88], [0, 0, 103], [0, -24, 119], [0, -35, 103]], 9, 11, m, { root: .75 })); const h = Z.hair('#134a68'); LEFT.forEach(s => g.add(Z.lock([[s * 3, -44, 100], [s * 26, -49, 101], [s * 52, -66, 88], [s * 62, -96, 78], [s * 74, -112, 72]], 5.5, 5, h, { n: 16, root: .9, ink: 2.6 }))); [-1, 0, 1].forEach(i => g.add(Z.lock([[i * 6, -95, 76], [i * 9, -120, 82], [i * 4, -152 + Math.abs(i) * 14, 74]], 7, 5, h, { root: .9, ink: 2.6 }))); }
     },
-    /* 10 馬超：銀獅。貓眼、獅鼻、ω 嘴尖牙、臉部紋飾、獅耳 */
+    /* 10 馬超：錦馬超。俊臉劍眉、藍眼、高鼻、臉頰淺疤、銀額當 */
     machao: {
-      skin: '#f0b98a', cape: '#dee2e6', colors: ['#dfe6ee', '#f2c14e', '#b9c7d8', '#e8a04a'], brow: '#5b6a7c', head: { jaw: .26, cheek: 2, chin: .8 }, eye: [25, 20, 13, 9], ir: 13, sclera: '#fff7da', iris: '#f0a81c', slit: 1, liner: 1,
+      skin: '#f3c49c', cape: '#dee2e6', colors: ['#dfe6ee', '#f2c14e', '#b9c7d8', '#e8a04a'], brow: '#5b6a7c', head: { jaw: .52, cheek: .3, chin: 1.3 }, eye: [25, 19, 13, 8], ir: 12, sclera: '#ffffff', iris: '#2f7fc4', noBlush: 1,
       brows: FLAME,
-      paint(c, H) { blob(c, 'rgba(255,248,232,.85)', 0, 58, 36, 27); LEFT.forEach(s => { [[36, 70], [48, 82], [60, 92]].forEach(([y0], i) => tri(c, '#b4552a', [s * 94, y0 - 4], [s * (62 - i * 3), y0 + 2], [s * 92, y0 + 6])); tri(c, '#b4552a', [s * 8, -52], [s * 30, -72], [s * 14, -46]); }); tri(c, '#b4552a', [0, -40], [-7, -62], [0, -82], [7, -62]); },
-      mouth(c, H, e) { if (e === 'happy' || e === 'angry') { grin(c, H, { w: 31, y: 62, cv: e === 'angry' ? -2 : 7, h: 25, n: 7, fang: [[-20, 17], [20, 17]] }); return true; } H.line([-28, 56, -14, 78, 0, 58], 4.2, INK); H.line([28, 56, 14, 78, 0, 58], 4.2, INK); LEFT.forEach(s => { c.beginPath(); c.moveTo(s * 12, 68); c.lineTo(s * 21, 66); c.lineTo(s * 16, 81); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }); return true; },
-      build(g, Z, m) { g.add(Z.oval(17, 25, 15, m, 0, -14, 88, 0), Z.oval(17, 11, 11, '#7a3526', 0, -34, 106, 3), Z.oval(5, 3, 3, '#ffffff', -6, -29, 115, 0)); LEFT.forEach(s => { const e = Z.oval(25, 22, 13, Z.cm('#e2b35c'), s * 74, 84, 34, 4); e.rotation.z = -s * .7; e.add(Z.oval(.6, .55, .6, '#6b3a2a', 0, -.05, .62, 0)); g.add(e); [0, 1].forEach(i => g.add(Z.limb(Z.V(s * 28, -46 - i * 9, 94), Z.V(s * 88, -36 - i * 18, 92), 1.6, '#ffffff'))); }); }
+      paint(c, H) { LEFT.forEach(s => H.rg(s * 40, -4, 28, 'rgba(120,40,50,1)', .32, .55)); H.line([44, 36, 56, 44, 72, 46], 4, '#c9785a'); H.line([-4, -33, -7, -26, -4, -20], 2.2, H.dk); H.line([4, -33, 7, -26, 4, -20], 2.2, H.dk); },
+      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 27, y: 57, cv: 8, h: 18, n: 7 }), true; if (e === 'angry') return grin(c, H, { w: 26, y: 66, cv: -6, h: 16, n: 7 }), true; flat(c, H, [-18, 66, 2, 60, 19, 66]); H.line([-7, 74, 1, 76, 9, 74], 2, H.dk); return true; },
+      build(g, Z, m) { g.add(Z.nose([[0, 26, 88], [0, 2, 102], [0, -22, 116], [0, -32, 101]], 8, 10, m, { root: .8 })); },
+      hat(g, Z) { const st = Z.STEEL(); LEFT.forEach(s => g.add(Z.lock([[s * 86, 38, 50], [s * 50, 52, 84], [0, 48, 99]], 9, 5, st, { root: 1, ink: 3 }))); g.add(Z.plate([[-15, 0], [0, 24], [15, 0], [0, -16]], 6, st, 3)); const p = g.children[g.children.length - 1]; p.position.set(0, 48, 101); g.add(Z.oval(6, 8, 5, '#e8392f', 0, 50, 107, 2)); }
     },
     /* 11 夏侯淵：神射鷹眼。一眼瞄準、鷹鉤嘴鼻、嘴裡咬箭、鷹翼髮 */
     xiahouyuan: {

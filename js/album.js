@@ -4,7 +4,7 @@ const styleOf = id => STYLES.find(s => s.id === id);
 Object.assign(Game, {
   rollStyle(q, ok) { // 全部剃光：依稀有度抽；沒失誤才抽得到稀有，這位客人被一刀剪 7 撮以上機率更高
     const big = Math.max(q.bestN || 0, this.stroke ? this.stroke.n : 0) >= STYLE_RULE.bigCut, w = STYLE_RULE[!ok ? 'poor' : big ? 'great' : 'good']; let n = Math.random() * (w[0] + w[1] + w[2]), k = 1; while (k < 3 && (n -= w[k - 1]) >= 0) k++;
-    return pick(STYLES.filter(s => s.fin != null && s.rar === k));
+    const L = STYLES.filter(s => s.fin != null && s.rar === k), N = L.filter(s => !Save.d.album[s.id]); return pick(N.length && Math.random() < STYLE_RULE.fresh ? N : L); // 款式多，所以一半機率直接給還沒收集的
   },
   award(q) {
     const r = this.run, ok = !q.scar && (q.boss || q.mood === this.moodMax()); let s;
@@ -25,7 +25,7 @@ Object.assign(UI, {
   album() {
     const a = Save.d.album, n = STYLES.filter(s => a[s.id]).length;
     this.show(`${this.head('髮型圖鑑', 'hub')}<div class="prog"><b>已收集 ${n}/${STYLES.length}</b><span><i style="width:${n / STYLES.length * 100}%"></i></span></div>
-    <div class="album">${STYLES.map(s => `<button class="style ${a[s.id] ? 'r' + s.rar : 'lock'}" data-go="style:${s.id}">${a[s.id] ? `<canvas data-style="${s.id}" aria-hidden="true"></canvas>` : '<span class="q" data-raw>?</span>'}${this.rar(s.rar)}<b>${a[s.id] ? s.name : '未收集'}</b>${Save.d.albumNew.includes(s.id) ? '<em data-raw>NEW</em>' : ''}</button>`).join('')}</div>`, 'albumpage');
+    <div class="album">${[...STYLES].sort((x, y) => x.rar - y.rar).map(s => `<button class="style ${a[s.id] ? 'r' + s.rar : 'lock'}" data-go="style:${s.id}">${a[s.id] ? `<canvas data-style="${s.id}" aria-hidden="true"></canvas>` : '<span class="q" data-raw>?</span>'}${this.rar(s.rar)}<b>${a[s.id] ? s.name : '未收集'}</b>${Save.d.albumNew.includes(s.id) ? '<em data-raw>NEW</em>' : ''}</button>`).join('')}</div>`, 'albumpage');
   },
   style(id) {
     const s = styleOf(id), n = Save.d.album[id], k = Save.d.albumNew.indexOf(id); if (k >= 0) { Save.d.albumNew.splice(k, 1); Save.write(); const e = $(`[data-go="style:${id}"] em`); if (e) e.remove(); }
@@ -33,7 +33,10 @@ Object.assign(UI, {
     this.modal(n ? `${this.rar(s.rar)}<canvas class="bigstyle" data-style="${id}" aria-hidden="true"></canvas><h2>${s.name}</h2><p class="quote">${s.say}</p><p>剪出 ${n} 次</p><button class="btn" data-go="shut">返回</button>` : `${this.rar(s.rar)}<div class="q big" data-raw>?</div><h2>未收集</h2><p>${how}</p><p>首次獎勵 ${STYLE_RULE.gold[s.rar - 1]} 金</p><button class="btn" data-go="shut">返回</button>`); this.paintStyles();
   },
   shut() { const m = $('#menu .modal'); if (m) m.remove(); },
-  paintStyles() { document.querySelectorAll('#menu canvas[data-style]:not([width])').forEach(v => { v.width = v.height = v.className ? 480 : 240; v.getContext('2d').drawImage(G3.portrait(styleOf(v.dataset.style)), 0, 0, v.width, v.height); }); }
+  paintStyles() { // 一張一張畫，50 款一次畫完手機會卡住；離開圖鑑就停
+    const draw = v => { v.width = v.height = v.className ? 480 : 240; v.getContext('2d').drawImage(G3.portrait(styleOf(v.dataset.style)), 0, 0, v.width, v.height); }, L = [...document.querySelectorAll('#menu canvas[data-style]:not([width])')]; L.filter(v => v.className).forEach(draw); clearTimeout(this.styleT);
+    const next = () => { const v = L.find(v => !v.hasAttribute('width') && v.isConnected); if (!v) return; draw(v); this.styleT = setTimeout(next, 16); }; next();
+  }
 });
 { const { show, hub, result } = UI;
   UI.show = function (h, c) { show.call(this, h, c); this.paintStyles(); };

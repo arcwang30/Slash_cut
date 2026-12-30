@@ -187,17 +187,17 @@ const STORY_EN = [
     after: "All the ships burned... But one man had already got off. He looked back at me as he left.",
     lines: {
       guanyu: ["However rough the waves, I came with a single blade.", "Full of oil, and chained together? I sweat on your behalf."],
-      zhangfei: ["I can't swim! Keep those waves away from me!", "A boatload of oil! Who's up for fried fish? ...Not you!"],
+      zhangfei: ["I can't swim! Keep those waves away from me!", "A boatload of oil! Who's up for fried fish? ...Can you cook?"],
       zhaoyun: ["I'm on pickup duty at the shore. I'll take a customer too.", "No rocking also means no running."],
       caocao: ["Cai Mao, I misjudged you once. I won't misjudge your hair.", "I approved those chains. ...I'm starting to regret it."],
       xiahou: ["I'm seasick! Hurry up so I can get ashore!", "WHO put oil on the ships?!"],
       zhangliao: ["I'm better on land. I'll count this head as land.", "One spark and it's over. Let's unchain your hair first."],
-      xuchu: ["A fish! ...Oh, a person. Too bad.", "No rocking is good. I threw up three times yesterday."],
+      xuchu: ["A boat! Got any fish to eat? ...No? Too bad.", "No rocking is good. I threw up three times yesterday."],
       zhenji: ["Sea wind, salt, hair oil. All enemies of good hair.", "Your whiskers are dripping oil. Keep away from my skirt."],
       sunshang: ["Playing in the water in front of Wu? Don't make me laugh!", "Thanks for tying them up for us! Saves so much work!"],
       sunce: ["Jiangdong waves are a hundred times bigger than your hair!", "Full of oil? Zhou Yu will laugh himself sleepless!"],
       ganning: ["You call this a wave? I've napped on real ones!", "I love ships that come pre-tied! I'll take them all!"],
-      xiaoqiao: ["Wow, a fish man! Can you blow bubbles?", "My husband says there'll be fireworks, so stand back!"]
+      xiaoqiao: ["Wow, Mr. Wave! Does your hair have tides?", "My husband says there'll be fireworks, so stand back!"]
     },
     duo: {
       zhuge: ["Zhuge Liang! When will you return those 100,000 arrows?", "Today. Although I traded them for scissors.", "That fan in your hand... don't you wave it!", "Relax. The southeast wind comes a little later.", "How MUCH later?!"],

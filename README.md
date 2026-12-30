@@ -17,6 +17,7 @@
 | `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，揮剪動作看 `SLASH` |
 | `js/bake.js` | 把不會各自活動的零件合併成少數網格，降低手機的繪製負擔與發熱 |
 | `js/chars-more.js` | 九位新武將的髮型、工具、裙裝與配件。新增武將先看這裡 |
+| `js/finals.js` | 剪完後的爆笑造型 (3D)。新增圖鑑髮型看這裡和 `config.js` 的 `STYLES` |
 | `js/scene3d.js` | 3D 場景、鏡頭、命中判定、模型鑑賞、畫面更新 |
 | `js/game.js` | 核心玩法、輸入、士兵搗亂、BOSS、HUD |
 | `js/boss.js` | BOSS 專屬招式：張角落雷、呂布揮戟、司馬懿分身。數值看 `config.js` 的 `SKILL` |

@@ -138,8 +138,9 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .album{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}
 .style{position:relative;height:160px;border:5px solid var(--ink);border-radius:16px;background:#fffdf4;padding:0 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 5px 0 var(--ink);overflow:hidden}
 .style.r2{background:#c9efff}.style.r3{background:linear-gradient(160deg,#fff3a8,#ffc51f)}.style.lock{background:#a99bb8;color:#3c2f55}
-.style canvas{width:112px;height:112px;margin-top:4px}
+.style canvas{width:112px;height:112px;margin:2px 0 -7px;flex:none}
 .style b{font-size:16px;line-height:1.15;font-weight:900;text-align:center}
+:lang(en) .style b{font-size:14px;line-height:1.05}
 .q{font:900 58px/112px var(--display);color:#6f6686}.q.big{font-size:130px;line-height:170px}
 .rar{position:absolute;left:4px;top:4px;min-width:26px;padding:0 5px;border-radius:7px;background:#6f6686;color:#fff;font:900 14px/20px var(--body);text-align:center}
 .rar.r2{background:#1f7fd1}.rar.r3{background:var(--red)}
