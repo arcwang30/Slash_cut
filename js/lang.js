@@ -86,7 +86,7 @@ const STR = [
   ['剪錯了，再來！', '切り間違い、もう一度！', 'Wrong tuft. Try again!'],
 
   // 配件、服裝、相框、稱號
-  ['武將配件', 'アクセサリー', 'Extras'], ['武將服裝', '武将の衣装', 'Outfits'], ['照片相框', '写真フレーム', 'Frames'], ['稱號', '称号', 'Titles'], ['獲得稱號', '称号を獲得', 'New title'],
+  ['武將配件', 'アクセサリー', 'Extras'], ['武將服裝', '武将の衣装', 'Outfits'], ['照片相框', '写真フレーム', 'Frames'], ['稱號', '称号', 'Titles'], ['理髮', '散髪', 'Cutting'], ['造型', '装い', 'Looks'], ['店面', '店内', 'Shop'], ['紀念', '記念', 'Extras'], ['工具', '道具', 'Tools'], ['刀光', '斬撃', 'Slashes'], ['配件', '小物', 'Accessories'], ['服裝', '衣装', 'Outfits'], ['圍布', 'クロス', 'Capes'], ['椅子', '椅子', 'Chairs'], ['相框', 'フレーム', 'Frames'], ['獲得稱號', '称号を獲得', 'New title'],
   ['達成條件就能使用，會顯示在軍寮和分享照片上。', '条件を達成すると使えます。本陣と写真に表示されます。', 'Meet the goal to use a title. It shows in the hub and on photos.'],
   ['墨鏡', 'サングラス', 'Sunglasses'], ['貓耳', 'ネコ耳', 'Cat Ears'], ['頭頂小雞', '頭にヒヨコ', 'Chick on Top'], ['背後軍旗', '背中の軍旗', 'War Banners'], ['背後巨剪', '背中の巨大バサミ', 'Giant Shears'], ['天使翅膀', '天使の翼', 'Angel Wings'],
   ['現代理髮師', '現代の理髪師', 'Modern Barber'], ['夏日祭浴衣', '夏祭りの浴衣', 'Festival Yukata'], ['黑金鎧甲', '黒金の鎧', 'Black & Gold Armor'],

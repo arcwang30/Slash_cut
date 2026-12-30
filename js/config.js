@@ -298,7 +298,7 @@ const DECOR = {
   yukata:  { slot: 'suit',  name: '夏日祭浴衣', cost: 3500, desc: '剪完這位，就去看煙火' },
   noir:    { slot: 'suit',  name: '黑金鎧甲',   cost: 5000, desc: '獅頭肩甲，店長中的店長' },
   wanted:  { slot: 'frame', name: '通緝令',     cost: 400,  desc: '罪名是頭髮太亂' },
-  sakura:  { slot: 'frame', name: '櫻花',       cost: 500,  desc: '剪完就是春天' },
+  petal:   { slot: 'frame', name: '櫻花',       cost: 500,  desc: '剪完就是春天' },
   news:    { slot: 'frame', name: '報紙頭條',   cost: 600,  desc: '今天最大的新聞就是你的頭' },
   film:    { slot: 'frame', name: '電影膠卷',   cost: 800,  desc: '人生如戲，全靠髮型' },
   dragon9: { slot: 'frame', name: '金龍',       cost: 1200, desc: '皇帝也想裱起來的一張' }

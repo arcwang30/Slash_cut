@@ -25,7 +25,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .achtabs .btn:not(.yellow) .dot{background:#ffd95a}
 .adbtn{background:linear-gradient(180deg,#ffe9a8,#d9a02b 24%,#9a6a10 66%,#c08a1f) padding-box,var(--bz) border-box}
 .link{color:var(--mint)}
-:is(.natabs,.achtabs,.tabs,.shoptabs,.langs,.strip) .btn{border-width:5px;border-radius:13px;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+:is(.natabs,.achtabs,.tabs,.shoptabs,.langs) .btn{border-width:5px;border-radius:13px;box-shadow:0 3px 6px rgba(0,0,0,.5)}
 .natabs{background:linear-gradient(#0f4a3f 80%,transparent);margin:-20px -24px -8px;padding:14px 22px 14px}.natabs .btn[style]{background:var(--lac) padding-box,var(--bz) border-box!important}
 
 /* 頁首：青銅板加一條回紋 */

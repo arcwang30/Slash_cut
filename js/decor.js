@@ -138,20 +138,21 @@ window.Decor3D = Z => {
 }
 
 /* ================= 商店頁 ================= */
-{ const TABS = [['tool', '理髮工具', ['tool']], ['fx', '刀光飛髮', ['fx']], ['seat', '圍布椅子', ['cape', 'chair']], ['acc', '武將配件', ['head', 'back']], ['suit', '武將服裝', ['suit']], ['frame', '照片相框', ['frame']], ['title', '稱號', []]], { shop, hub, title } = UI;
+{ const TABS = [['cut', '理髮', ['tool', 'fx']], ['look', '造型', ['acc', 'suit']], ['room', '店面', ['cape', 'chair']], ['keep', '紀念', ['frame', 'title']]], // 依用途分四類，每類兩個小分類
+  SUBS = { tool: ['工具', ['tool']], fx: ['刀光', ['fx']], acc: ['配件', ['head', 'back']], suit: ['服裝', ['suit']], cape: ['圍布', ['cape']], chair: ['椅子', ['chair']], frame: ['相框', ['frame']], title: ['稱號', []] }, { shop, hub, title } = UI;
   const fresh = () => { G3.demo = G3.demoBits = null; };
-  const tabs = T => `<div class="tabs">${TABS.map(t => `<button class="btn ${t === T ? '' : 'yellow'}" aria-pressed="${t === T}" data-go="decor:${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const tabs = s => { const T = TABS.find(t => t[2].includes(s)); return `<div class="tabs">${TABS.map(t => `<button class="btn ${t === T ? '' : 'yellow'}" aria-pressed="${t === T}" data-go="decor:${t[0]}">${t[1]}</button>`).join('')}</div><div class="subs">${T[2].map(k => `<button aria-pressed="${k === s}" data-go="decor:${k}">${SUBS[k][0]}</button>`).join('')}</div>`; };
   Object.assign(UI, {
     shop() { Decor.tryon = null; shop.call(this); $('#menu .bar').insertAdjacentHTML('afterend', '<div class="shoptabs"><button class="btn" aria-pressed="true" data-go="shop">關卡道具</button><button class="btn yellow" aria-pressed="false" data-go="decor">裝飾道具</button></div>'); },
     titles() { // 稱號：靠成就取得，不用買
-      Decor.tryon = null; Honor.fresh(); Save.write(); const D = Decor.d; this.show(`${this.head('裝飾道具', 'shop')}<section class="fac deco">${tabs(TABS[6])}</section><p class="note">達成條件就能使用，會顯示在軍寮和分享照片上。</p><div class="titles">${TITLES.map(t => { const ok = Honor.got(t), on = D.title === t.id; return `<button class="${ok ? on ? 'on' : '' : 'lock'}" aria-pressed="${on}" ${ok ? `data-go="wear:${t.id}"` : 'disabled'}><b>${t.name}</b><span>${t.how}</span><small>${on ? '使用中' : ok ? '使用' : `<i data-raw>${Math.min(t.now(), t.need)} / ${t.need}</i>`}</small></button>`; }).join('')}</div>`);
+      Decor.tryon = null; Honor.fresh(); Save.write(); const D = Decor.d; this.show(`${this.head('裝飾道具', 'shop')}<section class="fac deco">${tabs('title')}</section><p class="note">達成條件就能使用，會顯示在軍寮和分享照片上。</p><div class="titles">${TITLES.map(t => { const ok = Honor.got(t), on = D.title === t.id; return `<button class="${ok ? on ? 'on' : '' : 'lock'}" aria-pressed="${on}" ${ok ? `data-go="wear:${t.id}"` : 'disabled'}><b>${t.name}</b><span>${t.how}</span><small>${on ? '使用中' : ok ? '使用' : `<i data-raw>${Math.min(t.now(), t.need)} / ${t.need}</i>`}</small></button>`; }).join('')}</div>`);
     },
     async framePic(id) { // 相框試看
       const job = this.fjob = (this.fjob || 0) + 1; await new Promise(k => setTimeout(k, 20)); const v = await Photo.sample(id), b = $('#menu .facview'); if (job !== this.fjob || !b || !Decor.tryon || Decor.tryon.id !== id) return; b.className = 'fpic'; b.replaceChildren(v);
     },
     decor(id) { // id = 道具 id 或分頁
       if (id === 'title') return this.titles();
-      const d = Save.d, D = Decor.d, T = TABS.find(t => t[0] === id) || TABS.find(t => t[2].includes((DECOR[id] || {}).slot)) || TABS[0], L = Object.entries(DECOR).filter(([, x]) => T[2].includes(x.slot)); if (!DECOR[id]) id = (L.find(([k, x]) => D[x.slot] === k) || L[0])[0];
+      const d = Save.d, D = Decor.d, g = TABS.find(t => t[0] === id), T = g ? g[2][0] : SUBS[id] ? id : Object.keys(SUBS).find(k => SUBS[k][1].includes((DECOR[id] || {}).slot)) || 'tool', L = Object.entries(DECOR).filter(([, x]) => SUBS[T][1].includes(x.slot)); if (!DECOR[id]) id = (L.find(([k, x]) => D[x.slot] === k) || L[0])[0];
       const x = DECOR[id], own = D.own.includes(id), on = D[x.slot] === id, old = Decor.tryon; Decor.tryon = { slot: x.slot, id }; if (!old || old.id !== id) fresh(); if (!d.decoSeen) { d.decoSeen = true; Save.write(); }
       this.show(`${this.head('裝飾道具', 'shop')}<div class="facview"></div><section class="fac deco">${tabs(T)}
       <div class="picks n${L.length}">${L.map(([k, y]) => `<button aria-pressed="${k === id}" class="${D[y.slot] === k ? 'on' : ''}" data-go="decor:${k}"><b>${y.name}</b><small>${D[y.slot] === k ? '使用中' : D.own.includes(k) ? '已擁有' : y.cost + ' 金'}</small></button>`).join('')}</div>
@@ -165,3 +166,13 @@ window.Decor3D = Z => {
 }
 /* 試看時的鏡頭：武將和客人放在畫面上半部；看工具時客人先讓開 */
 Decor.cam = function (t, eye, look) { const k = this.tryon.slot, a = calm ? .12 : Math.sin(t * .7) * (k === 'chair' ? .26 : .12), [d, y, ly] = k === 'chair' ? [1240, 60, -270] : k === 'cape' ? [1160, 90, -250] : k === "tool" ? [1160, 130, 0] : k === 'head' ? [1120, 170, 80] : k === 'back' ? [1420, 160, 20] : k === 'suit' ? [1560, 150, -90] : [1480, 120, -110]; if (this.solo()) G3.guests.forEach(m => m.visible = false); eye.set(Math.sin(a) * d, y, Math.cos(a) * d); look.set(k === "tool" ? 34 : 0, ly, 0); };
+
+/* 舊存檔：刀光「櫻花亂舞」和相框「櫻花」曾共用 sakura 這個代號，分不出買的是哪一個，所以兩個都給 */
+{ const { load } = Save;
+  Save.load = function () {
+    load.call(this); const d = this.d, D = d.deco; if (d.petalFix) return; d.petalFix = true;
+    if (D.own.includes('sakura') && !D.own.includes('petal')) D.own.push('petal'); if (D.frame === 'sakura') D.frame = 'petal';
+    if (d.ach) ['done', 'got'].forEach(k => { const L = d.ach[k] || []; if (L.includes('deco28')) L.push('deco' + Object.keys(DECOR).length); }); // 道具總數 28 → 29，已領過的獎不會重複領
+    this.write();
+  };
+}

@@ -174,15 +174,12 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .taparea{position:absolute;inset:0;border:0;background:none;pointer-events:auto;outline-offset:-10px!important}
 .titlebtns{position:relative;pointer-events:none}
 .drape{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
-.cutline{position:absolute;z-index:16;left:-12%;width:124%;top:49%;height:26px;margin-top:-13px;transform:rotate(-21.4deg);background:linear-gradient(#ff2f7d 0 22%,#fff 22% 78%,#ff2f7d 78%);clip-path:polygon(0 50%,55% 0,100% 50%,55% 100%);animation:cutline .21s ease-out both}
-@keyframes cutline{from{clip-path:polygon(100% 50%,100% 40%,100% 50%,100% 60%)}}
 #skip{position:absolute;inset:0;z-index:12;border:0;padding:0;background:none;cursor:pointer}
 #skip span{position:absolute;right:18px;bottom:20px;font:900 21px/1 var(--body);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:.85}
 
 /* 軍寮頭像：左右滑動換武將 */
 .hero canvas{width:467px;height:467px;max-width:none;bottom:-18px}.hero{touch-action:pan-y;cursor:grab;user-select:none;min-height:330px}.hero .turn{position:absolute;top:50%;margin-top:-34px;width:58px;height:68px;border:5px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);font-size:26px;font-weight:900;padding:0}.hero .turn.l{left:12px}.hero .turn.r{right:12px}
 .hero .count{position:absolute;right:14px;bottom:76px;background:var(--ink);color:#fff;border-radius:12px;padding:3px 12px;font-weight:900;font-size:20px}.hero.lockd canvas{filter:grayscale(.55) brightness(.72)}.hero .plate{align-items:center;min-height:62px}.plate b{white-space:nowrap}.plate span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .hire{margin-left:auto;flex:none;font-size:20px;padding:6px 12px;box-shadow:none;white-space:nowrap}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:0 2px 8px;flex:none;position:relative}.strip .btn{flex:none;font-size:18px;padding:9px 14px}
 
 /* 劇情小劇場 */
 .talk{position:absolute;left:18px;right:18px;bottom:calc(34px + env(safe-area-inset-bottom));min-height:212px;border:7px solid var(--ink);border-radius:26px;background:var(--paper);padding:44px 28px 30px;box-shadow:0 8px 0 var(--ink);pointer-events:none;transition:opacity .2s,transform .2s}
@@ -222,8 +219,10 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 :lang(en) .picks b{font-size:14px}:lang(ja) .picks b{font-size:15px}
 .deco .btn.big{font-size:30px;padding:11px 20px}.deco .only{text-align:center;font-size:16px;font-weight:700;color:#5b4d75;margin-top:4px}
 /* 配件、服裝、相框、稱號 */
-.deco .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.deco .tabs .btn{font-size:18px;padding:8px 2px;min-width:0;line-height:1.1}
-:lang(en) .deco .tabs .btn{font-size:16px}:lang(ja) .deco .tabs .btn{font-size:15px}
+.deco .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.deco .tabs .btn{font-size:22px;padding:9px 2px;min-width:0;line-height:1.1}
+:lang(en) .deco .tabs .btn{font-size:19px}:lang(ja) .deco .tabs .btn{font-size:20px}
+.deco .subs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px}.deco .subs button{border:0;border-bottom:4px solid rgba(201,154,85,.35);background:none;color:#a9dccb;font:inherit;font-size:20px;font-weight:900;min-height:44px;padding:6px 2px}.deco .subs button[aria-pressed=true]{color:#ffe6a8;border-color:#f0c060}
+.picks.n2{grid-template-columns:repeat(2,1fr)}.deco .picks{min-height:74px}
 .picks.n6,.picks.n3{grid-template-columns:repeat(3,1fr)}.picks.n6 button{min-height:56px}
 .fpic{flex:1;min-height:0;position:relative}.fpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 0 var(--ink))}
 .titles{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:12px}
