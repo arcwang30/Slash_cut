@@ -192,6 +192,6 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .talk.wait{opacity:0;transform:translateY(30px)}
 .talk b{position:absolute;top:-30px;left:18px;padding:5px 24px 7px;border:6px solid var(--ink);border-radius:16px;background:var(--n);color:#fff;font:900 30px/1.2 var(--display);letter-spacing:.06em}
 .talk.g b{left:auto;right:18px}
-.talk p{font-weight:700;font-size:29px;line-height:1.5}.talk.loud p{font-weight:900;font-size:31px}
+.talk p{font-weight:700;font-size:29px;line-height:1.5}.talk.loud p{font-weight:900;font-size:31px}.talk.en p{font-size:27px;line-height:1.42}.talk.en.loud p{font-size:28px}
 .talk i{position:absolute;right:24px;bottom:12px;font-style:normal;color:var(--red);opacity:0}.talk.full i{opacity:1;animation:tapblink .6s ease-in-out infinite alternate}
 .skiptalk{position:absolute;right:18px;top:18px;font-size:21px;padding:9px 20px}.replay{margin-top:16px;font-size:21px;padding:9px 20px}
