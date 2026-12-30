@@ -192,7 +192,7 @@ const Game = {
     r.time -= dt; if (r.time <= 0) { r.time = 0; return this.finish(false, 'time'); }
     if (r.combo && (r.comboT -= dt) <= 0) r.combo = 0;
     if (r.state === 'enter') { q.slide = 1 - (1 - clamp(r.st / .3, 0, 1)) ** 3; if (r.st > .3) { q.slide = 1; this.set('cut'); } }
-    if (r.state === 'regrow') { if (r.st > .45 && this.left() === 0) { q.tufts = this.grow(q.boss.hair, r.P.heavy ? .5 : 1); q.color = pick(HAIR_COLORS.slice(2).filter(k => k !== q.color)); } q.tufts.forEach(t => t.pop = clamp((r.st - .45) * 3, 0, 1)); if (r.st > .85) { q.tufts.forEach(t => t.pop = 1); this.set('cut'); } }
+    if (r.state === 'regrow') { if (r.st > .45 && this.left() === 0) { q.tufts = this.grow(q.boss.hair, r.P.heavy ? .5 : 1); const C = BOSS_LOOK[q.boss.look].colors; q.color = C[(q.phase - 1) % C.length]; } q.tufts.forEach(t => t.pop = clamp((r.st - .45) * 3, 0, 1)); if (r.st > .85) { q.tufts.forEach(t => t.pop = 1); this.set('cut'); } }
     this.behave(q, dt);
     if (r.musouT) {
       r.musouT = Math.max(0, r.musouT - dt); r.gauge = 100 * r.musouT / r.musouMax; this.musouTick(r, dt);
@@ -227,7 +227,7 @@ const Game = {
     c.globalAlpha = a; Art.poly(c, L.concat(R)); c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 15; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
   },
   hairBar(c, r) {
-    const q = r.q; if (q.slide < 1 || q.fakes) return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
+    const q = r.q; if (q.slide < 1 || q.fakes || r.state === 'done') return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
     c.beginPath(); c.roundRect(x, y, w, 24, 12); Art.ink(c, '#fff', 7); if (k > 0) { c.beginPath(); c.roundRect(x, y, Math.max(24, w * k), 24, 12); c.fillStyle = q.boss ? '#b14cff' : '#ffc51f'; c.fill(); } c.beginPath(); c.roundRect(x, y, w, 24, 12); Art.ink(c, null, 6);
     Art.text(c, '髮量', x - 34, y + 12, 24);
     if (q.boss) for (let i = 0; i < q.boss.phases; i++) { Art.ell(c, x + w + 24 + i * 24, y + 12, 9, 9); Art.ink(c, i < q.phase - (r.state === 'done' ? 0 : 1) ? '#fff' : '#b14cff', 5); }
@@ -245,7 +245,7 @@ const Game = {
   },
   drawTeach(c) { c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, '夾著黃色髮夾的頭髮要留下！', 318, H - 92, 27, { lw: 0 }); c.restore(); },
   drawHint(c, r) {
-    const k = (this.t * .8) % 1; if (!r.q || r.state === 'enter') return; const done = r.state === 'done';
+    const k = (this.t * .8) % 1; if (!r.q || r.state === 'enter') return; const done = r.state === 'done'; if (done) return; // 剪完的提示在 pushcue.js
     const x = done ? lerp(400, 150, k) : lerp(150, 390, k), y = (done ? 560 : 435 - Math.sin(k * 3) * 50) + OY;
     c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, done ? '往左或往右劃，把客人推走！' : '劃掉頭髮，別碰到臉！', 318, H - 92, done ? 27 : 30, { lw: 0 });
     if (!done) { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }

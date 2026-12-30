@@ -123,7 +123,7 @@
       m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
       m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
       const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act(e, t);
-      if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
+      if (m.hat) m.hat.visible = !q.fin; if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
       m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
       m.head.userData.face({ expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, lookX: o.lx, lookY: o.ly });
     },
@@ -131,12 +131,13 @@
       const r = Game.run, t = Game.t, S = this.shop; this.guests.forEach(m => m.seen = false); S.stripe.offset.y = -t * .35; S.noren.forEach((n, i) => n.rotation.x = Math.sin(t * 1.6 + i * .7) * .13); S.lamps.forEach((l, i) => l.rotation.z = Math.sin(t * 1.3 + i) * .05);
       let g, eye = V(0, 170, this.D), look = V(0, 0, 0);
       const vw = this.viewer; S.stage.visible = !vw; if (!vw) for (const k in this.gens) this.bones(this.gens[k], false);
-      if (!r && vw) {
+      if (typeof Drama !== "undefined" && Drama.on) { g = this.general(Drama.g); Drama.stage(this, g, dt, t, eye, look); }
+      else if (!r && vw) {
         vw.t += dt; if (!vw.drag) vw.yaw += dt * .35; g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 177, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
         g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -112; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
       } else if (!r) {
         g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: this.tour ? 'happy' : 'angry' });
-        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 100; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look);
+        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 166; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look);
       } else {
         this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
@@ -177,7 +178,7 @@
       R.setPixelRatio(1); R.setSize(N, N, false);
       const out = [0, 1].map(after => {
         const s = new T.Scene(), m = makeGuest({ ...p.look, color: after ? p.color : p.color0 }), col = after ? p.color : p.color0; this.lights(s); m.scratch(false); m.stubble.material.color.set(col); m.head.userData.eyes.forEach(e => e.visible = false);
-        (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (after) m.head.add(makeFinal(p.final, col));
+        (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (after) { m.head.add(makeFinal(p.final, col)); if (m.hat) m.hat.visible = false; }
         m.head.userData.face({ expr: after ? (p.angry ? 'angry' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0 }); m.rotation.y = after ? -.2 : .2;
         s.add(m); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.free(m); return o;
       }); this.resize(); return out;
@@ -232,7 +233,7 @@
   // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文用「乱剪無双」，圖還沒載入時先畫簡單的字
   const logos = {}, logoOf = k => { let m = logos[k]; if (!m) { m = logos[k] = new Image(); m.src = `assets/logo-${k}.webp`; } return m.complete && m.naturalWidth ? m : null; }; logoOf('zh'); logoOf('ja');
   Game.logo = function (c) {
-    const m = logoOf(Lang.i === 1 ? 'ja' : 'zh'); if (m) { c.drawImage(m, 24, OY - 6 + OY * .1, 492, 492 * m.naturalHeight / m.naturalWidth); return; }
+    const m = logoOf(Lang.i === 1 ? 'ja' : 'zh'); if (m) { c.drawImage(m, 48, OY * .4 - 6, 444, 444 * m.naturalHeight / m.naturalWidth); return; }
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
     [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
     if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 112, 42);
@@ -248,7 +249,7 @@
       if (q.act === 'sleep' && q.actT > .55) for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; Art.text(c, 'Z', h.x + 96 + k * 60, h.y - 100 - k * 110, 24 + k * 24, { fill: '#9ad0ff' }); c.globalAlpha = 1; }
       if (q.sayT > 0 && q.say) Art.bubble(c, q.say, 408, 640 + OY, { burst: q.hurtT > 0, color: q.hurtT > 0 ? '#c5183d' : INK }); this.hairBar(c, r);
     }
-    if (r.state === 'done' && q && !r.hint && r.st > .5) { const k = Math.sin(t * 7) * 12;[-1, 1].forEach(s => { c.save(); c.translate(W / 2 + s * (205 + k), 500 + OY); c.scale(s, 1); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#ffd91f', 7); c.restore(); }); Art.text(c, '推!', W / 2, 318 + OY, 62); }
+    if (r.state === 'done' && q && !r.musouT) this.pushCue(c, r, q);
     r.pops.forEach(p => { const k = 1 - p.life / p.L, z = k < .16 ? 1.7 - k / .16 * .7 : 1; c.globalAlpha = Math.min(1, p.life * 4); if (p.burst) Art.bubble(c, p.s, p.x, p.y, { burst: 1, size: p.size * .7, scale: z, color: '#c5183d' }); else Art.text(c, p.s, p.x, p.y - k * 26, p.size, { fill: p.fill, rot: p.rot, scale: z }); c.globalAlpha = 1; });
     this.drawHud(c, r); if (r.hint) this.drawHint(c, r); else if (r.teach && r.state === 'cut') this.drawTeach(c);
     const k0 = this.stroke; if (k0 && !k0.dead && k0.n >= 3) Art.text(c, k0.n + ' ×' + this.multOf(k0.n), clamp(k0.x, 70, W - 70), Math.max(150, k0.y - 74), 38, { fill: '#5ce1ff' });

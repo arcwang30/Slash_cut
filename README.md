@@ -29,6 +29,10 @@
 | `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題斬擊轉場 |
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
 | `tools/logo-studio.*`、`design/` | 標題 LOGO 設計工具與三款提案圖 |
+| `js/story.js` | 劇情台詞：每位武將的對話、特別對話、過關感想（目前第 1～3 關，只有中文） |
+| `js/drama.js` | 店內 3D 小劇場：鏡頭、對話框、略過與重看 |
+| `js/bosses.js` | 12 位 BOSS 的專屬造型：五官、臉型、花紋、髮型、配件。改造型看 `BOSS_LOOK` |
+| `js/pushcue.js` | 剪完後的提示：合格印章、星星、箭頭與滑動手勢 |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |

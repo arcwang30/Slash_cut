@@ -155,25 +155,25 @@ const FACILITY = {
 
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
-  { name: '黃巾之亂', n: 8,  sec: 60,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2, skill: 'thunder' } },
-  { name: '汜水關',   n: 9,  sec: 70,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', hair: 'spiky',   color: '#a8322a', phases: 2 } },
-  { name: '虎牢關',   n: 11,  sec: 85,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3, skill: 'halberd' } },
-  { name: '徐州',     n: 12,  sec: 90, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', hair: 'tower',   color: '#d9822b', phases: 3 } },
-  { name: '下邳',     n: 13,  sec: 95, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', hair: 'long',    color: '#3d5a80', phases: 3 } },
-  { name: '官渡',     n: 15,  sec: 112, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', hair: 'bigafro', color: '#c9a227', phases: 3 } },
-  { name: '新野',     n: 16,  sec: 118, act: 3.8, spd: 1.4, hair: ['pomp', 'long', 'beard'],              boss: { name: '曹仁', hair: 'spiky',   color: '#31708e', phases: 3 } },
-  { name: '長坂坡',   n: 17, sec: 126, act: 3.6, spd: 1.5, hair: ['spiky', 'tower', 'long'],             boss: { name: '夏侯恩', hair: 'tower', color: '#5b8e7d', phases: 3 } },
-  { name: '赤壁',     n: 18, sec: 138, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', hair: 'bigafro', color: '#d1495b', phases: 4 } },
-  { name: '潼關',     n: 20, sec: 150, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', hair: 'lubu',    color: '#8fa3b8', phases: 4 } },
-  { name: '定軍山',   n: 21, sec: 156, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', hair: 'spiky', color: '#4a4e8f', phases: 4 } },
-  { name: '五丈原',   n: 22, sec: 168, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', hair: 'lubu',  color: '#5f3dc4', phases: 5, skill: 'clone' } }
+  { name: '黃巾之亂', n: 8,  sec: 60,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', look: 'zhangjiao', phases: 2, skill: 'thunder' } },
+  { name: '汜水關',   n: 9,  sec: 70,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', look: 'huaxiong', phases: 2 } },
+  { name: '虎牢關',   n: 11,  sec: 85,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', look: 'lubu', phases: 3, skill: 'halberd' } },
+  { name: '徐州',     n: 12,  sec: 90, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', look: 'yuanshu', phases: 3 } },
+  { name: '下邳',     n: 13,  sec: 95, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', look: 'chengong', phases: 3 } },
+  { name: '官渡',     n: 15,  sec: 112, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', look: 'yuanshao', phases: 3 } },
+  { name: '新野',     n: 16,  sec: 118, act: 3.8, spd: 1.4, hair: ['pomp', 'long', 'beard'],              boss: { name: '曹仁', look: 'caoren', phases: 3 } },
+  { name: '長坂坡',   n: 17, sec: 126, act: 3.6, spd: 1.5, hair: ['spiky', 'tower', 'long'],             boss: { name: '夏侯恩', look: 'xiahouen', phases: 3 } },
+  { name: '赤壁',     n: 18, sec: 138, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', look: 'caimao', phases: 4 } },
+  { name: '潼關',     n: 20, sec: 150, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', look: 'machao', phases: 4 } },
+  { name: '定軍山',   n: 21, sec: 156, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', look: 'xiahouyuan', phases: 4 } },
+  { name: '五丈原',   n: 22, sec: 168, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', look: 'simayi', phases: 5, skill: 'clone' } }
 ];
 
 const CHALLENGES = [
   { id: 'rush',  name: '千人斬快剪', goal: '1 分鐘內完成 20 位士兵理髮', lose: '時間內未達 20 位',
     mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'], orders: ['all'], pranks: ['sway', 'scratch', 'sleep'] },
   { id: 'demon', name: '限時魔王賽', goal: '70 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
-    mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], pranks: ['sway', 'scratch', 'sleep'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5, skill: 'halberd' } }
+    mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], pranks: ['sway', 'scratch', 'sleep'], boss: { name: '呂布', look: 'lubu', phases: 5, skill: 'halberd' } }
 ];
 
 /* 爆笑髮型圖鑑 (album.js)。rar 稀有度 1 N / 2 R / 3 SR；fin = 全部剃光後的造型編號；order = 對應訂單 */
