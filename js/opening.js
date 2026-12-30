@@ -1,9 +1,9 @@
-/* 開場流程：開發團隊 LOGO → 點擊畫面開始 → 開場動畫 (Opening.movie) → 標題 → 點擊後抖開圍布，進主選單 */
+/* 開場流程：開發團隊 LOGO → 點擊畫面開始 → 星空跑字 (js/crawl.js) → 開場動畫 (Opening.movie) → 標題 → 點擊後抖開圍布，進主選單 */
 const Opening = {
   movie: null,   // 開場動畫 (movie.js 設定)；沒有就直接到標題
   async boot() { // LOGO 至少顯示 2.7 秒，並等圖片、字型載入 (最多 12 秒)
     const b = document.getElementById('boot'), t0 = performance.now(), wait = ms => new Promise(k => setTimeout(k, ms));
-    this.gate(); await wait(650); const pre = Movie.ready = Movie.prepare().catch(e => { console.error(e); this.movie = null; }); await Promise.all([wait(2050), Promise.race([pre, wait(9000)])]); while (performance.now() - t0 < 12000 && !(document.readyState === 'complete' && (!document.fonts || document.fonts.status === 'loaded'))) await wait(100);
+    this.gate(); Music.load('crawl'); await wait(650); const pre = Movie.ready = Movie.prepare().catch(e => { console.error(e); this.movie = null; }); await Promise.all([wait(2050), Promise.race([pre, wait(9000)])]); while (performance.now() - t0 < 12000 && !(document.readyState === 'complete' && (!document.fonts || document.fonts.status === 'loaded'))) await wait(100);
     if (!b) return; b.classList.add('off'); setTimeout(() => b.remove(), 600);
   },
   gate() { $('#stage').insertAdjacentHTML('beforeend', '<button id="gate" data-go="begin"><i aria-hidden="true"></i><b>點擊畫面開始</b></button>'); },
@@ -47,7 +47,7 @@ const Opening = {
   }
 };
 Object.assign(UI, {
-  async begin() { const g = $('#gate'); if (!g || g.disabled) return; g.disabled = true; if (Opening.movie && !calm) Opening.fold(g); else { g.classList.add('off'); setTimeout(() => g.remove(), 450); } if (Opening.movie) { Music.pause(); try { await Opening.movie(); } catch (e) { console.error(e); Movie.on = false; const s = $('#skip'); if (s) s.remove(); } Opening.burst(); this.title(); } },
+  async begin() { const g = $('#gate'); if (!g || g.disabled) return; g.disabled = true; if (Opening.movie && !calm) Opening.fold(g); else { g.classList.add('off'); setTimeout(() => g.remove(), 450); } Music.pause(); await Opening.crawl(); if (Opening.movie) { try { await Opening.movie(); } catch (e) { console.error(e); Movie.on = false; const s = $('#skip'); if (s) s.remove(); } Opening.burst(); this.title(); } },
   enter() { if (Opening.busy) return; Opening.slash(() => this[Save.d.general ? 'hub' : 'nation']()); }
 });
 { const { title } = UI; UI.title = function () { title.call(this); const b = $('.titlebtns .btn.big'); if (b) b.outerHTML = '<b class="tapstart">點擊畫面開始</b>'; $('#menu').insertAdjacentHTML('afterbegin', '<button class="taparea" data-go="enter" aria-label="點擊畫面開始"></button>'); }; }

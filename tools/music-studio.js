@@ -41,6 +41,15 @@ const SONGS = {
     zheng: { from: 26, notes: `E5 1 G5 1 B5 1 G5 1 E6 1 B5 1 G5 1 B5 1 E5 1 G5 1 B5 1 G5 1 E6 1 B5 1 G5 1 B5 1 | D5 1 G5 1 A5 1 G5 1 D6 1 A5 1 G5 1 A5 1 E5 1 A5 1 B5 1 A5 1 E6 1 B5 1 A5 1 B5 1 | C5 1 E5 1 G5 1 E5 1 C6 1 G5 1 E5 1 G5 1 C5 1 E5 1 G5 1 E5 1 C6 1 G5 1 E5 1 G5 1 | D5 1 F#5 1 A5 1 F#5 1 D6 1 A5 1 F#5 1 A5 1 D6 1 F#6 1 A6 1 F#6 1 D6 1 F#6 1 A6 1 D7 1` },
     pad: [18, 30], gong: [2, 18]
   },
+  crawl: { // 星空跑字：前 6 小節史詩行進，第 7 小節 (13.85 秒) 一聲鑼，留白給最後一句
+    bpm: 104, intro: 0, level: .13, once: 3,
+    chords: 'E2 C2 G2 D2 A1 B1 E2', minor: 'E A B',
+    riff: { 0: '0.......0.......', 2: '0.......0...0...', 4: '0...0.0.0...0.0.', 5: '0...0...0.0.0000', 6: '0...............' },
+    drums: { 0: 'taiko', 4: 'half', 5: 'roll', 6: 'end' },
+    lead: { from: 0, voice: 'suona', notes: `- 4 E5 2 F#5 2 G5 6 F#5 2 | E5 4 G5 4 C6 6 B5 2 | B5 6 A5 2 G5 4 D5 4 | F#5 6 G5 2 A5 8 | C6 6 B5 2 A5 4 E5 4 | F#5 4 A5 4 B5 4 D#6 4 | E6 6 - 10` },
+    zheng: { from: 0, notes: `E4 1 B4 1 E5 1 G5 1 B5 4 E4 1 B4 1 E5 1 G5 1 B5 4 | C4 1 G4 1 C5 1 E5 1 G5 4 C4 1 G4 1 C5 1 E5 1 G5 4 | G4 1 B4 1 D5 1 G5 1 B5 4 G4 1 B4 1 D5 1 G5 1 B5 4 | D4 1 A4 1 D5 1 F#5 1 A5 4 D4 1 A4 1 D5 1 F#5 1 A5 4 | A4 1 C5 1 E5 1 A5 1 C6 1 A5 1 E5 1 C5 1 A4 1 C5 1 E5 1 A5 1 C6 1 A5 1 E5 1 C5 1 | B4 1 D#5 1 F#5 1 B5 1 D#6 1 B5 1 F#5 1 D#5 1 B4 1 D#5 1 F#5 1 A5 1 B5 1 D#6 1 F#6 1 B6 1` },
+    pad: [0, 7], gong: [0, 6]
+  },
   opening: { // 開場動畫 10 秒：每 1 秒換一位武將，9 秒 LOGO 重擊
     bpm: 120, intro: 0, level: .16, once: 3,
     chords: 'E2 E2 G2 A1 B1', minor: 'E A B',

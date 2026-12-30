@@ -28,7 +28,7 @@ const Game = {
     });
     let last = performance.now(), due = last, was = false;
     const loop = now => { // 最高 60fps (120Hz 螢幕也一樣)、省電 30fps、效能模式不降 fps；暫停或被選單蓋住時每秒只更新 4 次
-      requestAnimationFrame(loop); if (Portrait.blocked) return; const m = document.getElementById("menu"), still = !!(this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className)), gap = still ? 250 : eco() || G3.low > 2 && !perf() ? 1000 / 30 : 1000 / 60;
+      requestAnimationFrame(loop); if (Portrait.blocked || Opening.crawling) return; const m = document.getElementById("menu"), still = !!(this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className)), gap = still ? 250 : eco() || G3.low > 2 && !perf() ? 1000 / 30 : 1000 / 60;
       if (was && !still) due = now; was = still; if (now < due - 2) return; due = Math.max(due + gap, now + gap * .5);
       const dt = Math.min(gap > 20 ? .05 : .04, (now - last) / 1000); last = now; this.frame(dt);
     };

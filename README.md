@@ -36,6 +36,7 @@
 | `js/photo.js` | 剪完拍照分享：記錄剪髮前後、產生對比圖、分享與儲存 |
 | `js/music.js`、`tools/music-studio.*` | 配樂播放；曲譜、合成與輸出工具（音檔在 `assets/music/`） |
 | `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題圍布轉場 |
+| `js/crawl.js` | 開場星空跑字「髮油之亂」：三語故事、捲動速度、最後一句的時間點 |
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
 | `tools/stage-studio.js` | 關卡選擇的底紋與戰役縮圖樣板（設計用，不隨遊戲載入） |
 | `tools/title-studio.js` | 標題轉場的分鏡樣板（不隨遊戲載入） |

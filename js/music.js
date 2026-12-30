@@ -1,7 +1,7 @@
 /* 配樂播放。曲子是原創的戰國搖滾，檔案在 assets/music/，曲譜與合成程式在 tools/music-studio.js。
-   標題 title、主選單 hub、遊戲中 battle 會循環；過關 win、失敗 lose、開場動畫 opening 只播一次。loop = [循環起點, 循環終點] 秒。 */
-const TRACKS = Object.fromEntries([['title', 138, 4, 20], ['hub', 112, 0, 16], ['battle', 172, 2, 34], ['win'], ['lose'], ['opening']].map(([id, bpm, a, b]) => [id, { url: `assets/music/${id}.aac`, loop: bpm && [a * 240 / bpm + .3, b * 240 / bpm + .3] }]));
-const TRACK_VOL = { title: .85, hub: .7, battle: .62, win: .9, lose: .9, opening: .9 };   // 遊戲中要讓剪髮音效和喊聲聽得清楚   // +0.3：避開解碼誤差造成的接縫
+   標題 title、主選單 hub、遊戲中 battle 會循環；過關 win、失敗 lose、開場動畫 opening、開場跑字 crawl 只播一次。loop = [循環起點, 循環終點] 秒。 */
+const TRACKS = Object.fromEntries([['title', 138, 4, 20], ['hub', 112, 0, 16], ['battle', 172, 2, 34], ['win'], ['lose'], ['opening'], ['crawl']].map(([id, bpm, a, b]) => [id, { url: `assets/music/${id}.aac`, loop: bpm && [a * 240 / bpm + .3, b * 240 / bpm + .3] }]));
+const TRACK_VOL = { title: .85, hub: .7, battle: .62, win: .9, lose: .9, opening: .9, crawl: .9 };   // 遊戲中要讓剪髮音效和喊聲聽得清楚   // +0.3：避開解碼誤差造成的接縫
 
 const Music = {
   raw: {}, buf: {}, id: '', src: null, at: 0, off: 0, want: true,
