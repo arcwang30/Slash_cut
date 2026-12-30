@@ -1,0 +1,203 @@
+/* 3D 版畫面層 (three.js r128)。
+   玩法、關卡、選單沿用 config / game / ui；這裡只覆寫「畫面」與「命中判定」。
+   座標：1 單位 = 舞台 1px，z=0 平面與 2D 舞台對齊，z 正向朝鏡頭。 */
+(() => {
+  const T = window.THREE;
+  if (!T) { addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="color:#fff;padding:32px;font-weight:700">無法載入 3D 引擎，請確認網路連線後重新整理。</p>'; }); return; }
+  const V = (x, y, z) => new T.Vector3(x, y, z), UP = V(0, 1, 0), FOV = 38;
+
+  /* ---------- 材質：三階賽璐珞 + 反向外殼墨線 ---------- */
+  const ramp = new T.DataTexture(new Uint8Array([125, 200, 255]), 3, 1, T.LuminanceFormat); ramp.minFilter = ramp.magFilter = T.NearestFilter; ramp.needsUpdate = true;
+  const mats = {}, toon = (color, map) => { const k = map ? null : color; if (k && mats[k]) return mats[k]; const m = new T.MeshToonMaterial({ color, gradientMap: ramp, map: map || null }); if (k) mats[k] = m; return m; };
+  const inks = {}, inkMat = w => inks[w] || (inks[w] = new T.ShaderMaterial({
+    side: T.BackSide, uniforms: { w: { value: w }, c: { value: new T.Color(INK) } },
+    vertexShader: 'attribute vec3 sn; uniform float w; void main(){ vec4 p = modelViewMatrix*vec4(position,1.); p.xyz += normalize(normalMatrix*sn)*w; gl_Position = projectionMatrix*p; }',
+    fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c,1.); }'
+  }));
+  const smooth = g => { // 合併同位置頂點的法線，方盒的墨線才不會裂開
+    if (g.attributes.sn) return g; const p = g.attributes.position, n = g.attributes.normal, m = new Map(), key = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 20)).join();
+    for (let i = 0; i < p.count; i++) { const k = key(i), v = m.get(k) || V(0, 0, 0); v.add(V(n.getX(i), n.getY(i), n.getZ(i))); m.set(k, v); }
+    const a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const v = m.get(key(i)).clone().normalize(); a.set([v.x, v.y, v.z], i * 3); }
+    g.setAttribute('sn', new T.BufferAttribute(a, 3)); return g;
+  };
+  const mesh = (geo, mat, x = 0, y = 0, z = 0, ink = 4) => {
+    const m = new T.Mesh(geo, typeof mat === 'string' ? toon(mat) : mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
+    if (ink) { const o = new T.Mesh(smooth(geo), inkMat(ink)); o.raycast = () => {}; m.add(o); } return m;
+  };
+  const SPH = new T.SphereGeometry(1, 28, 20), CONE = new T.ConeGeometry(1, 1, 14), CYL = new T.CylinderGeometry(1, 1, 1, 24);
+  const ball = (r, mat, x, y, z, ink) => { const m = mesh(SPH, mat, x, y, z, ink); m.scale.setScalar(r); return m; };
+  const oval = (rx, ry, rz, mat, x, y, z, ink) => { const m = mesh(SPH, mat, x, y, z, ink); m.scale.set(rx, ry, rz); return m; };
+  const cyl = (r, h, mat, x, y, z, ink) => { const m = mesh(CYL, mat, x, y, z, ink); m.scale.set(r, h, r); return m; };
+  const box = (w, h, d, mat, x, y, z, ink) => mesh(new T.BoxGeometry(w, h, d), mat, x, y, z, ink);
+  const torus = (r, t, mat, x, y, z, ink) => mesh(new T.TorusGeometry(r, t, 12, 28), mat, x, y, z, ink);
+  const spike = (r, h, mat, p, dir, ink) => { const m = mesh(CONE, mat, p.x, p.y, p.z, ink); m.scale.set(r, h, r); m.quaternion.setFromUnitVectors(UP, dir.clone().normalize()); return m; };
+  const limb = (a, b, r, mat) => { const g = new T.Group(), d = b.clone().sub(a), m = mesh(CYL, mat); m.scale.set(r, d.length(), r); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.clone().normalize()); g.add(m, ball(r, mat, a.x, a.y, a.z), ball(r, mat, b.x, b.y, b.z)); return g; };
+  const plate = (pts, depth, mat, ink) => { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return slab(s, depth, mat, ink); };
+  const slab = (s, depth, mat, ink = 4) => { const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 1, curveSegments: 14 }); g.translate(0, 0, -depth / 2); return mesh(g, mat, 0, 0, 0, ink); };
+  const heartShape = k => { const s = new T.Shape(); s.moveTo(0, -30 * k); s.bezierCurveTo(-56 * k, 8 * k, -26 * k, 46 * k, 0, 18 * k); s.bezierCurveTo(26 * k, 46 * k, 56 * k, 8 * k, 0, -30 * k); return s; };
+  const texts = []; // 含文字的貼圖在字型載入後重畫
+  const paint = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), t = new T.CanvasTexture(c); t.anisotropy = 4; const go = () => { x.clearRect(0, 0, w, h); fn(x); t.needsUpdate = true; }; go(); texts.push(go); return t; };
+  const lathe = (pts, mat, ink) => mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36), mat, 0, 0, 0, ink);
+
+  /* ---------- 角色模組 (js/chars3d.js) ---------- */
+  const { makeGeneral, makeGuest, makeTuft, shared } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
+  const makeFinal = (k, col) => {
+    const g = new T.Group(); g.position.y = 98;
+    if (k === 0) { const s = new T.Shape(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 8 : 34; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const m = slab(s, 5, new T.MeshBasicMaterial({ color: '#ffffff' }), 3); m.position.set(42, -10, 66); g.add(m); }
+    if (k === 1) { g.add(cyl(16, 46, col, 0, 14, -10), oval(20, 17, 42, col, 0, 42, 8)); const b = cyl(19, 12, '#e8392f', 0, 18, -10); g.add(b); }
+    if (k === 2) { const m = slab(heartShape(1.25), 34, col); m.position.y = 32; g.add(m); }
+    if (k === 3) { g.add(cyl(8, 50, '#7a4a21', 0, 18, 0), oval(32, 24, 28, '#35b35f', -26, 40, 0), oval(32, 24, 28, '#35b35f', 28, 46, 6), oval(34, 27, 30, '#35b35f', 0, 68, -4)); }
+    if (k === 4) { g.add(mesh(new T.CylinderGeometry(16, 66, 84, 26), '#2f6fe0', 0, 26, 0), mesh(new T.CylinderGeometry(17, 38, 34, 26), '#ffffff', 0, 53, 0, 3)); }
+    return g;
+  };
+  const makeItem = k => {
+    const g = new T.Group();
+    if (k === 'bomb') { g.add(ball(30, '#4a4270'), cyl(11, 14, '#8a84a0', 0, 31, 0), ball(9, '#ffc51f', 10, 46, 0, 2)); [-1, 1].forEach(s => g.add(ball(6, '#ffffff', s * 11, 4, 27, 0))); }
+    if (k === 'clock') { const f = cyl(31, 18, '#22b8cf'), w = cyl(22, 21, '#ffffff', 0, 0, 0, 0); f.rotation.x = w.rotation.x = Math.PI / 2; g.add(f, w, box(5, 17, 4, INK, 0, 7, 12, 0), box(14, 5, 4, INK, 5, 0, 12, 0)); [-1, 1].forEach(s => g.add(ball(11, '#ffc51f', s * 21, 27, 0))); }
+    if (k === 'bolt') g.add(plate([[6, 36], [-24, -6], [-4, -6], [-10, -36], [24, 8], [4, 8], [16, 36]], 14, '#ffd91f'));
+    if (k === 'heart') g.add(slab(heartShape(1), 18, '#ff4d6d'));
+    if (k === 'box') { const t = paint(128, 128, c => { c.fillStyle = '#ff9f1c'; c.fillRect(0, 0, 128, 128); Art.text(c, '?', 64, 70, 92, { lw: 14 }); }); g.add(mesh(new T.BoxGeometry(52, 52, 52), toon('#ffffff', t))); }
+    return g;
+  };
+
+  /* ---------- 理髮店場景 ---------- */
+  const makeShop = () => {
+    const S = new T.Group(), fy = -350; S.wall = new T.MeshBasicMaterial({ map: paint(1024, 1024, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 1024, 1024); Art.rays(c, 512, 512, 900, 18, "#e6e6e6", .08); }) }); S.cloth = new T.MeshToonMaterial({ gradientMap: ramp, side: T.DoubleSide }); S.sun = new T.MeshBasicMaterial();
+    const tat = paint(512, 512, c => { c.fillStyle = '#b9c25c'; c.fillRect(0, 0, 512, 512); c.strokeStyle = '#a3ad4c'; c.lineWidth = 2; for (let i = 0; i < 512; i += 9) { c.beginPath(); c.moveTo(0, i); c.lineTo(512, i); c.stroke(); } c.strokeStyle = '#4f6a2b'; c.lineWidth = 18; c.strokeRect(0, 0, 512, 512); c.beginPath(); c.moveTo(256, 0); c.lineTo(256, 512); c.stroke(); }); tat.wrapS = tat.wrapT = T.RepeatWrapping; tat.repeat.set(2, 7);
+    const fl = mesh(new T.PlaneGeometry(900, 3033), toon('#ffffff', tat), 0, fy, 0, 0); fl.rotation.x = -Math.PI / 2; S.add(fl, mesh(new T.PlaneGeometry(1500, 1500), S.wall, 0, 190, -430, 0));
+    const sun = new T.Mesh(new T.CircleGeometry(200, 48), S.sun); sun.position.set(0, 190, -424); S.add(sun);
+    const wood = '#7a4632', paper = '#fff6df'; // 左右紙門牆
+    [-1, 1].forEach(s => { S.add(box(10, 1100, 860, paper, s * 292, 200, 0, 0)); for (let z = -400; z <= 200; z += 120) S.add(box(16, 1100, 12, wood, s * 286, 200, z, 2)); for (let y = -120; y < 640; y += 130) S.add(box(16, 10, 860, wood, s * 286, y, 0, 2)); S.add(box(18, 190, 860, '#a5673f', s * 284, fy + 95, 0, 3)); S.add(box(38, 1100, 38, wood, s * 262, 200, -404)); });
+    S.add(box(640, 74, 50, wood, 0, 470, -330), box(640, 500, 40, "#6b3a2a", 0, 750, -300));
+    // 三色燈
+    const st = paint(64, 128, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 128); [['#e8392f', 0], ['#2f6fe0', 64]].forEach(([k, y]) => { c.fillStyle = k; [-64, 0, 64, 128].forEach(o => { if ((o / 64 + (y ? 1 : 0)) % 2) return; c.beginPath(); c.moveTo(0, o + 40); c.lineTo(64, o); c.lineTo(64, o + 26); c.lineTo(0, o + 66); c.fill(); }); }); }); st.wrapS = st.wrapT = T.RepeatWrapping; st.repeat.set(2, 2); S.stripe = st;
+    [-1, 1].forEach(s => { const x = s * 214, z = -250; S.add(mesh(new T.CylinderGeometry(24, 24, 210, 24), toon('#ffffff', st), x, 90, z), cyl(32, 22, '#ffc51f', x, 200, z), cyl(32, 22, '#ffc51f', x, -20, z), ball(24, '#ffe28a', x, 224, z), cyl(9, 330, '#cfdbe8', x, -190, z)); });
+    // 暖簾、燈籠
+    S.noren = [...'亂剪斬無雙'].map((ch, i) => { const g = new T.Group(); g.position.set((i - 2) * 112, 436, -290); const p = mesh(new T.PlaneGeometry(104, 104, 1, 4), S.cloth, 0, -52, 0, 0); const l = new T.Mesh(new T.PlaneGeometry(72, 72), new T.MeshBasicMaterial({ transparent: true, map: paint(128, 128, c => Art.text(c, ch, 64, 68, 92, { lw: 0, fill: '#fff6df' })) })); l.position.set(0, -54, 1.5); g.add(p, l); S.add(g); return g; });
+    S.lamps = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * 236, 420, -80); g.add(cyl(2, 90, INK, 0, -30, 0, 0), oval(38, 48, 38, new T.MeshToonMaterial({ color: '#e8392f', emissive: '#7a1410', gradientMap: ramp }), 0, -112, 0), cyl(20, 12, INK, 0, -66, 0), cyl(20, 12, INK, 0, -158, 0)); S.add(g); return g; });
+    S.traverse(o => { if (o.isMesh) o.castShadow = false; }); return S;
+  };
+
+  /* ---------- 主控 ---------- */
+  const G3 = window.G3 = {
+    init(cv) {
+      const el = document.createElement('canvas'); el.id = 'gl'; el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; cv.before(el);
+      const R = this.r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.setClearColor(0, 0);
+      this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(FOV, W / H, 60, 5000); this.lights(this.scene, true); this.shop = makeShop(); this.scene.add(this.shop);
+      this.guests = new Map(); this.debris = []; this.items = new Map(); this.gens = {}; this.snaps = {}; this.kick = 0; this.orbit = 0; this.look = V(0, 0, 0); this.eye = V(0, 170, 1400); this.ray = new T.Raycaster(); this.pal(0); document.fonts.load("40px \"Dela Gothic One\"", "亂剪斬無雙蜀魏吳").then(() => texts.forEach(f => f())).catch(() => {});
+    },
+    lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
+    pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
+    resize() { this.r.setPixelRatio(this.low ? Math.min(1, Game.k) : Game.k); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
+    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g); m.scale.setScalar(.84); this.scene.add(m); } return m; },
+    guest(q) {
+      let m = this.guests.get(q); if (!m) { m = makeGuest(q); m.scale.setScalar(q.boss ? 1.1 : 1); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
+      if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
+      return m;
+    },
+    screen(v) { const p = v.clone().project(this.cam); return { x: (p.x + 1) * W / 2, y: (1 - p.y) * H / 2, k: this.D / Math.max(200, this.eye.distanceTo(v)) }; },
+    aim(x, y) { this.ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, this.cam); return this.ray; },
+    at(x, y, z) { const r = this.aim(x, y).ray; return r.origin.clone().addScaledVector(r.direction, (z - r.origin.z) / r.direction.z); },
+
+    pose(q, m, dt, t, o = {}) { // 把玩法狀態套到 3D 客人
+      const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560, H / 2 - (592 + OY), 0); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
+      if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
+      m.rx = lerp(m.rx || 0, sleep ? -.42 : 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
+      m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
+      m.scratch(q.hand, q.side, q.hand && q.hand.x, q.hand && -q.hand.y, q.wob); m.act(e, t);
+      if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
+      m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
+      m.head.userData.face({ expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, lookX: o.lx, lookY: o.ly });
+    },
+    sync(dt) {
+      const r = Game.run, t = Game.t, S = this.shop; this.guests.forEach(m => m.seen = false); S.stripe.offset.y = -t * .35; S.noren.forEach((n, i) => n.rotation.x = Math.sin(t * 1.6 + i * .7) * .13); S.lamps.forEach((l, i) => l.rotation.z = Math.sin(t * 1.3 + i) * .05);
+      let g, eye = V(0, 170, this.D), look = V(0, 0, 0);
+      const vw = this.viewer; if (!vw) for (const k in this.gens) this.bones(this.gens[k], false);
+      if (!r && vw) {
+        vw.t += dt; if (!vw.drag) vw.yaw += dt * .35; g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 205, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
+        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 70, this.D * 1.2); look.y = -84; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
+      } else if (!r) {
+        g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (262 + OY), -170); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: 'angry' });
+        const q = this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = 84; eye.y += 84;
+      } else {
+        this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (262 + OY), -170); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
+        [r.q, ...r.leaving].forEach(q => {
+          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (s && r.state === 'cut') { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = 'happy'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
+        });
+        if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 210 + OY * 0, 520); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
+        if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
+      }
+      const f = r && r.cut ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 9); if (!this.ready) { this.ready = 1; this.eye.copy(eye); this.look.copy(look); } this.eye.lerp(eye, f); this.look.lerp(look, f); this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateMatrixWorld();
+      // 道具
+      const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { m = makeItem(i.k); m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); } });
+      this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -330 && d.v.y < 0) { d.m.position.y = -330; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
+      this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); m.head.userData.tex.dispose(); m.traverse(o => { if (o.geometry && ![SPH, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); this.guests.delete(q); } });
+      this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 38 * p.k }; } }
+    },
+    bones(g, on) { // 顯示骨架：骨頭連線 + 關節點
+      if (!g.dbg && on) { const h = new T.SkeletonHelper(g); h.material.depthTest = false; h.material.vertexColors = false; h.material.color.set("#00e5ff"); h.material.linewidth = 2; h.renderOrder = 9; this.scene.add(h); const m = new T.MeshBasicMaterial({ color: "#ff2f7d", depthTest: false, transparent: true }), s = new T.SphereGeometry(6, 10, 8); g.dbg = [h, ...g.skeleton.bones.map(b => { const d = new T.Mesh(s, m); d.renderOrder = 10; b.add(d); return d; })]; }
+      if (g.dbg) g.dbg.forEach(d => d.visible = !!on);
+    },
+    pace(dt) { // 連續 90 幀偏慢就降一級畫質：解析度 → 陰影
+      this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 90) return; const slow = this.ps / this.pn > .027; this.pn = this.ps = 0; if (!slow || this.low > 1) return; this.low = (this.low || 0) + 1;
+      if (this.low === 1) this.resize(); else { this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = false; }); }
+    },
+    snap(key, build, box) { // 選單用的立繪：由同一個 3D 模型算圖
+      if (this.snaps[key]) return this.snaps[key]; const N = 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); this.lights(s); s.add(build()); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
+      const R = this.r; R.setPixelRatio(1); R.setSize(N, N, false); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.resize(); return this.snaps[key] = o;
+    }
+  };
+
+  /* ---------- 接到共用玩法 ---------- */
+  const boot = Game.boot, resize = Game.resize;
+  Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
+  Game.resize = function () { resize.call(this); G3.resize(); };
+  Art.drawGeneral = (c, g, o = {}) => { const e = o.expr || 'cool'; c.drawImage(G3.snap('g' + g.id + e, () => { const m = makeGeneral(g); m.pose(.8, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-230, 230, 210, -250]), -230, -210, 460, 460); };
+  Art.drawItem = (c, k) => c.drawImage(G3.snap('i' + k, () => { const m = makeItem(k); m.rotation.set(.15, -.5, 0); return m; }, [-50, 50, 55, -45]), -46, -50, 92, 92);
+
+  /* ---------- 模型鑑賞 ---------- */
+  UI.viewer = id => {
+    const v = G3.viewer = G3.viewer || { yaw: -.35, act: "idle", t: 0, skel: false }; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id), S = "style=\"font-size:20px;padding:9px 12px;flex:1\"";
+    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div style="display:flex;gap:8px">${GENERALS.map(x => `<button class="btn ${x.id === v.id ? "" : "yellow"}" style="font-size:17px;padding:9px 0;flex:1" data-go="viewer:${x.id}">${x.name}</button>`).join("")}</div><div style="display:flex;gap:10px">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" ${S} data-go="act:${k}">${n}</button>`).join("")}<button class="btn yellow" ${S} aria-pressed="${v.skel}" data-go="skel">${v.skel ? "關骨架" : "看骨架"}</button></div>`, "veil");
+    const s = document.getElementById("spin"); s.onpointerdown = e => { v.drag = { x: e.clientX, y: v.yaw }; s.setPointerCapture(e.pointerId); }; s.onpointermove = e => { if (v.drag) v.yaw = v.drag.y + (e.clientX - v.drag.x) * .012; }; s.onpointerup = s.onpointercancel = () => v.drag = null;
+  };
+  UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); }; UI.skel = () => { G3.viewer.skel = !G3.viewer.skel; UI.viewer(); };
+  UI.leave = () => { for (const k in G3.gens) G3.bones(G3.gens[k], false); G3.viewer = null; UI.hub(); };
+  const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { h.style.minHeight = "330px"; n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"viewer\">3D 模型鑑賞</button>"); } };
+
+  Game.probe = function (x, y, rad, s) { // 命中判定：髮束投影到螢幕，臉用射線打在頭模上
+    const r = this.run, q = r.q; for (const it of r.items) if (!it.gone && Math.hypot(x - it.x, y - it.y) < 38 + rad * .4) this.useItem(it);
+    if (!q || r.state !== 'cut' || s.dead) return; const m = G3.guests.get(q); if (!m) return; const R = r.musouT > 0 ? 60 : rad;
+    if (q.hand && q.handS && !this.safe() && Math.hypot(x - q.handS.x, y - q.handS.y) < q.handS.r) return this.hurt(x, y, s);
+    let on = false;
+    for (const t of q.tufts) { if (t.sx == null) continue; const d = Math.hypot(x - t.sx, y - t.sy); if (t.alive) { if (d < t.sr * .85 + R) { if (!s.hair.has(t)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } on = true; if (r.state !== 'cut') return; } } else if (s.hair.has(t) && d < t.sr + R) on = true; }
+    if (on || this.safe()) return; const hit = G3.aim(x, y).intersectObject(m.head.userData.skin, false)[0]; if (!hit) return; const p = m.head.worldToLocal(hit.point.clone());
+    if (p.z > 0 && ((p.x - FACE.x) / FACE.rx) ** 2 + ((-p.y - FACE.y) / FACE.ry) ** 2 < 1) this.hurt(x, y, s);
+  };
+  Game.frame = function (dt) {
+    const c = this.c, r = this.run; if (!(r && r.paused)) this.t += dt; if (r && !r.paused) this.update(dt);
+    const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.r.render(G3.scene, G3.cam); G3.pace(dt); }
+    c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer) this.logo(c); c.restore();
+  };
+  Game.logo = function (c) {
+    c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
+    [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
+    c.beginPath(); c.roundRect(150, 84, 104, 52, 16); Art.ink(c, '#2b3a8c', 7); Art.text(c, '3D', 202, 111, 40, { lw: 0, fill: '#ffd91f' });
+  };
+  Game.overlay = function (c, r) {
+    const t = this.t, q = r.q;
+    r.bits.forEach(b => { if (b.tuft) return; c.save(); c.globalAlpha = Math.min(1, b.life * 3); c.translate(b.x, b.y); c.rotate(b.rot); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.strokeStyle = b.color; c.lineWidth = b.big ? 14 : 5; c.lineCap = 'round'; c.stroke(); c.restore(); });
+    (r.slashes || []).forEach(s => this.crescent(c, [s.A, { x: (s.A.x + s.B.x) / 2 + 26, y: (s.A.y + s.B.y) / 2 - 26 }, s.B], s.life / .22, '#ff2f7d'));
+    this.trail = this.trail.filter(p => t - p.t < .17); if (this.trail.length > 1) this.crescent(c, this.trail, 1, r.bolt || r.musouT ? '#ffd91f' : '#ff2f7d');
+    if (q && !r.cut) {
+      const h = this.headAt(q); if (q.act && q.actT < .55 && r.state === 'cut') Art.text(c, '!', h.x + 128, h.y - 104, 74, { fill: '#ff3b30', scale: 1 + Math.sin(t * 26) * .12, lw: 14, stroke: '#fff', out: INK });
+      if (q.act === 'sleep' && q.actT > .55) for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; Art.text(c, 'Z', h.x + 96 + k * 60, h.y - 100 - k * 110, 24 + k * 24, { fill: '#9ad0ff' }); c.globalAlpha = 1; }
+      if (q.sayT > 0 && q.say) Art.bubble(c, q.say, 408, 716 + OY, { burst: q.hurtT > 0, color: q.hurtT > 0 ? '#c5183d' : INK }); this.hairBar(c, r);
+    }
+    if (r.state === 'done' && q && !r.hint && r.st > .5) { const k = Math.sin(t * 7) * 12;[-1, 1].forEach(s => { c.save(); c.translate(W / 2 + s * (205 + k), 560 + OY); c.scale(s, 1); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#ffd91f', 7); c.restore(); }); Art.text(c, '推!', W / 2, 366 + OY, 62); }
+    r.pops.forEach(p => { const k = 1 - p.life / p.L, z = k < .16 ? 1.7 - k / .16 * .7 : 1; c.globalAlpha = Math.min(1, p.life * 4); if (p.burst) Art.bubble(c, p.s, p.x, p.y, { burst: 1, size: p.size * .7, scale: z, color: '#c5183d' }); else Art.text(c, p.s, p.x, p.y - k * 26, p.size, { fill: p.fill, rot: p.rot, scale: z }); c.globalAlpha = 1; });
+    this.drawHud(c, r); if (r.hint) this.drawHint(c, r);
+    if (r.state === 'intro') this.banner(c, r.idx < 0 ? '挑戰任務' : '第 ' + (r.idx + 1) + ' 關', r.stage.name, '#2b3a8c', r.st / 1.5); if (r.state === 'bossin') this.banner(c, 'BOSS 上門', q.boss.name, '#c5183d', r.st / 1.8);
+    if (r.cut) { const k = 1 - r.cut / 1.35, h = 150 + OY; c.fillStyle = INK; c.fillRect(0, 0, W, h * Math.min(1, k * 8)); c.fillRect(0, H - h * Math.min(1, k * 8), W, h); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + rnd(-.08, .08); Art.poly(c, [[W / 2 + Math.cos(a) * 330, H / 2 + Math.sin(a) * 330], [W / 2 + Math.cos(a - .03) * 900, H / 2 + Math.sin(a - .03) * 900], [W / 2 + Math.cos(a + .03) * 900, H / 2 + Math.sin(a + .03) * 900]]); c.fillStyle = 'rgba(255,255,255,.55)'; c.fill(); } [...'無雙亂剪'].forEach((s, i) => { if (k > .12 + i * .09) Art.text(c, s, 90 + i * 120, H - 206 - OY * .7, 112, { fill: i < 2 ? '#ffd91f' : '#fff', lw: 20, rot: i % 2 ? .08 : -.08 }); }); Art.bubble(c, r.g.cry, 270, 200 + OY, { size: 30 }); }
+  };
+})();

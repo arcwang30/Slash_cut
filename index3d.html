@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>亂剪無雙 3D</title>
+<meta name="claude:search" content="亂剪無雙 3D 版 (Slash Cut 3D)，戰國搞笑斬擊理髮遊戲的 3D 可玩樣板。直式手機畫面，用手指或滑鼠劃掉士兵的頭髮、避開臉部，剪完後把客人推走，最後剃光 BOSS。卡通渲染的 3D 角色與理髮店場景，粗墨線與鮮豔色塊，類似切水果的動作遊戲。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" aria-label="亂剪無雙遊戲畫面：劃掉頭髮，別碰到臉"></canvas>
+  <div id="hud" hidden>
+    <button id="mute" aria-label="靜音" aria-pressed="false">音</button>
+    <button id="pause" aria-label="暫停">Ⅱ</button>
+    <button id="musou" aria-label="發動無雙" disabled>無雙</button>
+  </div>
+  <div id="menu" class="menu"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/chars3d.js"></script>
+<script src="js/scene3d.js"></script>
+</body>
+</html>
