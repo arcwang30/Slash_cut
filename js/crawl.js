@@ -14,7 +14,7 @@
 士兵看不見路，
 將軍戴不上頭盔。
 
-於是，十五位武將放下刀槍，
+於是，武將放下刀槍，
 拿起了剪刀。`, punch: '他們沒有執照。' },
     { title: '髪油の乱', text: `むかしむかし、
 まだドライヤーのない時代……
@@ -28,7 +28,7 @@
 兵は前が見えず、
 将は兜がかぶれない。
 
-そこで十五人の武将は武器を置き、
+そこで武将たちは武器を置き、
 ハサミを手に取った。`, punch: '全員、無免許である。' },
     { title: 'The Hair Oil Uprising', text: `Long, long ago,
 before the age of hair dryers...
@@ -42,7 +42,7 @@ made every head explode overnight.
 Soldiers couldn't see the road.
 Generals couldn't wear helmets.
 
-So fifteen heroes put down
+So the heroes put down
 their weapons and took up scissors.`, punch: 'None of them had a license.' }
   ];
   const HIT = 13.85, END = 17.2, GONE = 430;   // 最後一句出現、結束的秒數；GONE = 那時故事最後一行已捲到多遠

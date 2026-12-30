@@ -139,13 +139,16 @@ window.Decor3D = Z => {
 
 /* ================= 商店頁 ================= */
 { const TABS = [['cut', '理髮', ['tool', 'fx']], ['look', '造型', ['acc', 'suit']], ['room', '店面', ['cape', 'chair']], ['keep', '紀念', ['frame', 'title']]], // 依用途分四類，每類兩個小分類
-  SUBS = { tool: ['工具', ['tool']], fx: ['刀光', ['fx']], acc: ['配件', ['head', 'back']], suit: ['服裝', ['suit']], cape: ['圍布', ['cape']], chair: ['椅子', ['chair']], frame: ['相框', ['frame']], title: ['稱號', []] }, { shop, hub, title } = UI;
+  SUBS = { tool: ['工具', ['tool']], fx: ['刀光', ['fx']], acc: ['配件', ['head', 'back']], suit: ['服裝', ['suit']], cape: ['圍布', ['cape']], chair: ['椅子', ['chair']], frame: ['相框', ['frame']], title: ['稱號', []] }, { shop, buy, hub, title } = UI;
+  const pages = deco => `<div class="shoptabs">${[['shop', '裝飾道具', deco], ['goods', '關卡道具', !deco]].map(([go, n, on]) => `<button class="btn ${on ? '' : 'yellow'}" aria-pressed="${on}" data-go="${go}">${n}</button>`).join('')}</div>`;
   const fresh = () => { G3.demo = G3.demoBits = null; };
   const tabs = s => { const T = TABS.find(t => t[2].includes(s)); return `<div class="tabs">${TABS.map(t => `<button class="btn ${t === T ? '' : 'yellow'}" aria-pressed="${t === T}" data-go="decor:${t[0]}">${t[1]}</button>`).join('')}</div><div class="subs">${T[2].map(k => `<button aria-pressed="${k === s}" data-go="decor:${k}">${SUBS[k][0]}</button>`).join('')}</div>`; };
   Object.assign(UI, {
-    shop() { Decor.tryon = null; shop.call(this); $('#menu .bar').insertAdjacentHTML('afterend', '<div class="shoptabs"><button class="btn" aria-pressed="true" data-go="shop">關卡道具</button><button class="btn yellow" aria-pressed="false" data-go="decor">裝飾道具</button></div>'); },
+    shop() { this.decor(); }, // 商店預設顯示裝飾道具
+    goods() { Decor.tryon = null; shop.call(this); $('#menu .bar').insertAdjacentHTML('afterend', pages(false)); }, // 關卡道具
+    buy(id) { const s = this.shop; this.shop = this.goods; buy.call(this, id); this.shop = s; },
     titles() { // 稱號：靠成就取得，不用買
-      Decor.tryon = null; Honor.fresh(); Save.write(); const D = Decor.d; this.show(`${this.head('裝飾道具', 'shop')}<section class="fac deco">${tabs('title')}</section><p class="note">達成條件就能使用，會顯示在軍寮和分享照片上。</p><div class="titles">${TITLES.map(t => { const ok = Honor.got(t), on = D.title === t.id; return `<button class="${ok ? on ? 'on' : '' : 'lock'}" aria-pressed="${on}" ${ok ? `data-go="wear:${t.id}"` : 'disabled'}><b>${t.name}</b><span>${t.how}</span><small>${on ? '使用中' : ok ? '使用' : `<i data-raw>${Math.min(t.now(), t.need)} / ${t.need}</i>`}</small></button>`; }).join('')}</div>`);
+      Decor.tryon = null; Honor.fresh(); Save.write(); const D = Decor.d; this.show(`${this.head('冒險商店', 'hub')}${pages(true)}<section class="fac deco">${tabs('title')}</section><p class="note">達成條件就能使用，會顯示在軍寮和分享照片上。</p><div class="titles">${TITLES.map(t => { const ok = Honor.got(t), on = D.title === t.id; return `<button class="${ok ? on ? 'on' : '' : 'lock'}" aria-pressed="${on}" ${ok ? `data-go="wear:${t.id}"` : 'disabled'}><b>${t.name}</b><span>${t.how}</span><small>${on ? '使用中' : ok ? '使用' : `<i data-raw>${Math.min(t.now(), t.need)} / ${t.need}</i>`}</small></button>`; }).join('')}</div>`);
     },
     async framePic(id) { // 相框試看
       const job = this.fjob = (this.fjob || 0) + 1; await new Promise(k => setTimeout(k, 20)); const v = await Photo.sample(id), b = $('#menu .facview'); if (job !== this.fjob || !b || !Decor.tryon || Decor.tryon.id !== id) return; b.className = 'fpic'; b.replaceChildren(v);
@@ -154,7 +157,7 @@ window.Decor3D = Z => {
       if (id === 'title') return this.titles();
       const d = Save.d, D = Decor.d, g = TABS.find(t => t[0] === id), T = g ? g[2][0] : SUBS[id] ? id : Object.keys(SUBS).find(k => SUBS[k][1].includes((DECOR[id] || {}).slot)) || 'tool', L = Object.entries(DECOR).filter(([, x]) => SUBS[T][1].includes(x.slot)); if (!DECOR[id]) id = (L.find(([k, x]) => D[x.slot] === k) || L[0])[0];
       const x = DECOR[id], own = D.own.includes(id), on = D[x.slot] === id, old = Decor.tryon; Decor.tryon = { slot: x.slot, id }; if (!old || old.id !== id) fresh(); if (!d.decoSeen) { d.decoSeen = true; Save.write(); }
-      this.show(`${this.head('裝飾道具', 'shop')}<div class="facview"></div><section class="fac deco">${tabs(T)}
+      this.show(`${this.head('冒險商店', 'hub')}${pages(true)}<div class="facview"></div><section class="fac deco">${tabs(T)}
       <div class="picks n${L.length}">${L.map(([k, y]) => `<button aria-pressed="${k === id}" class="${D[y.slot] === k ? 'on' : ''}" data-go="decor:${k}"><b>${y.name}</b><small>${D[y.slot] === k ? '使用中' : D.own.includes(k) ? '已擁有' : y.cost + ' 金'}</small></button>`).join('')}</div>
       <p>${x.desc}</p><button class="btn big" ${own ? `data-go="decorUse:${id}"` : `data-go="decorBuy:${id}" ${d.coins < x.cost ? 'disabled' : ''}`}>${on ? '換回原本的' : own ? '使用' : `購買 ${x.cost} 金`}</button><small class="only">只改變外觀，不影響能力</small></section>`, 'veil facpage'); if (x.slot === 'frame') this.framePic(id);
     },
@@ -165,7 +168,7 @@ window.Decor3D = Z => {
   UI.title = function () { Decor.tryon = null; title.call(this); };
 }
 /* 試看時的鏡頭：武將和客人放在畫面上半部；看工具時客人先讓開 */
-Decor.cam = function (t, eye, look) { const k = this.tryon.slot, a = calm ? .12 : Math.sin(t * .7) * (k === 'chair' ? .26 : .12), [d, y, ly] = k === 'chair' ? [1240, 60, -270] : k === 'cape' ? [1160, 90, -250] : k === "tool" ? [1160, 130, 0] : k === 'head' ? [1120, 170, 80] : k === 'back' ? [1420, 160, 20] : k === 'suit' ? [1560, 150, -90] : [1480, 120, -110]; if (this.solo()) G3.guests.forEach(m => m.visible = false); eye.set(Math.sin(a) * d, y, Math.cos(a) * d); look.set(k === "tool" ? 34 : 0, ly, 0); };
+Decor.cam = function (t, eye, look) { const k = this.tryon.slot, a = calm ? .12 : Math.sin(t * .7) * (k === 'chair' ? .26 : .12), [d, y, ly] = k === 'chair' ? [1240, 60, -270] : k === 'cape' ? [1160, 90, -250] : k === "tool" ? [1160, 130, 0] : k === 'head' ? [1120, 170, 80] : k === 'back' ? [1420, 160, 20] : k === 'suit' ? [1560, 150, -90] : [1480, 120, -110]; if (this.solo()) G3.guests.forEach(m => m.visible = false); const [z, up] = { head: [1.24, 100], tool: [1.2, 62], fx: [1.25, -14], suit: [1.2, 50], back: [1.2, 40], chair: [1.5, -28] }[k] || [1.2, 26], D = d * z; eye.set(Math.sin(a) * D, y + up, Math.cos(a) * D); look.set(k === "tool" ? 34 : 0, ly + up, 0); }; // z 拉遠、up 把畫面往下移：讓開上方的商店頁籤
 
 /* 舊存檔：刀光「櫻花亂舞」和相框「櫻花」曾共用 sakura 這個代號，分不出買的是哪一個，所以兩個都給 */
 { const { load } = Save;
