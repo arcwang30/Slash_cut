@@ -20,6 +20,7 @@ const TITLES = [
   { id: 'angry',    name: '客訴之王',     how: '累計被客訴 10 次',      need: 10,   now: () => Stat.d.angry },
   { id: 'lubu',     name: '呂布御用理髮師', how: '通過第 3 關',         need: 1,    now: () => +!!Save.d.stars[2] },
   { id: 'peace',    name: '天下第一剪',   how: '通過第 12 關',          need: 1,    now: () => +!!Save.d.stars[11] },
+  { id: 'immortal', name: '仙人指名',     how: '通過第 20 關',          need: 1,    now: () => +!!Save.d.stars[19] },
   { id: 'star',     name: '三星店長',     how: '劇情模式拿到 36 顆星',  need: 36,   now: starsAll },
   { id: 'rich',     name: '黃金店長',     how: '店面設施全部升滿',      need: 9,    now: () => Object.values(Save.d.fac).reduce((a, b) => a + b, 0) },
   { id: 'crew',     name: '招賢納士',     how: '招募全部 15 位武將',    need: 15,   now: () => Save.d.owned.length },

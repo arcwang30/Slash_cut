@@ -273,5 +273,189 @@ const STORY_EN = [
       caocao: ["Chancellor! I was only researching... hair care.", "Zhongda, I dreamed of three horses at one trough.", "...A perfectly normal dream, surely?", "All three had a cowlick at the back.", "Y-you knew all along?"],
       yueying: ["Huang Yueying, I built a copy of your mechanical ox!", "I know. You put its tongue in backward.", "...No wonder it only walks in reverse.", "That's how it got a photo of the back of your head.", "Delete it! Delete it now!"]
     }
+  },
+  { // 13 Dong Zhuo
+    boss: ["Peace at last? Perfect! All the gold and all the hair are mine!", "Don't sweep up one strand! Bag it all, I'm taking it home!", "Nice scissors! Nice chair! Load them all up!"],
+    after: "Handsome! It was leftover oil that did it. Someone's selling it on the sly!",
+    lines: {
+      guanyu: ["Greed makes a heavy head. A heavy head stumbles.", "Take it, then. But hair cannot buy hearts."],
+      zhaoyun: ["We only just closed. Very well, this way please.", "I can wrap that. Bags are one coin each."],
+      zhuge: ["Three days of peace. My tea is not even cold.", "You may take the hair. You will also take the bill."],
+      yueying: ["Your hair density is off the charts. The chair is crying.", "Hair makes great insulation. Want to be partners?"],
+      xiahou: ["Another victim of that oil? Sit!", "Stingy about hair? I gave up a whole eye!"],
+      zhangliao: ["It's been a while, Grand Tutor. Sit first, money later.", "Three cuts, two bags. You'll be out in no time."],
+      xuchu: ["Your belly's as big as mine! I like you!", "You can't eat hair. Why take it home?"],
+      zhenji: ["Gold from neck to toe, and a haystack on top.", "Please do. I'd hate to keep hair in that condition."],
+      zhouyu: ["The smell of money is drowning out my shampoo.", "Collecting hair? Even I can't write a song about that."],
+      sunshang: ["Sure, but you pay first! No IOUs!", "Sweeping is MY job! Hands off!"],
+      sunce: ["My dad chased you with a sword! I'll do it with scissors!", "You want it all? I'll cut more than you can carry!"],
+      ganning: ["A robber? We're colleagues! But this shop's under my watch!", "I was a pirate, and even I never stole hair!"],
+      xiaoqiao: ["Mister, your head looks like cotton candy!", "If you grab everything, you won't have any friends!"]
+    },
+    duo: {
+      caocao: ["Mengde? Last time you offered me a blade. Where is it?", "Today I offer scissors. Turn your back, Grand Tutor.", "That's what you said last time!", "You saw me in the mirror last time. Today I put it away.", "The mirror! Give me back the mirror!"],
+      zhangfei: ["Who are you? What rank do you hold?", "I saved your life once and you asked the SAME thing!", "Oh? And what are you now?", "A barber! And your head is in my jurisdiction!", "...Sir, please be gentle!"]
+    }
+  },
+  { // 14 Dian Wei
+    boss: ["I'm Dian Wei! Big voice, big muscles, big hair!", "Uh... the chair broke. That's three today. Sorry!", "I never let go of my twin halberds! Not asleep, not here!"],
+    after: "So light! I bought the oil from a peddler. He said it comes by ship from Fancheng!",
+    lines: {
+      guanyu: ["A voice like a bell. A true man. Sit. Gently.", "No matter. I can cut your hair standing."],
+      zhangfei: ["Haha! Finally, someone as loud as me!", "I broke two this morning! We're even!"],
+      zhaoyun: ["Welcome. Quietly, please. The neighbors are napping.", "It's all right. I have seven spares in the back."],
+      zhuge: ["Hair that explosive suggests a heroic sleeper.", "The third. Exactly as I calculated."],
+      yueying: ["So strong! Want to be my product tester?", "The next one will be iron. With springs."],
+      xiahou: ["Dian Wei! You used that cursed oil too?", "The chair's coming out of your lunch money!"],
+      zhangliao: ["Good strength. Bad hair. Sit.", "Squat, then. My blade will adjust."],
+      zhenji: ["Quiet, please. You shook my bangs loose.", "Three chairs for one haircut. What a costly guest."],
+      zhouyu: ["Loud, yet surprisingly in tune.", "The chair snapped in B flat. I'll note that."],
+      sunshang: ["You're huge! Want to arm-wrestle?", "My brother bought that chair! Pay up!"],
+      sunce: ["I love a guy built like that! Let's spar!", "Bring another! Let's see how many you can break!"],
+      ganning: ["What a voice! You could launch a whole fleet!", "Wood's too weak. I'll build one from ship planks!"],
+      xiaoqiao: ["Mr. Bear! Your hair looks like fire!", "Don't cry! The chair isn't mad at you!"]
+    },
+    duo: {
+      caocao: ["My lord! Dian Wei is here! No one shall come near you!", "Dian Wei... I've so longed to see you again.", "Don't cry, my lord! Look at all this hair! I'm fine!", "I'm not crying. Your hair poked me in the eye.", "Then please, my lord, cut it with your own hands!"],
+      xuchu: ["Xu Chu! We never settled that fight over the oxen!", "The ox just walked off. I chased it three days.", "So what do we compete in today? Hair?", "I only got one tuft! That's bullying!", "All right! I'll go short too, to keep you company!"]
+    }
+  },
+  { // 15 Pang De
+    boss: ["I brought my coffin. If you botch this, I'm getting in.", "Don't worry, the coffin is new. It has a pillow.", "Rain's coming. When the water rises, it gets harder!"],
+    after: "Looks good. The coffin can be a flower box. As for that oil, it went downriver to Yiling.",
+    lines: {
+      zhangfei: ["A coffin for a haircut? I like your kind of crazy!", "It's got a pillow? I'll take a nap first!"],
+      zhaoyun: ["Rest easy. No customer has ever needed one here.", "Please put it against the wall. It's blocking the door."],
+      zhuge: ["I checked the stars. You won't need that today.", "Perfectly measured. You are a careful man."],
+      yueying: ["Lovely joinery on that coffin! Where'd you buy it?", "Add wheels and it'd be much easier to move."],
+      caocao: ["I admire your resolve. But you needn't bring furniture.", "Put it away. Only hair may fall in my shop."],
+      xiahou: ["Don't jinx it! Nobody dies from a haircut!", "Leave the pillow! Take the box away!"],
+      zhangliao: ["Good resolve. But you won't get to use it.", "Three cuts from now, you'll regret the expense."],
+      xuchu: ["Big box! Any food in there?", "No food... Can I borrow the pillow?"],
+      zhenji: ["Ebony suits your skin. Not bad taste.", "Lying down flattens the style. I advise against it."],
+      zhouyu: ["You're alive, so why the dirge? Let me play something lively.", "Even a pillow? I think you're just tired."],
+      sunshang: ["You scared me! Don't leave it by the door!", "Cute pillow, though. Did you embroider it yourself?"],
+      sunce: ["Hardcore! I love a man with no way back!", "Then I'll bet too! If I mess up, I'll lie down with you!"],
+      xiaoqiao: ["Mister, is that box... for hide-and-seek?", "The pillow's so soft! Can my doll sleep there?"]
+    },
+    duo: {
+      guanyu: ["Guan Yu! I've waited for this since Fancheng!", "My arm still remembers your arrow.", "And my hair still hasn't dried from your flood!", "Then I shall cut it short. It will dry faster.", "...Good! This time I won't dodge!"],
+      ganning: ["I don't fear death. Only water.", "You came to the right man! I grew up in the water!", "Then... when you wash my hair, can you go easy?", "Sure! Close your eyes, I'll count to three!", "Wait, let me hug my coffin first!"]
+    }
+  },
+  { // 16 Lu Xun
+    boss: ["Hello, I'm Lu Xun, a humble scholar. A pleasure.", "Oh, I'm so sorry! When I'm nervous, I light fires!", "Don't bring those scissors closer! I-I'm getting nervous!"],
+    after: "I'm calm now. I burned the oil. The seller was an old man who vanished, like magic!",
+    lines: {
+      zhangfei: ["A scholar? Speak up, I can't hear you!", "Burn my beard and we've got a problem!"],
+      zhaoyun: ["Hello. I've prepared seven buckets of water.", "Breathe slowly. You'll be cooler once it's cut."],
+      zhuge: ["The humble ones are the hardest. Please, sit.", "I could summon the wind... No. Not today."],
+      yueying: ["Self-igniting? I've been researching that for years!", "Sprinklers on. Don't worry, the water's warm."],
+      caocao: ["Wu again, and fire again. I have bad memories.", "Hand over the matches first. House rules!"],
+      xiahou: ["A scholar? Your hair's meaner than I am!", "Water! Quick! My eye patch is smoking!"],
+      zhangliao: ["Polite. Then I'll be gentle.", "I'll be done before the fire gets here."],
+      xuchu: ["Smells good! Is that barbecue?", "Light it again! I'll go get the meat!"],
+      zhenji: ["Such manners, and hair like a house fire.", "Every singed end has to go."],
+      sunshang: ["Boyan! You're one of us, so you get a discount!", "Stop! That's the fourth door I've lost!"],
+      sunce: ["Boyan! Still so formal! Loosen up!", "Burn away! It's better light for cutting!"],
+      ganning: ["Little Lu! I can see your fires from my ship!", "Relax! Just picture the sea!"],
+      xiaoqiao: ["Lu Xun! Your hair looks like a campfire!", "Hold my hand and you won't be nervous!"]
+    },
+    duo: {
+      zhouyu: ["Commander! You came in person?", "Boyan, I hear you burned seven hundred li of camps.", "Y-yes... I learned from you, sir.", "Well done. But at Red Cliffs, I didn't set fire to my own hair.", "P-please teach me, sir!"],
+      guanyu: ["General Guan, an honor. I once wrote you a letter.", "I recall. So humble that I let my guard down and lost Jingzhou.", "Th-this time I truly mean it!", "This time I will not be careless. Not one hair escapes.", "I-I'm about to light up again!"]
+    }
+  },
+  { // 17 Meng Huo
+    boss: ["I am Meng Huo, King of Nanman! No haircut can tame me!", "Once doesn't count! Twice doesn't either! You must convince me!", "Hah, my hair grows back fast! Seven times is nothing!"],
+    after: "I give up! Truly! The oil came from an old magician. He pulled an elephant out of his sleeve!",
+    lines: {
+      guanyu: ["If you will not yield, I will keep cutting. I have time.", "A true king keeps his word."],
+      zhangfei: ["Good! I like a stubborn one!", "Seven? I'll cut till your scalp shines!"],
+      zhaoyun: ["Seven times? I did seven charges at Changban.", "Then here is number one. Head down, please."],
+      caocao: ["King of Nanman? My map doesn't go that far.", "I'll collect payment for all seven at once."],
+      xiahou: ["You talk too much! Sit!", "Seven? I'll shut you up in one!"],
+      zhangliao: ["Convinced or not, I only need to finish.", "Seven times. That makes twenty-one cuts."],
+      xuchu: ["You got elephants? Can I ride one?", "Seven's a lot. Can we stop for lunch?"],
+      zhenji: ["The feathers are lovely. The mess beneath is not.", "You protest, but your hair is ready to surrender."],
+      zhouyu: ["A rhythm like drums. I do like southern music.", "Seven variations? Just what I like."],
+      sunshang: ["Elephants! I want to see them! Take me after this!", "It never counts? What are you, five?"],
+      sunce: ["You're a king? I'm the Conqueror! Let's go!", "Seven it is! I get stronger with every cut!"],
+      ganning: ["You wear feathers too! We've got the same taste!", "One treasure chest per cut! Seven, please!"],
+      xiaoqiao: ["A lion king! Your head's so big!", "When you lose, you have to say you lost!"]
+    },
+    duo: {
+      zhuge: ["Zhuge Liang! Those first seven didn't count!", "The first seven were a free trial.", "And the eighth?", "The eighth, I'm afraid, you pay for.", "...What if I just surrender now?"],
+      yueying: ["My tigers and elephants will be here any minute!", "They saw my wooden beasts and ran home.", "Those fire-breathing ones again?", "The new model blows warm air. Great for styling.", "...That sounds nice. I'll take one!"]
+    }
+  },
+  { // 18 Zhang He
+    boss: ["Ahh, what a gorgeous mirror! And who's that gorgeous man in it?", "Do step aside. You're blocking my reflection.", "You wish to cut me? Then keep up with my graceful steps!"],
+    after: "Beautiful! I'll buy the mirror! The old man went to Jiange. Even his vanishing was elegant.",
+    lines: {
+      guanyu: ["A man's beauty lies in honor, not in mirrors.", "You watch the mirror. I will watch the hair."],
+      zhaoyun: ["You may borrow the mirror. Please don't take it.", "I'll cut from the side. Please carry on."],
+      zhuge: ["Jieting. I should have sent a barber to guard it.", "I have already allowed for your mirror time."],
+      yueying: ["I polished that mirror myself. Nice optics, right?", "Try this one. It shows all four sides."],
+      caocao: ["Zhang He, it was you who took the army's mirrors.", "I want a look too. We take turns."],
+      xiahou: ["Enough staring! With one eye it takes half the time!", "No dancing! Stand still!"],
+      zhangliao: ["That mirror throws glare. Careful.", "You're fast. I'm faster."],
+      xuchu: ["There's a fat guy in the mirror! Oh, it's me.", "I'm in the way? I'm only standing here."],
+      zhouyu: ["When it comes to beauty, get in line behind me.", "Nice steps. I'll play, and don't miss the beat."],
+      sunshang: ["That's MY mirror! Put it down!", "You're better dressed than I am. No fair!"],
+      sunce: ["Zhou Yu loves mirrors too, but you win!", "Dancing? Great! I'll keep up by charging!"],
+      ganning: ["Brother, lend me those sparkles for my ship!", "I can stand on waves. I can catch you!"],
+      xiaoqiao: ["Wow! You're like a butterfly!", "I want to dance too! One, two, twirl!"]
+    },
+    duo: {
+      zhangfei: ["Zhang Fei! Your beard is as unrefined as ever!", "I chased you over a mountain once! You ditched your horse!", "That was... an elegant stroll!", "Then take another stroll! My scissors are right behind you!", "No! My bangs will get messy!"],
+      zhenji: ["Lady Zhen, your hair today is a perfect ten!", "Yours is... ninety. Split ends.", "S-split ends? The greatest shame of my life!", "Sit. I'll have you at a hundred in no time.", "Even your scissors are gorgeous!"]
+    }
+  },
+  { // 19 Jiang Wei
+    boss: ["I'm Jiang Wei. I've filled three notebooks on your technique.", "Slower, please. I'm still writing. 'Right hand... slightly raised.'", "The same move won't work on me twice! I see through it!"],
+    after: "So much to learn! Even Sima Yi's recipe came from Zuo Ci. He's at Bronze Bird Tower.",
+    lines: {
+      guanyu: ["Study is good. But clear your hair, or you cannot see the page.", "The blade is learned in the heart, not on paper."],
+      zhangfei: ["Three? I haven't written three in my life!", "Even I don't know where I'll cut next!"],
+      yueying: ["Your diagrams are so detailed! Let me copy them!", "'Raised three degrees.' If you write it, be precise."],
+      caocao: ["You have talent. Care to work for me?", "I improvise every time. Notes won't help."],
+      xiahou: ["Stop scribbling! Head up!", "I've only got one move: cut till you quit!"],
+      zhangliao: ["Notes won't help. Your brush is too slow.", "Then the second move. I have plenty."],
+      xuchu: ["You drawing? Did you draw me?", "I'm hungry. Write down 'buns for lunch.'"],
+      zhenji: ["Diligence is lovely. Those dark circles are not.", "Write this down: 'Brush before bed.'"],
+      zhouyu: ["Hard work is fine. But you can't write down rhythm.", "You see through it? Then I'll change key."],
+      sunshang: ["So studious! I spent every class shooting arrows!", "Then I'll go left-handed! Bet that's not in there!"],
+      sunce: ["Notes? My whole style is one word: CHARGE!", "Doesn't matter! I move faster than I think!"],
+      ganning: ["Let me see! Hey, you made me look good!", "A pirate changes his tricks every other day!"],
+      xiaoqiao: ["Jiang Wei, draw me a bunny!", "This one's called the Twirly Cut! Write it down!"]
+    },
+    duo: {
+      zhuge: ["Prime Minister! Have you read my notes?", "I did. Excellent, with one mistake.", "Which word? I'll fix it at once!", "You wrote 'hair' too long. Allow me to trim it.", "...Please, sir, cut boldly!"],
+      zhaoyun: ["General Zhao! I've never forgotten our duel at Tianshui!", "Nor have I. Few men have ever made me look back.", "I'm writing that down! With a box around it!", "Finished? Then, round two. Have a seat.", "Yes! I won't lose this time!"]
+    }
+  },
+  { // 20 Zuo Ci
+    boss: ["Ho ho... Am I the real Zuo Ci, or a fake one? Guess.", "The oil recipe? Mine. Three hundred years gets so dull.", "I wanted to see who could cut all the hair in the world. Here's the last head!"],
+    after: "In three hundred years, you're the first to ask what style I'd like. ...Thank you. No more oil.",
+    lines: {
+      guanyu: ["Real or not, whoever sits here is a customer.", "Three centuries alone. I cannot blame you. What style would you like?"],
+      zhangfei: ["I hate riddles! I'll just cut both!", "Bored? Come drink with me! So, what'll it be?"],
+      zhaoyun: ["Everyone, please sit. Real or fake, there's room.", "Twenty stages, and here we are. What would our last guest like?"],
+      zhuge: ["You are the fake. The real one is behind me.", "I see. Then only one question: what style would you like?"],
+      yueying: ["The real one has a shadow. You don't. So, fake!", "If you're bored, come visit my workshop! What style?"],
+      xiahou: ["Whatever my one eye sees is real! Sit!", "You went to all this trouble? Just tell me what style you want!"],
+      zhangliao: ["The left one is real. The sleeve moved.", "Three hundred years. That's a long shift. Name your style."],
+      xuchu: ["I know both of you! You look the same!", "You ate alone for 300 years? Let's have lunch after!"],
+      zhenji: ["You both have dreadful hair. The same man, clearly.", "White hair is beautiful. It only needs care. What would you like?"],
+      zhouyu: ["I hear an echo. Would the real one speak again?", "A 300-year solo is too lonely. What style? I'll accompany you."],
+      sunshang: ["Real or fake, you pay first!", "You could've just said you were bored! So, what style?"],
+      sunce: ["Why guess? Bring them all on!", "The ultimate customer! So, how handsome are we going?"],
+      ganning: ["I say both are real! Then both have to pay!", "300 years! You must have loads of treasure! What style?"]
+    },
+    duo: {
+      caocao: ["Chancellor, how have you been? Did you enjoy that fish?", "Zuo Ci! I sent men to catch you, and the whole street was you!", "Wasn't it fun? Did you laugh that day?", "...Later, when no one was looking. Now, what style would you like?", "Eh? You're... asking me?"],
+      xiaoqiao: ["Little miss, which hand has the flower?", "It's in your hair! I can see it!", "Oh? No one has got that right in three hundred years...", "You're amazing, Grandpa! What style do you want? I'll do it!", "...Ho ho. Then give me one that you like."]
+    }
   }
 ];

@@ -2,8 +2,9 @@
    q.sk = 進行中的招式 { k 種類, t 經過秒數, block 是否暫停剪髮判定 }；q.stun = 暈眩剩餘秒數。
    發動無雙、剃光一層或結束關卡時，招式會立刻中止。 */
 Object.assign(Game, {
-  startSkill(q) {
-    const r = this.run, k = q.boss.skill, s = q.sk = { k, t: 0 }, S = SKILL[k]; q.act = null; r.skillN = (r.skillN || 0) + 1; this.pop(S.name, W / 2, 400 + OY, 54, '#ff7ab0', false, 1); Sound.taiko(.7); Sound.taiko(.7, .15);
+  startSkill(q, kind) { // kind = 指定招式 (左慈的幻術)
+    const r = this.run, k = kind || q.boss.skill, s = q.sk = { k, t: 0 }, S = SKILL[k]; q.act = null; if (k === 'magic') return BOSS_SK.magic.start.call(this, q, s); r.skillN = (r.skillN || 0) + 1; this.pop(S.name, W / 2, 400 + OY, 54, '#ff7ab0', false, 1); Sound.taiko(.7); Sound.taiko(.7, .15);
+    if (BOSS_SK[k]) { if (S.stop && this.stroke) this.endSlice(this.stroke); return BOSS_SK[k].start.call(this, q, s, S); } // 第 13 關以後的招式在 boss2.js
     if (k === 'thunder') { // 第一道盯著手指 (沒下手就落在頭附近)，第二層起多一道
       const a = clamp(this.stroke ? this.stroke.x : W / 2 + rnd(-90, 90), 90, W - 90); s.lanes = [a]; if (q.phase > 1) s.lanes.push(a < W / 2 ? a + rnd(150, 200) : a - rnd(150, 200)); s.warn = Math.max(S.min, S.warn - .1 * q.phase);
     } else { if (this.stroke) this.endSlice(this.stroke); s.block = true; q.sayT = 0; }

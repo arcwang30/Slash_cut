@@ -23,6 +23,7 @@
 | `js/scene3d.js` | 3D 場景、鏡頭、命中判定、模型鑑賞、畫面更新 |
 | `js/game.js` | 核心玩法、輸入、士兵搗亂、BOSS、HUD |
 | `js/boss.js` | BOSS 專屬招式：張角落雷、呂布揮戟、司馬懿分身。數值看 `config.js` 的 `SKILL` |
+| `js/boss2.js` | 第 14～20 關 BOSS 招式：雙戟連揮、水淹、火燒連營、七擒七剪、華麗閃身、看破、幻術。數值同樣在 `SKILL` |
 | `js/musou.js` | 十五位武將的專屬無雙。招式看武將的 `mu`，數值看 `MUSOU` |
 | `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
 | `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
@@ -31,19 +32,21 @@
 | `js/decor.js` | 裝飾道具（工具外觀、刀光飛髮、圍布椅子）。清單與價格看 `DECOR`，只改外觀 |
 | `js/wardrobe.js` | 武將配件與服裝（只改外觀，15 位都能穿） |
 | `js/honor.js` | 稱號（成就條件看 `TITLES`）與照片相框（`FRAMES`） |
-| `js/achieve.js` | 100 個成就（條件、獎金與三語名稱在 `ACH_SRC`）、計數與領獎頁 |
+| `js/achieve.js` | 110 個成就（條件、獎金與三語名稱在 `ACH_SRC`）、計數與領獎頁 |
 | `js/photo.js` | 剪完拍照分享：記錄剪髮前後、產生對比圖、分享與儲存 |
 | `js/music.js`、`tools/music-studio.*` | 配樂播放；曲譜、合成與輸出工具（音檔在 `assets/music/`） |
-| `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題斬擊轉場 |
+| `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題圍布轉場 |
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
 | `tools/stage-studio.js` | 關卡選擇的底紋與戰役縮圖樣板（設計用，不隨遊戲載入） |
+| `tools/title-studio.js` | 標題轉場的分鏡樣板（不隨遊戲載入） |
+| `tools/boss-more.js` | 第 13～20 關新 BOSS 的造型樣板（不隨遊戲載入） |
 | `tools/transition-studio.js` | 開始畫面銜接演出的分鏡工具（設計用，不隨遊戲載入） |
 | `tools/logo-studio.*`、`design/` | 標題 LOGO 設計工具與三款提案圖 |
-| `js/story.js` | 劇情台詞：每位武將的對話、特別對話、過關感想（中文，共 12 關；表情與說話順序也看這裡） |
+| `js/story.js` | 劇情台詞：每位武將的對話、特別對話、過關感想（中文，共 20 關；表情與說話順序也看這裡） |
 | `js/story-ja.js`、`js/story-en.js` | 劇情的日文與英文，結構同 `story.js`，改台詞時三份要一起改 |
 | `js/drama.js` | 店內 3D 小劇場：鏡頭、對話框、略過與重看 |
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
-| `js/bosses.js` | 12 位 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
+| `js/bosses.js` | 20 位 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
 | `js/pushcue.js` | 剪完後的提示：合格印章、星星、箭頭與滑動手勢 |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
@@ -54,7 +57,7 @@
 | `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 
 ## 簡報項目對照
-- 已做：剪／推操作、10 項 UI、COMBO 與無雙、十種搗亂行為、三種髮質、最後一刀、五種外來道具、BOSS、三國十五武將、12 關劇情、2 種挑戰（暫時隱藏入口）、100 個成就、商店、道具攜帶、每日回饋、本機排行、結算。
+- 已做：剪／推操作、10 項 UI、COMBO 與無雙、十種搗亂行為、三種髮質、最後一刀、五種外來道具、BOSS、三國十五武將、20 關劇情、2 種挑戰（暫時隱藏入口）、110 個成就、商店、道具攜帶、每日回饋、本機排行、結算。
 - 未做：IAP 儲值、線上排行、理髮券、好友社群、玩家對戰、國家勢力版圖（皆需伺服器或平台串接）；關卡以清單代替三國地圖。
 
 ## 上線與安裝（GitHub Pages）

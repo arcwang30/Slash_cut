@@ -1,4 +1,4 @@
-/* 開場流程：開發團隊 LOGO → 點擊畫面開始 → 開場動畫 (Opening.movie) → 標題 → 點擊後斬開畫面進主選單 */
+/* 開場流程：開發團隊 LOGO → 點擊畫面開始 → 開場動畫 (Opening.movie) → 標題 → 點擊後圍布一甩，進主選單 */
 const Opening = {
   movie: null,   // 開場動畫 (movie.js 設定)；沒有就直接到標題
   async boot() { // LOGO 至少顯示 2.7 秒，並等圖片、字型載入 (最多 12 秒)
@@ -18,15 +18,27 @@ const Opening = {
     const d = $('#dark'), s = $('#spark'); if (!d) return; Sound.swish(); d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => { d.remove(); s.remove(); }, 390);
   },
-  /* 斬開畫面：把目前畫面拍下來，沿斬線切成兩半滑開，下面就是主選單 */
+  /* 圍布一甩：刀光劃過，理髮圍布甩上來蓋住畫面，換好選單後一把抽走。角色不會被切開。圖樣樣板在 tools/title-studio.js */
   slash(next) {
-    const st = $('#stage'), g = gen(Save.d.general) || GENERALS[0], line = document.createElement('i'); line.className = 'cutline'; st.append(line); this.busy = true;
-    Sound.swish(); Sound.hiss(6200, .22, .5, 1500); Voice.say(g, 'heavy');
-    setTimeout(() => {
-      const k = Game.k, v = document.createElement('canvas'); v.width = Math.round(W * k); v.height = Math.round(H * k); const c = v.getContext('2d'); G3.r.render(G3.scene, G3.cam); c.drawImage(G3.r.domElement, 0, 0, v.width, v.height); c.drawImage(Game.cv, 0, 0, v.width, v.height);
-      const v2 = document.createElement('canvas'); v2.width = v.width; v2.height = v.height; v2.getContext('2d').drawImage(v, 0, 0); v.className = 'half top'; v2.className = 'half bottom'; line.remove(); next(); st.append(v, v2); Sound.boom(); Sound.cut(20);
-      setTimeout(() => { v.remove(); v2.remove(); this.busy = false; }, 760);
-    }, calm ? 0 : 210);
+    const st = $('#stage'), g = gen(Save.d.general) || GENERALS[0], line = document.createElement('i'); this.busy = true; Sound.swish(); Sound.hiss(6200, .22, .5, 1500); Voice.say(g, 'heavy'); if (calm) { next(); this.busy = false; return; }
+    line.className = 'cutline'; st.append(line); const v = document.createElement('canvas'), c = v.getContext('2d'); v.className = 'drape'; v.width = W; v.height = H; st.append(v); const pat = this.cloth();
+    let t0 = 0, last = 0, t = 0, step = 0; const UP = .34, HOLD = .12, OFF = .44;
+    const tick = now => { // 蓋滿後才換選單；選單第一次畫比較久，所以時間每格最多走 0.034 秒，圍布不會跳格
+      if (!t0) { t0 = last = now; } t += Math.min(.034, (now - last) / 1000); last = now; const p = clamp((t - .13) / UP, 0, 1), q = clamp((t - .13 - UP - HOLD) / OFF, 0, 1);
+      if (p > 0 && !step) { step = 1; line.remove(); Sound.hiss(900, .34, .4, 2600); }
+      c.clearRect(0, 0, W, H); if (p > 0) this.drape(c, pat, t, p, q);
+      if (p >= 1 && step === 1) { step = 2; next(); Sound.boom(); Sound.cut(20); }
+      if (q > 0 && step === 2) { step = 3; Sound.swish(); Sound.hiss(2600, .3, .45, 700); }
+      if (q < 1) requestAnimationFrame(tick); else { v.remove(); this.busy = false; }
+    }; requestAnimationFrame(tick);
+  },
+  cloth() { // 圓點布料，先畫成一張圖
+    const v = document.createElement('canvas'), c = v.getContext('2d'); v.width = W + 120; v.height = H + 260; c.fillStyle = '#fff8e6'; c.fillRect(0, 0, v.width, v.height); c.fillStyle = '#f0a81f'; for (let j = 0; j < v.height / 84 + 1; j++) for (let i = 0; i < 8; i++) { Art.ell(c, i * 96 + j % 2 * 48, j * 84 + 20, 21, 17, -.3); c.fill(); }
+    c.transform(1, 0, -.16, 1, 110, 0); for (let i = 0; i < 9; i++) { const x = i * 92 + Math.sin(i * 9) * 14, g = c.createLinearGradient(x - 36, 0, x + 36, 0); g.addColorStop(0, 'rgba(120,70,40,0)'); g.addColorStop(.5, 'rgba(120,70,40,.26)'); g.addColorStop(1, 'rgba(120,70,40,0)'); c.fillStyle = g; c.fillRect(x - 36, 0, 72, v.height); } return v;
+  },
+  drape(c, pat, t, p, q) { // p 蓋上的進度、q 抽走的進度
+    const f = 1 - (1 - p) ** 2.4, g = q * q, wob = (x, a) => Math.sin(x * 9 + t * 13) * a, top = x => lerp(H + 50, -110, f) - (1 - f) * (W - x) * .5 + wob(x / W, 26 * (1 - f * .6)) - g * 300, bot = x => H + 130 - g * (H + 560) + g * (W - x) * .9 + wob(x / W + .4, 34 * Math.min(1, q * 4));
+    c.save(); c.beginPath(); for (let x = -30; x <= W + 30; x += 15) c.lineTo(x, top(x)); for (let x = W + 30; x >= -30; x -= 15) c.lineTo(x, bot(x)); c.closePath(); c.save(); c.clip(); c.drawImage(pat, -60 + wob(.3, 8), -120 + (1 - f) * 420 - g * 160); if (g) c.drawImage(pat, -60, H + 130 - g * 160); c.restore(); c.lineJoin = 'round'; c.strokeStyle = '#e8921a'; c.lineWidth = 26; c.stroke(); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); c.restore();
   }
 };
 Object.assign(UI, {

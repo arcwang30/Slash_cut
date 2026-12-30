@@ -1,4 +1,4 @@
-/* 成就 (100 個)。取代軍寮的「挑戰任務」按鈕；挑戰任務的程式還留在 ui.js，要恢復時把按鈕加回去即可。
+/* 成就 (110 個)。取代軍寮的「挑戰任務」按鈕；挑戰任務的程式還留在 ui.js，要恢復時把按鈕加回去即可。
    ACH_SRC：[分類, 代號, 目前進度的函式, [條件 中, 日, 英], [[目標, 獎金, 名稱 中, 日, 英], …]]，條件裡的 {0} 會換成目標。
    累計數字存在 Save.d.stat；達成過的存在 Save.d.ach.done (之後數字變少也算數)，領過獎的存在 Save.d.ach.got。 */
 const ACH_CATS = ['剪髮', '技巧', '關卡', 'BOSS・搗亂', '武將', '收藏・其他'];
@@ -17,8 +17,9 @@ const ACH_SRC = [
   [1, 'perfect', () => ST('perfect'), ['零失誤剪好 {0} 位客人', 'ノーミスで{0}人をカット', 'Finish {0} customers without a mistake'], [[10, 100, '零瑕疵', '傷ひとつなし', 'Flawless'], [100, 300, '完美主義', '完璧主義', 'Perfectionist'], [500, 800, '神之手', '神の手', 'Hand of God']]],
   [1, 'score', () => Math.max(ST('score'), 0, ...Object.values(Save.d.best)), ['單場拿到 {0} 分', '1回で{0}点を獲得', 'Score {0} in one run'], [[50000, 100, '高分店家', '高得点の店', 'High Score Shop'], [150000, 500, '破表業績', '記録破りの売上', 'Off the Charts']]],
 
-  ...[[100, '黃巾退散', '黄巾退散', 'Turbans Off'], [100, '酒還是溫的', '酒はまだ温かい', 'Still-Warm Wine'], [100, '虎牢關理髮', '虎牢関の散髪', 'Haircut at Hulao'], [100, '皇帝夢醒', '皇帝の夢、覚める', 'Emperor No More'], [150, '軍師換造型', '軍師のイメチェン', 'Strategist Makeover'], [150, '貴公子駕到', '貴公子参上', 'Noble New Look'], [150, '攻破鐵頭', '鉄頭やぶり', 'Hard Head Cracked'], [150, '寶劍出鞘', '宝剣抜刀', 'Sword Unsheathed'], [200, '赤壁燒髮', '赤壁炎上', 'Red Cliffs Burnout'], [200, '錦上添花', '錦馬超、さらに錦', 'Splendid Ma Chao'], [200, '神速理髮', '神速カット', 'Lightning Trim'], [500, '天下太平', '天下泰平', 'Peace at Last']].map(([g, ...n], i) => one(2, 's' + (i + 1), () => +!!Save.d.stars[i], [`通過第 ${i + 1} 關`, `第${i + 1}ステージをクリア`, `Clear Stage ${i + 1}`], g, ...n)),
-  [2, 'stars', () => starsAll(), ['劇情模式拿到 {0} 顆星', 'ストーリーで星を{0}個集める', 'Earn {0} stars in Story'], [[12, 200, '星光初現', '星の輝き', 'First Stars'], [24, 400, '滿天星斗', '満天の星', 'Starry Sky'], [36, 1000, '三十六顆星', '三十六の星', 'All 36 Stars']]],
+  ...[[100, '黃巾退散', '黄巾退散', 'Turbans Off'], [100, '酒還是溫的', '酒はまだ温かい', 'Still-Warm Wine'], [100, '虎牢關理髮', '虎牢関の散髪', 'Haircut at Hulao'], [100, '皇帝夢醒', '皇帝の夢、覚める', 'Emperor No More'], [150, '軍師換造型', '軍師のイメチェン', 'Strategist Makeover'], [150, '貴公子駕到', '貴公子参上', 'Noble New Look'], [150, '攻破鐵頭', '鉄頭やぶり', 'Hard Head Cracked'], [150, '寶劍出鞘', '宝剣抜刀', 'Sword Unsheathed'], [200, '赤壁燒髮', '赤壁炎上', 'Red Cliffs Burnout'], [200, '錦上添花', '錦馬超、さらに錦', 'Splendid Ma Chao'], [200, '神速理髮', '神速カット', 'Lightning Trim'], [500, '天下太平', '天下泰平', 'Peace at Last'],
+    [200, '暴君變型男', '暴君イケメン化', 'Tyrant Glow-Up'], [200, '椅子還活著', '椅子は無事', 'The Chair Survived'], [200, '棺材退貨', '棺桶返品', 'Coffin Returned'], [250, '火氣降下來了', '火の気が引いた', 'Cooled Down'], [250, '七擒七剪', '七縦七剃', 'Seven Times Shorn'], [250, '鏡子還我', '鏡を返して', 'Give Back the Mirror'], [300, '筆記第一名', 'ノート一等賞', 'Best Note-Taker'], [800, '剪遍仙凡', '仙人も散髪', 'Barber of Immortals']].map(([g, ...n], i) => one(2, 's' + (i + 1), () => +!!Save.d.stars[i], [`通過第 ${i + 1} 關`, `第${i + 1}ステージをクリア`, `Clear Stage ${i + 1}`], g, ...n)),
+  [2, 'stars', () => starsAll(), ['劇情模式拿到 {0} 顆星', 'ストーリーで星を{0}個集める', 'Earn {0} stars in Story'], [[12, 200, '星光初現', '星の輝き', 'First Stars'], [24, 400, '滿天星斗', '満天の星', 'Starry Sky'], [36, 1000, '三十六顆星', '三十六の星', 'All 36 Stars'], [48, 1000, '星河滿店', '星の川', 'River of Stars'], [60, 1500, '六十顆星', '六十の星', 'All 60 Stars']]],
   [2, 'clean', () => ST('clean'), ['零失誤過關 {0} 次', 'ノーミスで{0}回クリア', 'Clear {0} stages without a mistake'], [[1, 100, '毫髮無傷', 'かすり傷なし', 'Not a Scratch'], [10, 400, '安全第一', '安全第一', 'Safety First'], [30, 800, '金鐘罩', '鉄壁の職人', 'Untouchable']]],
   [2, 'wins', () => ST('wins'), ['累計過關 {0} 次', '合計{0}回クリア', 'Clear {0} stages in total'], [[20, 200, '生意興隆', '商売繁盛', 'Booming Business'], [100, 800, '百年老店', '百年の老舗', 'Century-Old Shop']]],
 
@@ -30,8 +31,8 @@ const ACH_SRC = [
   prank('helmet', ['掀頭盔的人', '兜めくり', 'Helmet Lifter'], '掀掉 {0} 頂頭盔', '兜を{0}個めくる', 'Knock off {0} helmets'),
   prank('guard', ['手拿開', '手をどけて', 'Hands Off'], '拍開護頭的手 {0} 次', '頭を守る手を{0}回どける', 'Slap away guarding hands {0} times'),
   prank('spin', ['轉椅剎車', '椅子ブレーキ', 'Chair Brake'], '把轉椅子的客人轉回來 {0} 次', '回った椅子を{0}回戻す', 'Turn {0} spinning chairs back'),
-  [3, 'parry', () => ST('parry'), ['彈開呂布的畫戟 {0} 次', '呂布の戟を{0}回はじく', "Parry Lu Bu's halberd {0} times"], [[3, 300, '戟下留人', '戟はじき', 'Halberd Parry']]],
-  [3, 'seen', () => ST('seen'), ['看穿司馬懿的分身 {0} 次', '司馬懿の分身を{0}回見破る', "See through Sima Yi's clones {0} times"], [[3, 300, '火眼金睛', '真実の目', 'Eagle Eye']]],
+  [3, 'parry', () => ST('parry'), ['彈開 BOSS 的畫戟 {0} 次', 'BOSSの戟を{0}回はじく', 'Parry boss halberds {0} times'], [[3, 300, '戟下留人', '戟はじき', 'Halberd Parry']]],
+  [3, 'seen', () => ST('seen'), ['看穿 BOSS 的分身 {0} 次', 'BOSSの分身を{0}回見破る', 'See through boss clones {0} times'], [[3, 300, '火眼金睛', '真実の目', 'Eagle Eye']]],
   [3, 'items', () => ST('items'), ['在場上拿到 {0} 個道具', '出てきたアイテムを{0}個取る', 'Grab {0} items during play'], [[10, 100, '撿到寶', '拾い物', 'Finders Keepers'], [100, 300, '道具大戶', '道具長者', 'Item Hoarder']]],
 
   [4, 'owned', () => ownOf(), ['招募 {0} 位武將', '武将を{0}人仲間にする', 'Recruit {0} generals'], [[5, 200, '人手充足', '人手十分', 'Fully Staffed'], [10, 400, '名將雲集', '名将集結', 'Gathering of Heroes'], [15, 800, '十五虎將', '十五人衆', 'The Fifteen']]],
@@ -69,7 +70,7 @@ const Ach = {
   Game.cutTuft = function (q, t, s) { Ach.add('cuts'); if (this.run.musouT) Ach.add('mcuts'); cutTuft.call(this, q, t, s); };
   Game.shorn = function (q) { const had = q.fin; shorn.call(this, q); if (!had && q.fin && this.run.gain) { Ach.add('perfect'); if (q.order && q.order !== 'all') Ach.add('orders'); } };
   Game.outwit = function (q, ...a) { const k = q.act; outwit.call(this, q, ...a); Ach.add('outwit'); if (k) Ach.add('p_' + k); };
-  Game.beaten = function (q, text) { beaten.call(this, q, text); Ach.add(text === '看穿了!' ? 'seen' : 'parry'); };
+  Game.beaten = function (q, text) { beaten.call(this, q, text); if (text === '看穿了!') Ach.add('seen'); if (text === '彈開!' && !(q.sk && q.sk.again)) Ach.add('parry'); };
   Game.musou = function () { const r = this.run, had = r && r.cut; musou.call(this); if (r && r.cut && !had) Ach.add('musou'); };
   Game.useItem = function (it) { if (it.k !== 'bomb') Ach.add('items'); useItem.call(this, it); };
 }

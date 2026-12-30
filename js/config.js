@@ -81,7 +81,7 @@ const GENERALS = [
     mu: { k: 'petal', time: 5, name: '花舞旋風', desc: '花瓣捲走頭髮，剪完的客人多給好評' } }
 ];
 
-/* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone' 就會使用 */
+/* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone'，或 boss2.js 的 'twin' | 'flood' | 'fire' | 'dodge' | 'read' | 'magic' 就會使用 */
 const ADS = { reviveHp: 2, reviveTime: 20, testSec: 5 };   // 看廣告復活後至少有幾條命、幾秒；testSec = 測試廣告的長度 (ads.js)
 const TUTORIAL = { gold: 500 };   // 第一次完成新手教學的獎勵；課程內容在 tutorial.js
 const SKILL = {
@@ -89,7 +89,12 @@ const SKILL = {
   stun: 2.4, bonus: 1500,        // 破解後的暈眩秒數與加分
   thunder: { name: '落雷之術!', tip: '快離開發光的地方！', warn: 1.35, min: .95, half: 52, burn: 2 },                // warn 預告秒數 (每層縮短)、half 落雷半寬、burn 燒掉自己幾撮
   halberd: { name: '方天畫戟!', tip: '往箭頭方向劃，彈開畫戟！', warn: 1.75, min: 1.15, swipe: 120 },               // swipe 要劃多長 (px)
-  clone:   { name: '分身之術!', tip: '盯緊真正的司馬懿！', scale: .52, swapMax: 6, tell: 1.6, limit: 4.5, cost: 5 }  // tell 幾秒後真身冒汗、limit 選擇時限、cost 選錯扣秒
+  clone:   { name: '分身之術!', tip: '盯緊真正的本尊！', scale: .52, swapMax: 6, tell: 1.6, limit: 4.5, cost: 5 },  // tell 幾秒後真身冒汗、limit 選擇時限、cost 選錯扣秒
+  twin:    { name: '雙戟連揮!', warn: 1.65, min: 1.2, second: 1.25, stop: 1 },                                          // second 第二下的反應時間
+  flood:   { name: '水淹樊城!', tip: '先剪露出水面的頭髮！', limit: 6.5, need: 4, cost: 3 },                            // need 剪幾撮就退潮、cost 逾時扣秒
+  fire:    { name: '火燒連營!', tip: '火會照號碼燒過去，跟在後面！', warn: 1.35, min: 1, gap: .34, burnT: .42, half: 48 }, // gap 每道火相隔秒數
+  dodge:   { name: '華麗閃身!', tip: '等他停下來再劃！', go: .32, stay: 1.15, min: .8, times: 5, dx: 118, need: 4, stop: 1 }, // need 停一次剪幾撮算逮到
+  read:    { name: '看破!',     tip: '紅箭頭的方向會被擋，換方向劃！', limit: 7, need: 4 }                               // need 換幾次方向算破解
 };
 
 /* 髮型訂單：keep 決定哪些髮束要留下 (x 左負右正、y 上負下正，front = 瀏海)。
@@ -168,7 +173,16 @@ const STAGES = [
   { name: '赤壁',     n: 18, sec: 138, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', look: 'caimao', phases: 4 } },
   { name: '潼關',     n: 20, sec: 150, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', look: 'machao', phases: 4 } },
   { name: '定軍山',   n: 21, sec: 156, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', look: 'xiahouyuan', phases: 4 } },
-  { name: '五丈原',   n: 22, sec: 168, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', look: 'simayi', phases: 5, skill: 'clone' } }
+  { name: '五丈原',   n: 22, sec: 168, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', look: 'simayi', phases: 5, skill: 'clone' } },
+  // 第五章：tex = 特殊髮質的比例 (沒寫用 TEX_RATE)、thin = 第二層起只長回多少頭髮
+  { name: '長安',     n: 18, sec: 150, act: 2.9, spd: 1.9, tex: .45, hair: ['afro', 'pomp', 'beard'],              boss: { name: '董卓', look: 'dongzhuo', phases: 5 } },
+  { name: '宛城',     n: 19, sec: 156, act: 2.8, spd: 2.0, tex: .5,  hair: ['spiky', 'ronin', 'beard'],            boss: { name: '典韋', look: 'dianwei', phases: 4, skill: 'twin' } },
+  { name: '樊城',     n: 20, sec: 160, act: 2.7, spd: 2.0, tex: .5,  hair: ['long', 'tower', 'afro'],              boss: { name: '龐德', look: 'pangde', phases: 4, skill: 'flood' } },
+  { name: '夷陵',     n: 20, sec: 164, act: 2.6, spd: 2.1, tex: .55, hair: ['spiky', 'pomp', 'long', 'beard'],     boss: { name: '陸遜', look: 'luxun', phases: 5, skill: 'fire' } },
+  { name: '南中',     n: 18, sec: 160, act: 2.6, spd: 2.1, tex: .55, hair: ['afro', 'tower', 'beard'],             boss: { name: '孟獲', look: 'menghuo', phases: 7, thin: .5 } },
+  { name: '街亭',     n: 21, sec: 172, act: 2.5, spd: 2.2, tex: .6,  hair: ['long', 'pomp', 'spiky', 'afro'],      boss: { name: '張郃', look: 'zhanghe', phases: 5, skill: 'dodge' } },
+  { name: '劍閣',     n: 22, sec: 178, act: 2.4, spd: 2.3, tex: .65, hair: ['tower', 'spiky', 'beard', 'long'],    boss: { name: '姜維', look: 'jiangwei', phases: 5, skill: 'read' } },
+  { name: '銅雀臺',   n: 22, sec: 180, act: 2.3, spd: 2.4, tex: .7,  hair: ['tower', 'afro', 'pomp', 'beard', 'long'], boss: { name: '左慈', look: 'zuoci', phases: 6, skill: 'magic' } }
 ];
 
 const CHALLENGES = [

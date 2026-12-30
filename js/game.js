@@ -235,7 +235,7 @@ const Game = {
     const q = r.q; if (q.slide < 1 || q.fakes || r.state === 'done') return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
     Art.tile(c, x - 6, y - 5, w + 12, 34, '#06211e', { r: 17, b: 5 }); if (k > 0) { const g = c.createLinearGradient(0, y, 0, y + 24); (q.boss ? ['#ffcf98', '#d35a25', '#a33413'] : ['#d6ffec', '#46c295', '#17765a']).forEach((f, i) => g.addColorStop([0, .35, 1][i], f)); c.beginPath(); c.roundRect(x, y + 1, Math.max(22, w * k), 22, 11); c.fillStyle = g; c.fill(); }
     Art.se(c, '髮量', x - 38, y + 12, 25, { stroke: '#2c1e0d', fill: '#f0d9a0', w: 56 });
-    if (q.boss) for (let i = 0; i < q.boss.phases; i++) { const on = i >= q.phase - (r.state === 'done' ? 0 : 1); Art.tile(c, x + w + 12 + i * 25, y, 24, 24, on ? 'red' : '#06211e', { r: 12, b: 4, shadow: 0 }); }
+    if (q.boss) for (let i = 0; i < q.boss.phases; i++) { const on = i >= q.phase - (r.state === 'done' ? 0 : 1); Art.tile(c, x + w + 12 + i * Math.min(25, 146 / q.boss.phases), y, 24, 24, on ? 'red' : '#06211e', { r: 12, b: 4, shadow: 0 }); }
   },
   orderCard(c, r) { // 訂單：完成後的樣子 + 名稱 + 滿意度
     const q = r.q, z = r.state === 'enter' ? .6 + clamp(r.st / .3, 0, 1) * .5 : 1 + Math.max(0, .1 - r.st * .4) * (r.state === 'cut' ? 1 : 0), top = Math.min(-112, ...q.goal.map(t => t.y - t.r * (t.kind === 'spike' ? 1.5 : 1.1))), s = 63 / (106 - top);

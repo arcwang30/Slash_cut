@@ -173,11 +173,7 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 @keyframes tapblink{from{opacity:1}to{opacity:.6}}
 .taparea{position:absolute;inset:0;border:0;background:none;pointer-events:auto;outline-offset:-10px!important}
 .titlebtns{position:relative;pointer-events:none}
-.half{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
-.half.top{clip-path:polygon(0 0,100% 0,100% 38%,0 60%);animation:halft .75s cubic-bezier(.6,0,.9,.5) both}
-.half.bottom{clip-path:polygon(0 60%,100% 38%,100% 100%,0 100%);animation:halfb .75s cubic-bezier(.6,0,.9,.5) both}
-@keyframes halft{20%{transform:translate(-14px,-6px)}to{transform:translate(-62%,-86%) rotate(-9deg)}}
-@keyframes halfb{20%{transform:translate(14px,6px)}to{transform:translate(62%,86%) rotate(-9deg)}}
+.drape{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
 .cutline{position:absolute;z-index:16;left:-12%;width:124%;top:49%;height:26px;margin-top:-13px;transform:rotate(-21.4deg);background:linear-gradient(#ff2f7d 0 22%,#fff 22% 78%,#ff2f7d 78%);clip-path:polygon(0 50%,55% 0,100% 50%,55% 100%);animation:cutline .21s ease-out both}
 @keyframes cutline{from{clip-path:polygon(100% 50%,100% 40%,100% 50%,100% 60%)}}
 #skip{position:absolute;inset:0;z-index:12;border:0;padding:0;background:none;cursor:pointer}
