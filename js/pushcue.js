@@ -1,5 +1,5 @@
 /* 剪完一位客人後的提示：完成瞬間爆出星星與光圈、訂單蓋章，接著用箭頭、手勢與字幕提醒玩家把客人推走。
-   等越久提示越強烈。無雙中會自動推走，不顯示。 */
+   頭的後方有旋轉的光芒 (3D，不會蓋住臉)。等越久提示越強烈。無雙中會自動推走，不顯示。 */
 { const { shorn, orderCard } = Game, STAR = ['#ffd91f', '#ffffff', '#5ce1ff', '#ff7ab0', '#8dff9a'];
   const star = (c, x, y, r, a, col) => { c.beginPath(); for (let i = 0; i < 8; i++) { const k = a + i * Math.PI / 4, d = i % 2 ? r * .36 : r; c.lineTo(x + Math.cos(k) * d, y + Math.sin(k) * d); } c.closePath(); Art.ink(c, col, 4); };
   Game.shorn = function (q) {
@@ -32,5 +32,26 @@
   Game.orderCard = function (c, r) {
     orderCard.call(this, c, r); const q = r.q; if (r.state !== 'done' || q.angry) return; const k = clamp((r.st - .12) / .16, 0, 1); if (!k) return; const z = 2.4 - 1.4 * k;
     c.save(); c.globalAlpha = k; c.translate(454, 200 + OY); c.rotate(-.28); c.scale(z, z); Art.ell(c, 0, 0, 56, 56); c.fillStyle = 'rgba(255,253,244,.72)'; c.fill(); c.strokeStyle = '#e02020'; c.lineWidth = 8; c.stroke(); Art.ell(c, 0, 0, 45, 45); c.lineWidth = 3; c.stroke(); Art.text(c, q.mood === this.moodMax() && !q.scar ? '合格' : '完成', 0, 2, Lang.i === 2 ? 28 : 36, { lw: 0, fill: '#e02020' }); c.restore();
+  };
+}
+/* 頭後方的光芒：柔光 + 兩層反向旋轉的光束，放在客人和武將之間。推走時往外擴散消失；客訴的客人沒有光芒 */
+if (window.G3) {
+  const T = THREE, { sync } = G3, tex = fn => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256); fn(x); return new T.CanvasTexture(c); };
+  const fade = (x, S) => { const g = x.createRadialGradient(0, 0, 50, 0, 0, 254); S.forEach(([k, v]) => g.addColorStop(k, v)); return g; };
+  const beams = (n, w, S) => tex(x => { x.fillStyle = fade(x, S); for (let i = 0; i < n; i++) { const a = i / n * TAU, R = i % 2 ? 205 : 254, k = w * (i % 2 ? .7 : 1); x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - k) * R, Math.sin(a - k) * R); x.lineTo(Math.cos(a + k) * R, Math.sin(a + k) * R); x.fill(); } });
+  const build = () => {
+    const g = new T.Group(), geo = new T.PlaneGeometry(1, 1), add = (map, size, i) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false })); m.scale.setScalar(size); m.position.z = i; m.renderOrder = i; g.add(m); return m; };
+    g.glow = add(tex(x => { x.fillStyle = fade(x, [[0, 'rgba(255,252,225,1)'], [.3, 'rgba(255,240,150,.95)'], [.55, 'rgba(255,205,40,.5)'], [1, 'rgba(255,190,0,0)']]); x.fillRect(-256, -256, 512, 512); }), 560, 1);
+    g.back = add(beams(16, .075, [[0, 'rgba(255,170,0,1)'], [.6, 'rgba(255,170,0,.85)'], [1, 'rgba(255,150,0,0)']]), 760, 2);
+    g.front = add(beams(12, .085, [[0, 'rgba(255,255,255,1)'], [.55, 'rgba(255,248,190,.95)'], [1, 'rgba(255,230,90,0)']]), 660, 3); return g;
+  };
+  G3.sync = function (dt) {
+    sync.call(this, dt); const r = Game.run, q = r && r.q, on = !!q && r.state === 'done' && !q.angry && !r.musouT && !r.cut && !r.over && !(typeof Drama !== 'undefined' && Drama.on); let h = this.halo;
+    if (!on && !(h && h.visible)) return; if (!h) { h = this.halo = build(); h.k = h.out = 0; this.scene.add(h); }
+    if (on) { const m = this.guests.get(q); if (!m) return; if (h.q !== q) { h.q = q; h.k = 0; } h.out = 0; h.k = Math.min(1, h.k + dt * (calm ? 99 : 4)); m.head.getWorldPosition(h.position); h.position.z -= 95 * m.scale.x; h.s = m.scale.x * (q.boss ? .76 : .94); } // BOSS 坐得高，縮小一點才不會蓋到武將的臉
+    else { h.out += dt * 4.5; if (!r || r.cut || r.over || h.out >= 1) { h.visible = false; h.q = null; return; } }
+    const t = calm ? 0 : Game.t, late = on ? clamp((r.st - 1.8) / 1.2, 0, 1) : 0, u = h.k, pop = u < 1 ? 1 + Math.sin(u * Math.PI) * .22 : 1, beat = calm ? 0 : Math.sin(t * (5 + late * 4)) * (.035 + late * .035), a = u * (1 - h.out);
+    h.visible = true; h.scale.setScalar(h.s * (u * pop + beat) * (1 + late * .1 + h.out * .7) + .001); h.quaternion.copy(this.cam.quaternion); h.back.rotation.z = -t * .35; h.front.rotation.z = t * (.55 + late * .5);
+    h.glow.material.opacity = a; h.back.material.opacity = a * .8; h.front.material.opacity = a * (.85 + beat * 2); h.updateMatrixWorld(true);
   };
 }
