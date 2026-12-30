@@ -59,6 +59,11 @@
     return g;
   };
 
+  const makeHalberd = () => { // 方天畫戟，刃在上方
+    const g = new T.Group(), steel = '#eef4fb', gold = '#ffc51f', moon = new T.Shape(); moon.moveTo(20, 60); moon.quadraticCurveTo(104, 44, 96, -52); moon.quadraticCurveTo(74, 8, 20, 6); moon.lineTo(20, 60);
+    const a = slab(moon, 8, steel), b = slab(moon, 8, steel); a.position.y = b.position.y = 226; b.rotation.y = Math.PI; g.add(cyl(9, 520, '#8c1d2f', 0, 0, 0), a, b, plate([[-17, 262], [0, 352], [17, 262], [0, 246]], 10, steel), box(46, 16, 16, gold, 0, 226, 0), box(46, 16, 16, gold, 0, 262, 0), cyl(14, 24, gold, 0, 196, 0), cyl(14, 24, gold, 0, -252, 0), spike(20, 60, '#e8392f', V(0, 160, 0), V(0, -1, 0))); return g;
+  };
+
   /* ---------- 理髮店場景 ---------- */
   const makeShop = () => {
     const S = new T.Group(), fy = -350; S.wall = new T.MeshBasicMaterial({ map: paint(1024, 1024, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 1024, 1024); Art.rays(c, 512, 512, 900, 18, "#e6e6e6", .08); }) }); S.cloth = new T.MeshToonMaterial({ gradientMap: ramp, side: T.DoubleSide }); S.sun = new T.MeshBasicMaterial();
@@ -100,7 +105,7 @@
     at(x, y, z) { const r = this.aim(x, y).ray; return r.origin.clone().addScaledVector(r.direction, (z - r.origin.z) / r.direction.z); },
 
     pose(q, m, dt, t, o = {}) { // 把玩法狀態套到 3D 客人
-      const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560, H / 2 - (592 + OY), 0); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
+      const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560 + (q.ox || 0), H / 2 - (592 + OY), q.oz || 0); m.scale.setScalar((q.boss ? 1.1 : 1) * (q.sc || 1)); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
       if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
       m.rx = lerp(m.rx || 0, sleep ? -.42 : 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
       m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
@@ -121,13 +126,14 @@
         const q = this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = 84; eye.y += 84;
       } else {
         this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (262 + OY), -170); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
-        [r.q, ...r.leaving].forEach(q => {
-          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (s && r.state === 'cut') { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
+        [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
+          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
         });
         if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 210 + OY * 0, 520); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
       }
       const f = r && r.cut ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 9); if (!this.ready) { this.ready = 1; this.eye.copy(eye); this.look.copy(look); } this.eye.lerp(eye, f); this.look.lerp(look, f); this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateMatrixWorld();
+      this.swingHalberd(r && !r.cut && r.q && r.q.sk && r.q.sk.k === 'halberd' ? r.q.sk : null, t);
       // 道具
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { m = makeItem(i.k); m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); } });
       this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -330 && d.v.y < 0) { d.m.position.y = -330; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
@@ -137,6 +143,11 @@
     bones(g, on) { // 顯示骨架：骨頭連線 + 關節點
       if (!g.dbg && on) { const h = new T.SkeletonHelper(g); h.material.depthTest = false; h.material.vertexColors = false; h.material.color.set("#00e5ff"); h.material.linewidth = 2; h.renderOrder = 9; this.scene.add(h); const m = new T.MeshBasicMaterial({ color: "#ff2f7d", depthTest: false, transparent: true }), s = new T.SphereGeometry(6, 10, 8); g.dbg = [h, ...g.skeleton.bones.map(b => { const d = new T.Mesh(s, m); d.renderOrder = 10; b.add(d); return d; })]; }
       if (g.dbg) g.dbg.forEach(d => d.visible = !!on);
+    },
+    swingHalberd(s, t) { // 呂布的畫戟：舉起蓄力 → 橫掃；被彈開就旋轉飛走
+      let m = this.halberd; if (!s) { if (m) m.visible = false; return; } if (!m) { m = this.halberd = makeHalberd(); this.scene.add(m); } m.visible = true;
+      const d = s.d, k = clamp((s.t - s.warn + .16) / .3, 0, 1), w = Math.min(1, s.t / .3); if (s.parry) { const u = s.t - s.parry; m.position.set(-d * (120 + u * 900), 40 + u * 700, 230); m.rotation.set(0, 0, d * (.5 + u * 16)); return; }
+      m.position.set(-d * lerp(330, 150, w) + d * k * 560 + (k ? 0 : Math.sin(t * 60) * 3), -150, 210); m.rotation.set(-.1, 0, d * lerp(lerp(0, .2, w), -1.1, k)); m.scale.x = d;
     },
     pace(dt) { // 連續 90 幀偏慢就降一級畫質：解析度 → 陰影
       this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 90) return; const slow = this.ps / this.pn > .027; this.pn = this.ps = 0; if (!slow || this.low > 1) return; this.low = (this.low || 0) + 1;

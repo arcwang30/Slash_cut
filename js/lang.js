@@ -36,6 +36,9 @@ const STR = [
   // 關卡、BOSS
   ['黃巾之亂', '黄巾の乱', 'Yellow Turbans'], ['汜水關', '汜水関', 'Sishui Gate'], ['虎牢關', '虎牢関', 'Hulao Gate'], ['徐州', '徐州', 'Xuzhou'], ['下邳', '下邳', 'Xiapi'], ['官渡', '官渡', 'Guandu'], ['新野', '新野', 'Xinye'], ['長坂坡', '長坂の戦い', 'Changban'], ['赤壁', '赤壁', 'Red Cliffs'], ['潼關', '潼関', 'Tong Gate'], ['定軍山', '定軍山', 'Mt. Dingjun'], ['五丈原', '五丈原', 'Wuzhang Plains'],
   ['張角', '張角', 'Zhang Jiao'], ['華雄', '華雄', 'Hua Xiong'], ['呂布', '呂布', 'Lü Bu'], ['袁術', '袁術', 'Yuan Shu'], ['陳宮', '陳宮', 'Chen Gong'], ['袁紹', '袁紹', 'Yuan Shao'], ['曹仁', '曹仁', 'Cao Ren'], ['夏侯恩', '夏侯恩', 'Xiahou En'], ['蔡瑁', '蔡瑁', 'Cai Mao'], ['馬超', '馬超', 'Ma Chao'], ['夏侯淵', '夏侯淵', 'Xiahou Yuan'], ['司馬懿', '司馬懿', 'Sima Yi'],
+  // BOSS 招式
+  ['落雷之術!', '落雷の術!', 'THUNDER!'], ['方天畫戟!', '方天画戟!', 'HALBERD!'], ['分身之術!', '分身の術!', 'CLONES!'], ['快離開發光的地方！', '光る場所から離れろ！', 'Get out of the glowing area!'], ['往箭頭方向劃，彈開畫戟！', '矢印の方向に斬って弾け！', 'Swipe with the arrows to parry!'], ['盯緊真正的司馬懿！', '本物の司馬懿を見失うな！', 'Keep your eyes on the real one!'], ['劃真的那個！', '本物を斬れ！', 'Slash the real one!'],
+  ['觸電!', '感電!', 'ZAPPED!'], ['燒到自己!', '自爆!', 'SELF-BURN!'], ['命中!', '直撃!', 'HIT!'], ['彈開!', '弾いた!', 'PARRY!'], ['看穿了!', '見破った!', 'GOT YOU!'], ['假的!', '偽物!', 'FAKE!'], ['-{0} 秒', '-{0}秒', '-{0} SEC'],
   // 訂單
   ['全部剃光', '丸刈り', 'Shave all'], ['只剪左邊', '左だけ', 'Left only'], ['只剪右邊', '右だけ', 'Right only'], ['留瀏海', '前髪残し', 'Keep bangs'], ['留頭頂', '頭頂残し', 'Keep top'], ['留鬍子', 'ヒゲ残し', 'Keep beard'],
   ['全部剃光！', '全部剃って！', 'Shave it all!'], ['只剪左邊就好！', '左だけ切って！', 'Only the left side!'], ['只剪右邊就好！', '右だけ切って！', 'Only the right side!'], ['瀏海要留著喔！', '前髪は残して！', 'Keep my bangs!'], ['頭頂別動！', 'てっぺんは触るな！', 'Not the top!'], ['鬍子是我的命！', 'ヒゲは命！', 'My beard is my life!'],

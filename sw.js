@@ -1,8 +1,8 @@
 /* 離線快取。自己的檔案：先抓最新版，斷線或 3 秒沒回應才用快取 (所以改完程式不必改版本號)。
    three.js 與字型：網址內容不會變，先用快取。新增程式檔時，記得加進 FILES。 */
-const CACHE = 'slashcut-v3', CDN = 'slashcut-cdn-v1', THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const CACHE = 'slashcut-v4', CDN = 'slashcut-cdn-v1', THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const FILES = ['./', 'index.html', 'index3d.html', 'manifest.webmanifest', 'css/style.css', 'icons/icon-192.png', 'icons/icon-512.png',
-  ...['config', 'art', 'audio', 'voice', 'game', 'ui', 'lang', 'options', 'chars3d', 'scene3d', 'pwa'].map(f => `js/${f}.js`)];
+  ...['config', 'art', 'audio', 'voice', 'game', 'ui', 'lang', 'options', 'chars3d', 'scene3d', 'boss', 'pwa'].map(f => `js/${f}.js`)];
 const isCdn = u => /^https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(u);
 
 const keep = async url => { const c = await caches.open(CDN); if (await c.match(url, { ignoreVary: true })) return; const r = await fetch(url, { mode: 'cors', credentials: 'omit' }); if (r.ok) await c.put(url, r); };

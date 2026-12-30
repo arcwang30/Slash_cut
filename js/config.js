@@ -47,6 +47,15 @@ const GENERALS = [
     skin: '#ffe0c8', hair: '#c4552d', look: { hat: 'buns', beard: '', eyes: 'pretty' }, cry: '坐好，本小姐要剪了！' }
 ];
 
+/* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone' 就會使用 */
+const SKILL = {
+  first: 1.8, every: [6.5, 9],   // 登場或換層後幾秒出第一招、之後每幾秒一次
+  stun: 2.4, bonus: 1500,        // 破解後的暈眩秒數與加分
+  thunder: { name: '落雷之術!', tip: '快離開發光的地方！', warn: 1.35, min: .95, half: 52, burn: 2 },                // warn 預告秒數 (每層縮短)、half 落雷半寬、burn 燒掉自己幾撮
+  halberd: { name: '方天畫戟!', tip: '往箭頭方向劃，彈開畫戟！', warn: 1.75, min: 1.15, swipe: 120 },               // swipe 要劃多長 (px)
+  clone:   { name: '分身之術!', tip: '盯緊真正的司馬懿！', scale: .52, swapMax: 6, tell: 1.6, limit: 4.5, cost: 5 }  // tell 幾秒後真身冒汗、limit 選擇時限、cost 選錯扣秒
+};
+
 /* 髮型訂單：keep 決定哪些髮束要留下 (x 左負右正、y 上負下正，front = 瀏海)。
    關卡的 orders 是會出現的訂單，沒寫就用 ORDER_MIX；重複寫的比較常出現。該髮型做不到的訂單不會抽到。 */
 const ORDERS = {
@@ -61,9 +70,9 @@ const ORDER_MIX = ['all', 'all', 'left', 'right', 'fringe', 'top', 'beard', 'bea
 
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
-  { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2 } },
+  { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2, skill: 'thunder' } },
   { name: '汜水關',   n: 5,  sec: 54,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', hair: 'spiky',   color: '#a8322a', phases: 2 } },
-  { name: '虎牢關',   n: 6,  sec: 68,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3 } },
+  { name: '虎牢關',   n: 6,  sec: 68,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3, skill: 'halberd' } },
   { name: '徐州',     n: 7,  sec: 72, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', hair: 'tower',   color: '#d9822b', phases: 3 } },
   { name: '下邳',     n: 7,  sec: 72, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', hair: 'long',    color: '#3d5a80', phases: 3 } },
   { name: '官渡',     n: 8,  sec: 77, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', hair: 'bigafro', color: '#c9a227', phases: 3 } },
@@ -72,14 +81,14 @@ const STAGES = [
   { name: '赤壁',     n: 10, sec: 95, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', hair: 'bigafro', color: '#d1495b', phases: 4 } },
   { name: '潼關',     n: 11, sec: 99, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', hair: 'lubu',    color: '#8fa3b8', phases: 4 } },
   { name: '定軍山',   n: 12, sec: 104, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', hair: 'spiky', color: '#4a4e8f', phases: 4 } },
-  { name: '五丈原',   n: 12, sec: 113, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', hair: 'lubu',  color: '#5f3dc4', phases: 5 } }
+  { name: '五丈原',   n: 12, sec: 121, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', hair: 'lubu',  color: '#5f3dc4', phases: 5, skill: 'clone' } }
 ];
 
 const CHALLENGES = [
   { id: 'rush',  name: '千人斬快剪', goal: '1 分鐘內完成 20 位士兵理髮', lose: '時間內未達 20 位',
     mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'], orders: ['all'] },
-  { id: 'demon', name: '限時魔王賽', goal: '60 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
-    mode: 'boss', n: 0, sec: 60, act: 3, spd: 1.8, hair: ['spiky'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5 } }
+  { id: 'demon', name: '限時魔王賽', goal: '70 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
+    mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5, skill: 'halberd' } }
 ];
 
 const ITEMS = {

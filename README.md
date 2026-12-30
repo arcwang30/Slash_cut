@@ -17,6 +17,7 @@
 | `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，揮剪動作看 `SLASH` |
 | `js/scene3d.js` | 3D 場景、鏡頭、命中判定、模型鑑賞、畫面更新 |
 | `js/game.js` | 核心玩法、輸入、士兵搗亂、BOSS、HUD |
+| `js/boss.js` | BOSS 專屬招式：張角落雷、呂布揮戟、司馬懿分身。數值看 `config.js` 的 `SKILL` |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |
