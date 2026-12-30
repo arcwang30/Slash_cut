@@ -122,7 +122,7 @@
       } else {
         this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (262 + OY), -170); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...r.leaving].forEach(q => {
-          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (s && r.state === 'cut') { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = 'happy'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
+          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (s && r.state === 'cut') { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
         });
         if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 210 + OY * 0, 520); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
@@ -166,11 +166,13 @@
   const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { h.style.minHeight = "330px"; n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"viewer\">3D 模型鑑賞</button>"); } };
 
   Game.probe = function (x, y, rad, s) { // 命中判定：髮束投影到螢幕，臉用射線打在頭模上
-    const r = this.run, q = r.q; for (const it of r.items) if (!it.gone && Math.hypot(x - it.x, y - it.y) < 38 + rad * .4) this.useItem(it);
+    const r = this.run, q = r.q; for (const it of r.items) if (!it.gone && Math.hypot(x - it.x, y - it.y) < 38 + rad * .4) { s.touch = true; this.useItem(it); }
     if (!q || r.state !== 'cut' || s.dead) return; const m = G3.guests.get(q); if (!m) return; const R = r.musouT > 0 ? 60 : rad;
     if (q.hand && q.handS && !this.safe() && Math.hypot(x - q.handS.x, y - q.handS.y) < q.handS.r) return this.hurt(x, y, s);
     let on = false;
-    for (const t of q.tufts) { if (t.sx == null) continue; const d = Math.hypot(x - t.sx, y - t.sy); if (t.alive) { if (d < t.sr * .85 + R) { if (!s.hair.has(t)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } on = true; if (r.state !== 'cut') return; } } else if (s.hair.has(t) && d < t.sr + R) on = true; }
+    for (const t of q.tufts) { if (t.sx == null) continue; const d = Math.hypot(x - t.sx, y - t.sy); if (d < t.sr + rad) s.touch = true;
+      if (t.keep && t.alive) { if (d < t.sr * .85 + R) on = true; if (d < t.sr * .45 + 4 && !r.bolt && !r.musouT) { s.hair.add(t); this.wrong(q, t, s); if (r.state !== 'cut') return; } continue; } // 要留的頭髮：劃到中心才算剪錯
+      if (t.alive) { if (d < t.sr * .85 + R) { if (!s.hair.has(t)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } on = true; if (r.state !== 'cut') return; } } else if (s.hair.has(t) && d < t.sr + R) on = true; }
     if (on || this.safe()) return; const hit = G3.aim(x, y).intersectObject(m.head.userData.skin, false)[0]; if (!hit) return; const p = m.head.worldToLocal(hit.point.clone());
     if (p.z > 0 && ((p.x - FACE.x) / FACE.rx) ** 2 + ((-p.y - FACE.y) / FACE.ry) ** 2 < 1) this.hurt(x, y, s);
   };
@@ -190,13 +192,15 @@
     (r.slashes || []).forEach(s => this.crescent(c, [s.A, { x: (s.A.x + s.B.x) / 2 + 26, y: (s.A.y + s.B.y) / 2 - 26 }, s.B], s.life / .22, '#ff2f7d'));
     this.trail = this.trail.filter(p => t - p.t < .17); if (this.trail.length > 1) this.crescent(c, this.trail, 1, r.bolt || r.musouT ? '#ffd91f' : '#ff2f7d');
     if (q && !r.cut) {
+      if (q.goal && q.goal.length && !q.fin) this.keepClips(c, q);
       const h = this.headAt(q); if (q.act && q.actT < .55 && r.state === 'cut') Art.text(c, '!', h.x + 128, h.y - 104, 74, { fill: '#ff3b30', scale: 1 + Math.sin(t * 26) * .12, lw: 14, stroke: '#fff', out: INK });
       if (q.act === 'sleep' && q.actT > .55) for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; Art.text(c, 'Z', h.x + 96 + k * 60, h.y - 100 - k * 110, 24 + k * 24, { fill: '#9ad0ff' }); c.globalAlpha = 1; }
       if (q.sayT > 0 && q.say) Art.bubble(c, q.say, 408, 716 + OY, { burst: q.hurtT > 0, color: q.hurtT > 0 ? '#c5183d' : INK }); this.hairBar(c, r);
     }
     if (r.state === 'done' && q && !r.hint && r.st > .5) { const k = Math.sin(t * 7) * 12;[-1, 1].forEach(s => { c.save(); c.translate(W / 2 + s * (205 + k), 560 + OY); c.scale(s, 1); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#ffd91f', 7); c.restore(); }); Art.text(c, '推!', W / 2, 366 + OY, 62); }
     r.pops.forEach(p => { const k = 1 - p.life / p.L, z = k < .16 ? 1.7 - k / .16 * .7 : 1; c.globalAlpha = Math.min(1, p.life * 4); if (p.burst) Art.bubble(c, p.s, p.x, p.y, { burst: 1, size: p.size * .7, scale: z, color: '#c5183d' }); else Art.text(c, p.s, p.x, p.y - k * 26, p.size, { fill: p.fill, rot: p.rot, scale: z }); c.globalAlpha = 1; });
-    this.drawHud(c, r); if (r.hint) this.drawHint(c, r);
+    this.drawHud(c, r); if (r.hint) this.drawHint(c, r); else if (r.teach && r.state === 'cut') this.drawTeach(c);
+    const k0 = this.stroke; if (k0 && !k0.dead && k0.n >= 3) Art.text(c, k0.n + ' ×' + this.multOf(k0.n), clamp(k0.x, 70, W - 70), Math.max(150, k0.y - 74), 38, { fill: '#5ce1ff' });
     if (r.state === 'intro') this.banner(c, r.idx < 0 ? '挑戰任務' : '第 ' + (r.idx + 1) + ' 關', r.stage.name, '#2b3a8c', r.st / 1.5); if (r.state === 'bossin') this.banner(c, 'BOSS 上門', q.boss.name, '#c5183d', r.st / 1.8);
     if (r.cut) { const k = 1 - r.cut / 1.35, h = 150 + OY; c.fillStyle = INK; c.fillRect(0, 0, W, h * Math.min(1, k * 8)); c.fillRect(0, H - h * Math.min(1, k * 8), W, h); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + rnd(-.08, .08); Art.poly(c, [[W / 2 + Math.cos(a) * 330, H / 2 + Math.sin(a) * 330], [W / 2 + Math.cos(a - .03) * 900, H / 2 + Math.sin(a - .03) * 900], [W / 2 + Math.cos(a + .03) * 900, H / 2 + Math.sin(a + .03) * 900]]); c.fillStyle = 'rgba(255,255,255,.55)'; c.fill(); } [...'無雙亂剪'].forEach((s, i) => { if (k > .12 + i * .09) Art.text(c, s, 90 + i * 120, H - 206 - OY * .7, 112, { fill: i < 2 ? '#ffd91f' : '#fff', lw: 20, rot: i % 2 ? .08 : -.08 }); }); Art.bubble(c, r.g.cry, 270, 200 + OY, { size: 30 }); }
   };

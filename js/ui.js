@@ -68,7 +68,7 @@ const UI = {
     const coin = Math.round((r.score / 400 + stars * 60) * (r.P.coin || 1)), first = r.score > (d.best[key] || 0); d.coins += coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
     d.rank.push({ score: r.score, g: r.g.name, s: r.stage.name, c: r.best }); d.rank.sort((a, b) => b.score - a.score); d.rank.length = Math.min(10, d.rank.length); Save.write();
     const nx = r.idx >= 0 && r.win && STAGES[r.idx + 1]; this.show('', 'veil');
-    this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd>+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
+    this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd><dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd>+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
   }
 };
 

@@ -53,8 +53,15 @@ const Game = {
     Sound.startBgm(); Sound.taiko(.7); Voice.prepare(general); document.getElementById('hud').hidden = false;
   },
   soldier() {
-    const style = pick(this.run.stage.hair);
-    return { style, tufts: this.grow(style, this.run.idx + 1 >= CFG.thickFrom ? CFG.thickRate : 0), color: pick(HAIR_COLORS), skin: pick(SKINS), cape: pick(CAPES), brow: rnd(-6, 8), thick: pick([7, 10, 15]), stache: Math.random() < .35 ? INK : null, final: Math.random() * 5 | 0, ...this.pose0() };
+    const style = pick(this.run.stage.hair), n = this.run.made = (this.run.made || 0) + 1;
+    return this.order({ style, tufts: this.grow(style, this.run.idx + 1 >= CFG.thickFrom ? CFG.thickRate : 0), color: pick(HAIR_COLORS), skin: pick(SKINS), cape: pick(CAPES), brow: rnd(-6, 8), thick: pick([7, 10, 15]), stache: Math.random() < .35 ? INK : null, final: Math.random() * 5 | 0, ...this.pose0() }, n);
+  },
+  order(q, n) { // 配一張訂單；每關第一位固定剃光當暖身，第三位一定有指定髮型
+    const T = q.tufts, kept = id => { const K = T.filter(ORDERS[id].keep); return T.filter(t => K.some(k => k === t || Math.hypot(k.x - t.x, k.y - t.y) < k.r * .45 + 16)); }; // 和要留的疊在一起、分不開的也一起留
+    const can = (this.run.stage.orders || ORDER_MIX).filter(id => { const k = kept(id).length; return id === 'all' || k && T.length - k >= 3; }); // 只抽這個髮型做得到的訂單
+    const id = n === 1 || !can.length ? 'all' : pick(n === 3 && can.some(o => o !== 'all') ? can.filter(o => o !== 'all') : can), keep = kept(id);
+    keep.forEach(t => { t.keep = true; t.hp = 1; }); q.goal = keep.map(t => ({ ...t })); if (id !== 'all') q.final = -1;
+    return Object.assign(q, { order: id, mood: CFG.mood });
   },
   grow(style, rate) { const T = Art.makeHair(style); T.forEach(t => t.hp = Math.random() < rate ? CFG.bossHairHp : 1); return T; },
   pose0() { return { x: 0, y: 0, rot: 0, act: null, actT: 0, nextAct: rnd(1.6, 3), scar: 0, hurtT: 0, say: '', sayT: 0, slide: 1, fin: 0, wob: 0 }; },
@@ -67,26 +74,41 @@ const Game = {
     const r = this.run;
     if (r.mode === 'count' ? r.done >= r.stage.n : r.bossDown) return this.finish(true);
     if (r.mode === 'boss' || r.mode === 'story' && r.done >= r.stage.n) { r.q = this.makeBoss(); r.boss = true; this.set('bossin'); r.q.slide = 0; Sound.musou(); return; }
-    r.q = r.queue.shift(); r.queue.push(this.soldier()); r.q.say = pick(LINES.enter); r.q.sayT = 1.6; this.set('enter');
+    r.q = r.queue.shift(); r.queue.push(this.soldier()); const o = r.q.order; r.q.say = o === 'all' ? pick(LINES.enter) : ORDERS[o].say; r.q.sayT = o === 'all' ? 1.6 : 2.4; r.teach = o !== 'all' && !Save.d.orderSeen; this.set('enter');
   },
   set(s) { this.run.state = s; this.run.st = 0; },
-  left() { return this.run.q ? this.run.q.tufts.filter(t => t.alive).length : 0; },
+  left() { return this.run.q ? this.run.q.tufts.filter(t => t.alive && !t.keep).length : 0; },
 
   /* ---------- 輸入 ---------- */
   live() { const r = this.run; return r && !r.paused && !r.over && !r.cut; },
-  down(p) { if (!this.live()) return; this.stroke = { sx: p.x, sy: p.y, x: p.x, y: p.y, n: 0, state: this.run.state, hair: new Set(), dead: false }; this.trail = [{ ...p, t: this.t }]; },
+  down(p) { if (!this.live()) return; this.stroke = { sx: p.x, sy: p.y, x: p.x, y: p.y, state: this.run.state, hair: new Set(), dead: false, ...this.slice0(p) }; this.trail = [{ ...p, t: this.t }]; },
   move(p) {
     const s = this.stroke; if (!s || !this.live()) return;
     const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < 3) return;
     this.trail.push({ ...p, t: this.t }); if (!s.sw && Math.hypot(p.x - s.sx, p.y - s.sy) > 40) { s.sw = 1; Sound.swish(); Voice.say(this.run.g, "attack"); this.swing(Math.sign(p.x - s.sx) || 1); }
-    const n = Math.ceil(d / 7);
+    // 急轉彎 = 新的一刀 (來回亂塗不會累積倍率)
+    const ax = p.x - s.ax, ay = p.y - s.ay, al = Math.hypot(ax, ay);
+    if (al > 26) { const ux = ax / al, uy = ay / al; if (s.ux != null && s.ux * ux + s.uy * uy < -.2) this.endSlice(s, { x: s.x, y: s.y }); s.ux = ux; s.uy = uy; s.ax = p.x; s.ay = p.y; }
+    s.len += d; const n = Math.ceil(d / 7);
     for (let i = 1; i <= n; i++) this.probe(lerp(s.x, p.x, i / n), lerp(s.y, p.y, i / n), CFG.bladeRadius + (this.run.P.blade || 0), s);
     s.x = p.x; s.y = p.y;
     const r = this.run;
     // 剪完後需「重新下手」橫劃才算推，避免誤觸
     if (r.state === 'done' && s.state === 'done' && Math.abs(p.x - s.sx) > 80 && Math.abs(p.x - s.sx) > Math.abs(p.y - s.sy)) this.push(Math.sign(p.x - s.sx));
   },
-  up() { const s = this.stroke; this.stroke = null; if (s && s.n >= 5 && this.run) { Voice.say(this.run.g, "heavy"); this.pop(s.n + '斬!', clamp(s.x, 90, 450), clamp(s.y - 50, 220 + OY, 700 + OY), 54, '#ffd91f'); this.run.score += s.n * 50; } },
+  up() { const s = this.stroke; if (s && this.run) this.endSlice(s); this.stroke = null; },
+
+  /* ---------- 一刀的結算 ---------- */
+  slice0(p) { return { n: 0, pts: 0, len: 0, touch: false, t0: this.t, ax: p.x, ay: p.y, ux: null, uy: null, from: this.run.state, who: this.run.q }; },
+  multOf(n) { const m = CFG.strokeMult.find(m => n >= m[0]); return m ? m[1] : 1; },
+  endSlice(s, p = s) {
+    const r = this.run, m = this.multOf(s.n);
+    if (!s.dead && m > 1) {
+      const add = Math.round(s.pts * (m - 1)); r.score += add; r.bestN = Math.max(r.bestN || 0, s.n);
+      this.pop(s.n + '斬! ×' + m, clamp(s.x, 130, 410), clamp(s.y - 50, 220 + OY, 700 + OY), 34 + Math.min(18, s.n * 2), m >= 3 ? '#ff7ab0' : '#ffd91f'); if (s.n >= 5) Voice.say(r.g, "heavy");
+    } else if (!s.dead && !s.touch && s.len > CFG.strokeMiss && r.combo && !r.musouT && r.state === 'cut' && s.from === 'cut' && s.who === r.q) { if (r.combo >= 3) this.pop('MISS', clamp(s.x, 90, 450), clamp(s.y - 40, 220 + OY, 700 + OY), 40, '#9ad0ff'); r.combo = 0; }
+    Object.assign(s, this.slice0(p));
+  },
   swing(d) { const r = this.run; if (r) { r.swing = 0; r.dir = d; } },
 
   headAt(q) { const s = q.boss ? 1.1 : 1; return { x: W / 2 + q.x + (1 - q.slide) * 420, y: 592 + OY + q.y, rot: q.rot, s }; },
@@ -97,9 +119,16 @@ const Game = {
     const r = this.run, w = this.toWorld(q, t.x, t.y); t.r *= .74; r.comboT = CFG.comboWindow + (r.P.combo || 0); r.score += 30; Sound.cut(0);
     for (let i = 0; i < 5; i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .6 });
   },
+  wrong(q, t, s) { // 剪到訂單要留的頭髮
+    const r = this.run, w = this.toWorld(q, t.x, t.y); t.alive = false; s.n = s.pts = 0; r.combo = 0; q.mood--; q.say = pick(LINES.wrong); q.sayT = 1.3; Sound.hurt();
+    for (let i = 0; i < 4; i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
+    if (q.mood > 0) return this.pop('剪錯了!', W / 2, 400 + OY, 50, '#ff9f43');
+    q.angry = true; q.fin = .01; q.act = null; q.hurtT = .9; q.say = '我要客訴！'; q.sayT = 9; s.dead = true; r.hp--; r.hits++; r.gain = 0; r.invul = CFG.hurtInvul; if (!calm) r.shake = .35;
+    this.set('done'); this.pop('客訴!', W / 2, 400 + OY, 66, '#ff3b30', true); if (r.hp <= 0) this.finish(false, 'hp');
+  },
   cutTuft(q, t, s) {
-    const r = this.run; t.alive = false; r.cuts++; r.combo++; r.best = Math.max(r.best, r.combo); r.comboT = CFG.comboWindow + (r.P.combo || 0); if (s) s.n++;
-    r.score += CFG.scorePerTuft * (1 + Math.min(4, Math.floor(r.combo / 15)));
+    const r = this.run; t.alive = false; r.cuts++; r.combo++; r.best = Math.max(r.best, r.combo); r.comboT = CFG.comboWindow + (r.P.combo || 0); const pts = CFG.scorePerTuft * (1 + Math.min(4, Math.floor(r.combo / 15)));
+    r.score += pts; if (s) { s.n++; s.pts = (s.pts || 0) + pts; }
     if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); } }
     const w = this.toWorld(q, t.x, t.y);
     for (let i = 0; i < (eco() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
@@ -111,12 +140,13 @@ const Game = {
     if (q.boss && q.phase < q.boss.phases) {
       q.phase++; q.regrow = .7; r.score += 1000; q.say = pick(LINES.boss); q.sayT = 1.5; q.act = null; this.set('regrow'); this.pop('一層剃光!', W / 2, 400 + OY, 46, '#ffd91f'); if (!calm) r.shake = .3; Sound.boom(); return;
     }
-    q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; r.gain = q.scar ? 0 : CFG.perfectBonus; r.score += r.gain;
+    q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; const ok = !q.scar && (q.boss || q.mood === CFG.mood); r.gain = ok ? CFG.perfectBonus + (q.goal && q.goal.length ? CFG.orderBonus : 0) : 0; r.score += r.gain;
     if (q.boss) { r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }
-    this.set('done'); this.pop(q.scar ? 'OK!' : 'PERFECT!', W / 2, 372 + OY, q.scar ? 80 : 62, q.scar ? '#5ce1ff' : '#ffd91f'); Sound.ok();
+    this.set('done'); this.pop(ok ? 'PERFECT!' : 'OK!', W / 2, 372 + OY, ok ? 62 : 80, ok ? '#ffd91f' : '#5ce1ff'); Sound.ok();
   },
   push(d) {
     const r = this.run; if (!r || r.paused || r.cut || r.state !== 'done') return;
+    if (this.stroke) this.endSlice(this.stroke); if (r.teach) { r.teach = false; Save.d.orderSeen = true; Save.write(); }
     const q = r.q; q.out = d; q.outT = 0; r.leaving.push(q); r.q = null; r.score += CFG.pushBonus; r.gauge = Math.min(100, r.gauge + (r.musouT ? 0 : 3));
     if (q.boss) r.bossDown = true; else r.done++;
     this.pop('NEXT!', W / 2 + d * 90, 470 + OY, 58, '#ff7ab0'); Sound.push(); this.swing(d); this.stroke = null;
@@ -136,7 +166,7 @@ const Game = {
     if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul; } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (eco() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
     if (k === 'clock') r.time += 8; if (k === 'bolt') r.bolt = CFG.boltTime; if (k === 'heart') r.hp = Math.min(CFG.hpMax, r.hp + 1); Sound.item();
   },
-  musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || !['cut', 'done', 'enter'].includes(r.state)) return; r.cut = 1.35; r.combo += 0; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
+  musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || !['cut', 'done', 'enter'].includes(r.state)) return; if (this.stroke) this.endSlice(this.stroke); r.cut = 1.35; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
   finish(win, why) {
     const r = this.run; if (r.over) return; r.over = true; r.win = win; r.why = why; r.endT = 0; this.stroke = null; Sound.stopBgm();
     if (win) { r.score += Math.ceil(r.time) * 50; Sound.win(); } else Sound.lose();
@@ -151,6 +181,7 @@ const Game = {
     r.pops = r.pops.filter(p => (p.life -= dt) > 0); r.leaving = r.leaving.filter(q => (q.outT += dt) < .7);
     if (r.over) { r.endT += dt; if (r.endT > 1.9 && !r.shown) { r.shown = true; UI.result(r); } return; }
     if (r.cut) { r.cut = Math.max(0, r.cut - dt); if (!r.cut) { r.musouT = CFG.musouTime; } return; }
+    if (this.stroke && this.t - this.stroke.t0 > CFG.strokeTime) this.endSlice(this.stroke);
     r.st += dt; r.invul = Math.max(0, r.invul - dt); r.bolt = Math.max(0, r.bolt - dt);
     const q = r.q;
     if (r.state === 'intro') { if (r.st > 1.5) this.next(); return; }
@@ -204,6 +235,18 @@ const Game = {
     Art.text(c, '髮量', x - 34, y + 12, 24);
     if (q.boss) for (let i = 0; i < q.boss.phases; i++) { Art.ell(c, x + w + 24 + i * 24, y + 12, 9, 9); Art.ink(c, i < q.phase - (r.state === 'done' ? 0 : 1) ? '#fff' : '#b14cff', 5); }
   },
+  orderCard(c, r) { // 訂單：完成後的樣子 + 名稱 + 滿意度
+    const q = r.q, z = r.state === 'enter' ? .6 + clamp(r.st / .3, 0, 1) * .5 : 1 + Math.max(0, .1 - r.st * .4) * (r.state === 'cut' ? 1 : 0), top = Math.min(-112, ...q.goal.map(t => t.y - t.r * (t.kind === 'spike' ? 1.5 : 1.1))), s = 66 / (106 - top);
+    c.save(); c.translate(454, 208 + OY); c.scale(z, z); c.beginPath(); c.roundRect(-74, -74, 148, 148, 18); Art.ink(c, '#fffdf4', 7);
+    Art.miniFace(c, 0, -62 - top * s, s, { tufts: q.goal, color: q.color, skin: q.skin });
+    Art.text(c, ORDERS[q.order].name, 0, 24, 24, { lw: 0, fill: INK });
+    for (let i = 0; i < CFG.mood; i++) { const on = i < q.mood, x = (i - (CFG.mood - 1) / 2) * 34; Art.ell(c, x, 53, 12, 12); Art.ink(c, on ? '#ffd91f' : '#cfc8dc', 4); c.beginPath(); on ? c.arc(x, 53, 6, .3, Math.PI - .3) : c.arc(x, 61, 6, Math.PI + .4, -.4); Art.ink(c, null, 3); }
+    c.restore();
+  },
+  keepClips(c, q) { // 要留的頭髮夾上黃色髮夾
+    q.tufts.forEach(t => { if (!t.keep || !t.alive || t.sx == null) return; const k = clamp(t.sr / 34, .7, 1.2); c.save(); c.translate(t.sx, t.sy); c.rotate(-.5 + q.rot); c.scale(k, k); c.beginPath(); c.roundRect(-20, -9, 40, 18, 9); Art.ink(c, '#ffd91f', 5); c.beginPath(); c.moveTo(-10, 0); c.lineTo(11, 0); Art.ink(c, null, 4); c.restore(); });
+  },
+  drawTeach(c) { c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, '夾著黃色髮夾的頭髮要留下！', 318, H - 92, 27, { lw: 0 }); c.restore(); },
   drawHint(c, r) {
     const k = (this.t * .8) % 1; if (!r.q || r.state === 'enter') return; const done = r.state === 'done';
     const x = done ? lerp(400, 150, k) : lerp(150, 390, k), y = (done ? 640 : 500 - Math.sin(k * 3) * 60) + OY;
@@ -218,13 +261,14 @@ const Game = {
     const low = r.time < 10 && !r.over; c.save(); c.translate(W / 2, 56); c.rotate(-.05); c.beginPath(); c.roundRect(-54, -40, 108, 80, 22); Art.ink(c, low ? '#ff3b30' : '#fff', 7); Art.text(c, Math.ceil(r.time) + '', 0, -4, 46, { lw: 0, fill: low ? '#fff' : INK, scale: low ? 1 + Math.sin(this.t * 12) * .08 : 1 }); Art.text(c, 'SEC', 0, 27, 16, { lw: 0, fill: low ? '#fff' : INK }); c.restore();
     const n = Math.max(r.hp0, r.hp); c.beginPath(); c.roundRect(528 - n * 30 - 12, 10, n * 30 + 12, 50, 16); Art.ink(c, "#2b3a8c", 6); for (let i = 0; i < n; i++) Art.scissorIcon(c, 504 - i * 30, 40, .21, i < r.hp);
     if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2; c.save(); c.translate(92, 236 + OY); c.rotate(-.12); c.scale(z, z); Art.text(c, r.combo + '', -8, 0, 68, { fill: r.combo >= 30 ? '#ff7ab0' : '#5ce1ff' }); Art.text(c, 'COMBO', 0, 48, 24, { fill: '#ffd91f' }); c.restore(); }
-    if (r.bolt) { Art.text(c, '無敵 ' + r.bolt.toFixed(1), 440, 226 + OY, 32, { fill: '#ffd91f' }); }
+    if (r.bolt) { Art.text(c, '無敵 ' + r.bolt.toFixed(1), W / 2, 122, 30, { fill: '#ffd91f' }); }
     // 下方: 無雙 / 來客
     const y = H - 92, full = r.gauge >= 100, x = 104, w = 414;
     c.beginPath(); c.rect(-10, H - 50, W + 20, 70); Art.ink(c, '#2b3a8c', 6);
     c.beginPath(); c.roundRect(x - 20, y - 14, w + 20, 32, 14); Art.ink(c, '#fff', 7); c.save(); c.beginPath(); c.roundRect(x - 20, y - 14, w + 20, 32, 14); c.clip(); c.fillStyle = full ? (Math.sin(this.t * 14) > 0 ? '#ffd91f' : '#ff2f7d') : '#ff2f7d'; c.fillRect(x - 20, y - 14, (w + 20) * r.gauge / 100, 32); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x - 20, y - 10, w + 20, 8); c.restore(); c.beginPath(); c.roundRect(x - 20, y - 14, w + 20, 32, 14); Art.ink(c, null, 7);
     if (full && !r.musouT) Art.text(c, '點左邊發動無雙!', 316, y + 2, 26);
     Art.text(c, '來客', 122, H - 23, 24, { align: 'left', fill: '#ffd91f', lw: 0 });
+    if (r.q && r.q.order && !r.q.out && r.state !== 'intro') this.orderCard(c, r);
     if (r.mode !== 'boss') { const m = r.mode === 'count' ? 6 : clamp(r.stage.n - r.done - 1, 0, 6); for (let i = 0; i < m; i++) Art.miniFace(c, 212 + i * 52, H - 20, .16, r.queue[i]); if (r.mode === 'story' && !r.boss && m < 6) Art.text(c, 'BOSS', 226 + m * 52 + 14, H - 23, 24, { fill: '#ff7ab0', lw: 0 }); }
     if (r.boss) Art.text(c, "BOSS " + r.stage.boss.name, 188, H - 23, 24, { align: "left", fill: "#ff7ab0", lw: 0 });
     const b = document.getElementById('musou'); if (b.classList.contains('ready') !== full) { b.classList.toggle('ready', full); b.disabled = !full; }

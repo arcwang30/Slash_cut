@@ -15,6 +15,12 @@ const CFG = {
   pushBonus: 500,        // 推走客人的基本分
   perfectBonus: 500,     // 沒劃到臉的加分
   hurtPenalty: 300,
+  mood: 3,               // 客人滿意度：剪錯一撮扣 1，扣光就客訴 (少一條命)
+  orderBonus: 800,       // 照訂單剪、一撮都沒剪錯的加分
+  // 一刀多撮：[至少幾撮, 倍率]，由大到小。倍率乘在這一刀的頭髮分數上
+  strokeMult: [[10, 5], [7, 3], [5, 2], [3, 1.5]],
+  strokeTime: 0.8,       // 一刀最長幾秒；急轉彎也算新的一刀
+  strokeMiss: 130,       // 一刀劃過這麼長 (px) 卻沒碰到頭髮，就中斷 COMBO
   itemEvery: [6, 10],    // 外來道具出現間隔 (秒)
   unlockCost: 800
 };
@@ -41,11 +47,23 @@ const GENERALS = [
     skin: '#ffe0c8', hair: '#c4552d', look: { hat: 'buns', beard: '', eyes: 'pretty' }, cry: '坐好，本小姐要剪了！' }
 ];
 
+/* 髮型訂單：keep 決定哪些髮束要留下 (x 左負右正、y 上負下正，front = 瀏海)。
+   關卡的 orders 是會出現的訂單，沒寫就用 ORDER_MIX；重複寫的比較常出現。該髮型做不到的訂單不會抽到。 */
+const ORDERS = {
+  all:    { name: '全部剃光', say: '全部剃光！',       keep: () => false },
+  left:   { name: '只剪左邊', say: '只剪左邊就好！',   keep: t => t.x > 0 },
+  right:  { name: '只剪右邊', say: '只剪右邊就好！',   keep: t => t.x < 0 },
+  fringe: { name: '留瀏海',   say: '瀏海要留著喔！',   keep: t => t.front && t.y < 0 },
+  top:    { name: '留頭頂',   say: '頭頂別動！',       keep: t => Math.abs(t.x) < 45 && t.y < -50 },
+  beard:  { name: '留鬍子',   say: '鬍子是我的命！',   keep: t => t.y > 40 && t.kind === 'spike' }
+};
+const ORDER_MIX = ['all', 'all', 'left', 'right', 'fringe', 'top', 'beard', 'beard'];
+
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
-  { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2 } },
-  { name: '汜水關',   n: 5,  sec: 54,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'],             boss: { name: '華雄', hair: 'spiky',   color: '#a8322a', phases: 2 } },
-  { name: '虎牢關',   n: 6,  sec: 68,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3 } },
+  { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2 } },
+  { name: '汜水關',   n: 5,  sec: 54,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', hair: 'spiky',   color: '#a8322a', phases: 2 } },
+  { name: '虎牢關',   n: 6,  sec: 68,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3 } },
   { name: '徐州',     n: 7,  sec: 72, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', hair: 'tower',   color: '#d9822b', phases: 3 } },
   { name: '下邳',     n: 7,  sec: 72, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', hair: 'long',    color: '#3d5a80', phases: 3 } },
   { name: '官渡',     n: 8,  sec: 77, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', hair: 'bigafro', color: '#c9a227', phases: 3 } },
@@ -59,7 +77,7 @@ const STAGES = [
 
 const CHALLENGES = [
   { id: 'rush',  name: '千人斬快剪', goal: '1 分鐘內完成 20 位士兵理髮', lose: '時間內未達 20 位',
-    mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'] },
+    mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'], orders: ['all'] },
   { id: 'demon', name: '限時魔王賽', goal: '60 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
     mode: 'boss', n: 0, sec: 60, act: 3, spd: 1.8, hair: ['spiky'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5 } }
 ];
@@ -83,5 +101,6 @@ const LINES = {
   enter: ['剪短一點就好…', '拜託別剃光', '第一次來這裡', '聽說你很快？', '我媽叫我來的', '打完仗順便剪'],
   happy: ['好髮型！', '気持ちいい～', '神業だぜ！', '帥到想投降', '謝謝大俠！', 'COOL！'],
   hurt:  ['OH~NO!!', '那是我的臉！', '痛痛痛痛！', '你剪哪裡啊！', '我要客訴！'],
+  wrong: ['那撮要留啊！', '剪錯了啦！', '我的造型！'],
   boss:  ['氣力再生！！', '頭髮多得是！', '就這點本事？', '還有一層！']
 };
