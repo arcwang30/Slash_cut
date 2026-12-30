@@ -28,6 +28,8 @@
 | `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
 | `js/facility.js` | 店面升級（理髮椅、燈籠、招牌）。價格與加成看 `FACILITY` |
 | `js/decor.js` | 裝飾道具（工具外觀、刀光飛髮、圍布椅子）。清單與價格看 `DECOR`，只改外觀 |
+| `js/wardrobe.js` | 武將配件與服裝（只改外觀，15 位都能穿） |
+| `js/honor.js` | 稱號（成就條件看 `TITLES`）與照片相框（`FRAMES`） |
 | `js/photo.js` | 剪完拍照分享：記錄剪髮前後、產生對比圖、分享與儲存 |
 | `js/music.js`、`tools/music-studio.*` | 配樂播放；曲譜、合成與輸出工具（音檔在 `assets/music/`） |
 | `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題斬擊轉場 |

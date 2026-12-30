@@ -225,3 +225,14 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .picks button.on small{color:#c5183d}.picks button[aria-pressed=true]{background:var(--yellow);box-shadow:0 0 0 3px var(--ink)}
 :lang(en) .picks b{font-size:14px}:lang(ja) .picks b{font-size:15px}
 .deco .btn.big{font-size:30px;padding:11px 20px}.deco .only{text-align:center;font-size:16px;font-weight:700;color:#5b4d75;margin-top:4px}
+/* 配件、服裝、相框、稱號 */
+.deco .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.deco .tabs .btn{font-size:18px;padding:8px 2px;min-width:0;line-height:1.1}
+:lang(en) .deco .tabs .btn{font-size:16px}:lang(ja) .deco .tabs .btn{font-size:15px}
+.picks.n6,.picks.n3{grid-template-columns:repeat(3,1fr)}.picks.n6 button{min-height:56px}
+.fpic{flex:1;min-height:0;position:relative}.fpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 0 var(--ink))}
+.titles{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:12px}
+.titles button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;text-align:left;border:5px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);padding:9px 16px;flex:none;font-family:inherit}
+.titles b{font:900 25px/1.2 var(--display)}.titles span{grid-row:2;font-size:18px;font-weight:700;color:#5b4d75}.titles small{grid-row:1/3;grid-column:2;font-size:19px;font-weight:900}.titles i{font-style:normal}
+.titles .on{background:var(--yellow)}.titles .lock{background:#d9d3e3;color:#6f6686}
+.hero .ttl{position:absolute;left:16px;bottom:76px;border:4px solid var(--ink);border-radius:12px;background:var(--red);color:#fff;font:900 20px/1.2 var(--body);padding:4px 12px;max-width:330px}
+.sum .tt{font-style:normal;color:#c5183d;display:block}

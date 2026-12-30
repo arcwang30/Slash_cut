@@ -27,22 +27,24 @@ const Photo = {
     c.beginPath(); c.roundRect(x, y, w, h, 20); Art.ink(c, null, 7);
     c.save(); c.translate(x + 62, y + 6); c.rotate(-.05); c.beginPath(); c.roundRect(-56, -19, 112, 38, 10); Art.ink(c, col, 5); this.fit(c, label, 0, 1, 23, 98, { lw: 0 }); c.restore();
   },
-  async draw(p, r) {
+  async draw(p, r, frame = Decor.on('frame')) {
+    const M = FRAMES[frame] || FRAMES[''], title = Honor.worn() || '理髮師', head = M.head || '亂剪無雙', fit = this.fit;
     const name = lookName(p), boss = p.look.boss;
-    await this.fonts(['亂剪無雙', name, p.say, r.g.name, r.stage.name, '剪髮前', '剪髮後', '理髮師', '最強一刀', '斬', '積分', '魔王']);
-    const [A, B] = G3.shoot(p), v = document.createElement('canvas'), k = PHOTO.scale, c = v.getContext('2d'); v.width = PHOTO.w * k; v.height = PHOTO.h * k; c.scale(k, k);
-    c.fillStyle = '#ffc51f'; c.fillRect(0, 0, 540, 675); c.fillStyle = '#ffb400'; for (let y = 0; y < 27; y++) for (let x = 0; x < 22; x++) { Art.ell(c, x * 26 + (y % 2) * 13, y * 26, 5, 5); c.fill(); }
-    c.save(); c.translate(270, 48); c.rotate(-.025); Art.poly(c, [[-300, -36], [300, -40], [300, 32], [-300, 36]]); Art.ink(c, '#e8392f', 7); this.fit(c, '亂剪無雙', 0, 0, 54, 470, { lw: 13 }); c.restore();
+    await this.fonts(['亂剪無雙', name, p.say, r.g.name, r.stage.name, title, head, '已剪髮號外龍', '剪髮前', '剪髮後', '理髮師', '最強一刀', '斬', '積分', '魔王']);
+    const [A, B] = p.pics || G3.shoot(p), v = document.createElement('canvas'), k = PHOTO.scale, c = v.getContext('2d'); v.width = PHOTO.w * k; v.height = PHOTO.h * k; c.scale(k, k);
+    M.back(c);
+    c.save(); c.translate(270, 48); c.rotate(-.025); Art.poly(c, [[-300, -36], [300, -40], [300, 32], [-300, 36]]); Art.ink(c, M.band, 7); this.fit(c, head, 0, 0, 54, 470, { lw: 13 }); c.restore(); if (M.head) this.fit(c, '亂剪無雙', 112, 122, 34, 180, { lw: 10, fill: '#ffd91f' });
     this.frame(c, A, 16, 150, 200, 270, ['#c9d3ea', '#b4c0dd'], '剪髮前', '#6f6686');
-    this.frame(c, B, 232, 108, 292, 330, p.angry ? ['#ff9b8f', '#ff7a6b'] : ['#fff6c9', '#ffe27a'], '剪髮後', '#ff2f7d');
+    this.frame(c, B, 232, 108, 292, 330, p.angry ? ['#ff9b8f', '#ff7a6b'] : M.paper || ['#fff6c9', '#ffe27a'], '剪髮後', '#ff2f7d');
     c.save(); c.translate(222, 292); Art.poly(c, [[-26, -14], [4, -14], [4, -32], [36, 0], [4, 32], [4, 14], [-26, 14]]); Art.ink(c, '#ff2f7d', 6); c.restore();
     this.fit(c, name, 270, 476, 49, 380, { fill: ['#fff', '#fff', '#7fe3ff', '#ffe14d'][p.style ? p.style.rar : 0], lw: 14 });
     if (p.style) { c.beginPath(); c.roundRect(462, 456, 58, 34, 9); Art.ink(c, ['', '#6f6686', '#1f7fd1', '#e8392f'][p.style.rar], 5); Art.text(c, ['', 'N', 'R', 'SR'][p.style.rar], 491, 474, 23, { lw: 0 }); }
     Art.bubble(c, p.say, 340, 552, { size: 25, color: p.angry ? '#c5183d' : INK, tail: 30 });
-    c.fillStyle = INK; c.fillRect(0, 588, 540, 87); c.save(); c.beginPath(); c.rect(0, 480, 172, 195); c.clip(); c.translate(82, 604); c.scale(.42, .42); Art.drawGeneral(c, r.g, { expr: 'happy' }); c.restore();
-    const L = { lw: 0, align: 'left' }; this.fit(c, '理髮師', 180, 612, 18, 120, { ...L, fill: '#ffd91f' }); this.fit(c, r.g.name, 180, 645, 32, 135, L);
-    const R = { lw: 0, align: 'right' }; this.fit(c, boss ? boss.name : r.stage.name, 522, 610, 20, 200, { ...R, fill: '#ffd91f' });
+    c.fillStyle = M.bar; c.fillRect(0, 588, 540, 87); c.save(); c.beginPath(); c.rect(0, 480, 172, 195); c.clip(); c.translate(82, 604); c.scale(.42, .42); Art.drawGeneral(c, r.g, { expr: 'happy' }); c.restore();
+    const L = { lw: 0, align: 'left' }; this.fit(c, title, 180, 611, 21, 158, { ...L, fill: M.key }); this.fit(c, r.g.name, 180, 645, 32, 135, L);
+    const R = { lw: 0, align: 'right' }; this.fit(c, boss ? boss.name : r.stage.name, 522, 610, 20, 170, { ...R, fill: M.key });
     this.fit(c, p.bestN > 1 ? `最強一刀 ${p.bestN} 斬` : `積分 ${r.score.toLocaleString('en-US')}`, 522, 645, 26, 200, R);
+    if (M.over) { c.save(); M.over(c, r, (...a) => fit.call(Photo, ...a)); c.restore(); }
     return v;
   }
 };

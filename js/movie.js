@@ -21,7 +21,7 @@ const Movie = (() => {
       this.bgs = Object.fromEntries(Object.entries(NATIONS).map(([k, n]) => [k, bg(Art.shadeHex(n.color, .3), Art.shadeHex(n.dark, -.35), n.name)])); this.bgs.all = bg('#ffcf4a', '#a3121c');
       this.back = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: this.bgs.shu, depthWrite: false })); this.back.renderOrder = -1; s.add(this.back);
       this.steps = new T.Group(); this.steps.add(box(1700, 60, 900, '#4a1a2a', 0, -420, 150), box(1000, 268, 330, '#6b2433', 0, -256, -230)); s.add(this.steps);
-      for (const a of CAST) { await wait(60); const g = gen(a.id), m = G3.gens[a.id] || G3.kit.makeGeneral(g).tune(); m.scale.setScalar(.84); if (!G3.gens[a.id]) { G3.gens[a.id] = m; m.visible = false; } this.models[a.id] = m; }
+      for (const a of CAST) { await wait(60); const g = gen(a.id), m = G3.gens[a.id] || G3.kit.makeGeneral(g, '', Decor.wearFor(g)).tune(); m.scale.setScalar(.84); if (!G3.gens[a.id]) { G3.gens[a.id] = m; m.visible = false; } this.models[a.id] = m; }
       document.fonts.load('60px "Dela Gothic One"', GENERALS.map(g => Lang.tr(g.name) + g.name).join('')).catch(() => {}); Music.load('opening');
       if (this.on || Game.run) return; await wait(30); this.take(); this.shot(7.4, .016); G3.r.render(s, this.cam); this.give(); // 先畫一次，讓顯示卡把貼圖與材質準備好 (此時被團隊 LOGO 蓋住)
     },

@@ -257,7 +257,7 @@ const LINES = {
   boss:  ['氣力再生！！', '頭髮多得是！', '就這點本事？', '還有一層！']
 };
 
-/* 裝飾道具：只改外觀。slot = tool 理髮工具 / fx 刀光飛髮 / cape 圍布 / chair 椅子；造型在 decor.js */
+/* 裝飾道具：只改外觀。slot = tool 理髮工具 / fx 刀光飛髮 / cape 圍布 / chair 椅子 (decor.js)、head 頭部 / back 背後 / suit 服裝 (wardrobe.js)、frame 照片相框 (honor.js) */
 const DECOR = {
   duster:  { slot: 'tool',  name: '雞毛撢子',   cost: 500,  desc: '媽媽看到都會害怕的神兵' },
   onion:   { slot: 'tool',  name: '大蔥',       cost: 800,  desc: '剪完頭髮還能煮湯' },
@@ -273,5 +273,19 @@ const DECOR = {
   tiger:   { slot: 'cape',  name: '虎皮圍布',   cost: 500,  desc: '坐下的都是老大' },
   brocade: { slot: 'cape',  name: '龍紋圍布',   cost: 900,  desc: '皇帝級的理髮體驗' },
   toilet:  { slot: 'chair', name: '馬桶椅',     cost: 1200, desc: '坐久了腳會麻' },
-  panda:   { slot: 'chair', name: '熊貓椅',     cost: 1500, desc: '被大熊貓抱著剪頭髮' }
+  panda:   { slot: 'chair', name: '熊貓椅',     cost: 1500, desc: '被大熊貓抱著剪頭髮' },
+  shades:  { slot: 'head',  name: '墨鏡',       cost: 300,  desc: '店裡很暗，但是很帥' },
+  cat:     { slot: 'head',  name: '貓耳',       cost: 500,  desc: '再兇的武將也變可愛' },
+  chick:   { slot: 'head',  name: '頭頂小雞',   cost: 800,  desc: '牠以為這裡是鳥窩' },
+  flags:   { slot: 'back',  name: '背後軍旗',   cost: 600,  desc: '全軍聽令，開始剪髮' },
+  scissors:{ slot: 'back',  name: '背後巨剪',   cost: 1000, desc: '太大把了，只能背著' },
+  wings:   { slot: 'back',  name: '天使翅膀',   cost: 1500, desc: '下手很重，長得像天使' },
+  barber:  { slot: 'suit',  name: '現代理髮師', cost: 3000, desc: '白襯衫配三色臂章，專業感滿分' },
+  yukata:  { slot: 'suit',  name: '夏日祭浴衣', cost: 3500, desc: '剪完這位，就去看煙火' },
+  noir:    { slot: 'suit',  name: '黑金鎧甲',   cost: 5000, desc: '獅頭肩甲，店長中的店長' },
+  wanted:  { slot: 'frame', name: '通緝令',     cost: 400,  desc: '罪名是頭髮太亂' },
+  sakura:  { slot: 'frame', name: '櫻花',       cost: 500,  desc: '剪完就是春天' },
+  news:    { slot: 'frame', name: '報紙頭條',   cost: 600,  desc: '今天最大的新聞就是你的頭' },
+  film:    { slot: 'frame', name: '電影膠卷',   cost: 800,  desc: '人生如戲，全靠髮型' },
+  dragon9: { slot: 'frame', name: '金龍',       cost: 1200, desc: '皇帝也想裱起來的一張' }
 };

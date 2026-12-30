@@ -18,7 +18,7 @@
   // 安裝後把遊戲會用到的字一次載齊，沒開過的畫面離線時也有正確字型
   async function allFonts() {
     try {
-      const files = ['config', 'art', 'game', 'ui', 'lang', 'options', 'decor', 'bosses', 'chars-more', 'chars3d', 'scene3d', 'boss', 'musou', 'album', 'pranks', 'texture', 'facility', 'pushcue', 'photo', 'ads', 'opening', 'movie', 'story', 'story-ja', 'story-en', 'drama', 'tutorial', 'portrait', 'pwa'], src = (await Promise.all(files.map(f => fetch(`js/${f}.js`).then(r => r.text())))).join(''), text = [...new Set(src)].filter(c => c > '\u2000').join('') + '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const files = ['config', 'art', 'game', 'ui', 'lang', 'options', 'decor', 'bosses', 'chars-more', 'wardrobe', 'chars3d', 'scene3d', 'boss', 'musou', 'album', 'pranks', 'texture', 'facility', 'pushcue', 'photo', 'honor', 'ads', 'opening', 'movie', 'story', 'story-ja', 'story-en', 'drama', 'tutorial', 'portrait', 'pwa'], src = (await Promise.all(files.map(f => fetch(`js/${f}.js`).then(r => r.text())))).join(''), text = [...new Set(src)].filter(c => c > '\u2000').join('') + '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       await Promise.all([...(Lang.i === 1 ? ['900 20px "Noto Sans JP"'] : []), '900 20px "Noto Sans TC"', '700 20px "Noto Sans TC"', '500 20px "Noto Sans TC"', '40px "Dela Gothic One"'].map(f => document.fonts.load(f, text)));
     } catch (e) {} report();
   }

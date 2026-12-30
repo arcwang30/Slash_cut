@@ -29,7 +29,7 @@ window.CharsMore = Z => {
     const [yb, rb, zb, bell] = { long: [-300, 154 * w, 120, .75], work: [-214, 138 * w, 112, .7], frill: [-186, 158 * w, 130, .5], royal: [-226, 152 * w, 126, .62] }[P.dress]; // 裙子輪廓：所有裙片共用，off = 往外推幾層
     const prof = (y1, off = 0) => { const o = []; for (let i = 12; i >= 0; i--) { const y = lerp(top[0], y1, i / 12), k = Math.pow((top[0] - y) / (top[0] - yb), bell), f = off * Math.min(1, i / 3); o.push([y, lerp(top[1], rb, k) + f, lerp(top[2], zb, k) + f, i / 12]); } return o; };
     const apron = (rows, half, m) => { const S = new Sweep(); shell(S, rows.map(([y, x, z, v]) => [y, x + 4, z + 4, v]), -half, half, 4, 18); G.add(mesh(S.geo(), m, 0, 0, 0, 3)); };
-    const white = memo('drap' + g.id, () => mat({ map: tex(256, 256, c => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 256, 256); c.fillStyle = n.color; c.fillRect(0, 206, 256, 22); c.fillStyle = '#ffc51f'; c.fillRect(0, 198, 256, 4); }), side: T.DoubleSide }));
+    const white = memo('drap' + g.id, () => mat({ map: tex(256, 256, c => { c.fillStyle = n.apron || '#fffaf0'; c.fillRect(0, 0, 256, 256); c.fillStyle = n.stripe || n.color; c.fillRect(0, 206, 256, 22); c.fillStyle = '#ffc51f'; c.fillRect(0, 198, 256, 4); }), side: T.DoubleSide }));
     if (P.dress === 'long') {
       put(prof(-300), -PI, PI, M('in', clothTex(X.inner, X.trim)), wv(18, .035)); // 內層長裙
       put(prof(-286, 13), .5, TAU - .5, M('out', main), wv(14, .03)); // 外層開衩
@@ -111,5 +111,5 @@ window.CharsMore = Z => {
     tiger(R, attach) { const m = mat({ map: tex(256, 256, c => { c.fillStyle = '#ffa23a'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#2b1a1a'; for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) { const x = i * 29 + j * 12, y = j * 86 + 14; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 15, y + 26, x + 4, y + 62); c.quadraticCurveTo(x + 4, y + 26, x, y); c.fill(); } }), rim: .25 }); const g = new T.Group(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, o = oval(34, 26, 30, m, Math.sin(a) * 108, Math.cos(a) * -14, Math.cos(a) * 66, 4); o.rotation.y = a; g.add(o); } attach('chest', g, 0, -138, 0); const h = new T.Group(); h.add(oval(40, 34, 32, m, 0, 0, 0, 4), oval(20, 14, 14, '#fff3dc', 0, -10, 26, 3), oval(7, 5, 5, INK, 0, -3, 39, 0)); [-1, 1].forEach(s => h.add(ball(12, m, s * 28, 30, 0, 4), ball(6, '#ffffff', s * 15, 9, 27, 2), ball(3, INK, s * 15, 9, 33, 0), spike(4, 13, '#ffffff', V(s * 9, -24, 32), V(0, -1, 0), 1.6))); attach('armL', h, -128, -122, 26); },
     bell(R, attach) { const b = new T.Group(), G = GOLD(); b.add(ball(25, G, 0, -12, 0, 4), torus(25, 4, cm('#a0620e'), 0, -14, 0, 2), box(26, 5, 5, INK, 0, -26, 20, 0), torus(9, 4, G, 0, 18, 0, 3)); b.children[1].rotation.x = PI / 2; const o = ball(16, G, 40, -4, 0, 4); b.add(o, ball(3, INK, 40, -12, 15, 0)); attach('hips', b, 58, -318, 84); const rp = torus(1, .06, cm('#fff0c8'), 0, 0, 0, 3); rp.scale.set(104, 76, 120); rp.rotation.x = PI / 2; attach('spine', rp, 0, -296, 0); }
   };
-  return { TOOLS, DECO, dressUp };
+  return { TOOLS, DECO, dressUp, shell, bow, flower };
 };
