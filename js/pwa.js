@@ -12,7 +12,7 @@
   const title = UI.title;
   UI.title = function () {
     title.call(this); const box = $('.titlebtns'); if (!box || !web) return; const can = !standalone() && (ask || ios);
-    box.insertAdjacentHTML('beforeend', `<div class="approw">${can ? '<button class="btn yellow" data-go="install">安裝 App</button>' : ''}<button class="btn blue" data-go="version">玩 ${is3d ? '2D' : '3D'} 版</button></div>`);
+    $('.approw').insertAdjacentHTML('afterbegin', `${can ? '<button class="btn yellow" data-go="install">安裝 App</button>' : ''}<button class="btn blue" data-go="version">玩 ${is3d ? '2D' : '3D'} 版</button>`);
   };
   UI.version = () => { location.href = is3d ? 'index.html' : 'index3d.html'; };
   UI.install = async () => {
@@ -26,10 +26,11 @@
   // 安裝後把遊戲會用到的字一次載齊，沒開過的畫面離線時也有正確字型
   async function allFonts() {
     try {
-      const files = ['config', 'art', 'game', 'ui', 'scene3d', 'pwa'], src = (await Promise.all(files.map(f => fetch(`js/${f}.js`).then(r => r.text())))).join(''), text = [...new Set(src)].filter(c => c > '\u2000').join('') + '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      await Promise.all(['900 20px "Noto Sans TC"', '700 20px "Noto Sans TC"', '500 20px "Noto Sans TC"', '40px "Dela Gothic One"'].map(f => document.fonts.load(f, text)));
+      const files = ['config', 'art', 'game', 'ui', 'lang', 'options', 'scene3d', 'pwa'], src = (await Promise.all(files.map(f => fetch(`js/${f}.js`).then(r => r.text())))).join(''), text = [...new Set(src)].filter(c => c > '\u2000').join('') + '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      await Promise.all([...(Lang.i === 1 ? ['900 20px "Noto Sans JP"'] : []), '900 20px "Noto Sans TC"', '700 20px "Noto Sans TC"', '500 20px "Noto Sans TC"', '40px "Dela Gothic One"'].map(f => document.fonts.load(f, text)));
     } catch (e) {} report();
   }
   const report = async () => { const r = await navigator.serviceWorker.ready; r.active.postMessage({ keep: performance.getEntriesByType('resource').map(e => e.name).filter(n => /^https:\/\/fonts\./.test(n)) }); };
+  addEventListener('langchange', () => { if (web && 'serviceWorker' in navigator) setTimeout(standalone() ? allFonts : report, 3000); });
   if (web && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => { setTimeout(standalone() ? allFonts : report, 2500); if (standalone() && navigator.storage && navigator.storage.persist) navigator.storage.persist(); }).catch(() => {}));
 })();

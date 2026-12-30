@@ -1,8 +1,8 @@
 /* 選單流程：標題 → 所屬國 → 武將 → 軍寮(主選單) → 關卡 → 任務 → 遊戲 → 結算。存檔在本機瀏覽器。 */
 const Save = {
   key: 'ranjian-save-v1',
-  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false },
-  load() { try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} },
+  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false, opt: { lang: "", bgm: 4, sfx: 4, eco: false } },
+  load() { const o = this.d.opt; try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} this.d.opt = { ...o, ...this.d.opt }; },
   write() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
 const $ = s => document.querySelector(s);
@@ -21,7 +21,7 @@ const UI = {
 
   title() { Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); this.show(`<div class="titlebtns"><button class="btn big" data-go="${Save.d.general ? 'hub' : 'nation'}">開始理髮</button><p>戰國搞笑斬擊理髮遊戲</p></div>`, 'title'); },
   nation() {
-    this.show(`${this.head('選擇所屬國', 'title')}<div class="nations">${Object.entries(NATIONS).map(([k, n]) => `<button class="nation" style="--n:${n.color};--nd:${n.dark}" data-go="general:${k}"><span class="kanji">${n.name}</span><span class="motto">${n.motto}<small>${GENERALS.filter(g => g.nation === k).map(g => g.name).join('・')}</small></span></button>`).join('')}</div>`);
+    this.show(`${this.head('選擇所屬國', 'title')}<div class="nations">${Object.entries(NATIONS).map(([k, n]) => `<button class="nation" style="--n:${n.color};--nd:${n.dark}" data-go="general:${k}"><span class="kanji" data-raw>${n.name}</span><span class="motto">${n.motto}<small>${GENERALS.filter(g => g.nation === k).map(g => g.name).join('・')}</small></span></button>`).join('')}</div>`);
   },
   card(g, btn) { const n = NATIONS[g.nation]; return `<article class="card" style="--n:${n.color}"><canvas data-gen="${g.id}" aria-hidden="true"></canvas><div><h2>${g.name}<em>${n.name}</em></h2><p class="tool">${g.tool}</p><p>${g.perkText}</p>${btn}</div></article>`; },
   general(k) { this.show(`${this.head('選擇武將', 'nation')}<div class="list">${GENERALS.filter(g => g.nation === k).map(g => this.card(g, `<button class="btn" data-go="pick:${g.id}">就決定是你</button>`)).join('')}</div>`); },
@@ -73,7 +73,7 @@ const UI = {
 };
 
 addEventListener('DOMContentLoaded', () => {
-  Save.load(); Game.boot($('#game'));
+  Save.load(); Lang.init(); Game.boot($('#game'));
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; Sound.init(); Sound.click();
     if (b.dataset.gear) { const k = b.dataset.gear, on = UI.gear[k] = !UI.gear[k]; b.setAttribute('aria-pressed', on); return; }

@@ -5,20 +5,24 @@ const Sound = {
     if (this.ac) { if (this.ac.state !== 'running') this.ac.resume(); return; }
     try {
       this.ac = new (window.AudioContext || window.webkitAudioContext)();
-      this.out = this.ac.createGain(); this.out.gain.value = this.on ? .5 : 0; this.out.connect(this.ac.destination);
+      this.master = this.ac.createGain(); this.master.gain.value = this.on ? .5 : 0; this.master.connect(this.ac.destination); this.out = this.ac.createGain(); this.music = this.ac.createGain(); this.out.connect(this.master); this.music.connect(this.master); this.apply();
       const n = this.ac.sampleRate, b = this.ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.noise = b;
     } catch (e) { this.ac = null; }
   },
-  toggle() { this.on = !this.on; if (this.out) this.out.gain.value = this.on ? .5 : 0; return this.on; },
+  toggle() { this.on = !this.on; if (this.master) this.master.gain.value = this.on ? .5 : 0; return this.on; },
+  /* out = 音效與喊聲, music = 配樂。五段音量，第 4 段是原始音量，0 為靜音 */
+  STEPS: [0, .2, .42, .68, 1, 1.35],
+  apply() { if (!this.ac) return; const o = Save.d.opt; this.out.gain.value = this.STEPS[o.sfx]; this.music.gain.value = this.STEPS[o.bgm]; },
+  sample() { this.dst = this.music; [0, 3, 5, 7].forEach((n, i) => this.tone(293.7 * 2 ** (n / 12), .2, "triangle", .07, undefined, i * .135)); this.taiko(.3); this.dst = null; },
   tone(f, dur, type = 'square', vol = .15, to = f, at = 0) {
     if (!this.ac) return; const t = this.ac.currentTime + at, o = this.ac.createOscillator(), g = this.ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(this.out); o.start(t); o.stop(t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(this.dst || this.out); o.start(t); o.stop(t + dur);
   },
   hiss(f, dur, vol = .3, to = f, at = 0) {
     if (!this.ac) return; const t = this.ac.currentTime + at, s = this.ac.createBufferSource(), b = this.ac.createBiquadFilter(), g = this.ac.createGain();
     s.buffer = this.noise; b.type = 'bandpass'; b.Q.value = 1.2; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b).connect(g).connect(this.out); s.start(t, Math.random() * .5, dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b).connect(g).connect(this.dst || this.out); s.start(t, Math.random() * .5, dur);
   },
   cut(n) { this.hiss(5200, .07, .35, 2600); this.tone(520 + Math.min(n, 40) * 22, .06, 'triangle', .16); },
   swish() { this.hiss(900, .16, .18, 3600); },
@@ -36,9 +40,9 @@ const Sound = {
     this.stopBgm(); if (!this.ac) return;
     const m = [0, 3, 5, 0, 7, 5, 3, 5, 10, 7, 5, 7, 3, 0, -2, 0];
     this.bgm = setInterval(() => {
-      const i = this.step++ % 32; if (i % 4 === 0) this.taiko(i % 8 === 0 ? .3 : .16);
+      this.dst = this.music; const i = this.step++ % 32; if (i % 4 === 0) this.taiko(i % 8 === 0 ? .3 : .16);
       if (i % 2 === 0) this.tone(293.7 * Math.pow(2, m[(i / 2 + (this.step > 64 ? 5 : 0)) % 16] / 12), .2, 'triangle', .07);
-      if (this.step > 128) this.step = 0;
+      if (this.step > 128) this.step = 0; this.dst = null;
     }, 135);
   },
   stopBgm() { clearInterval(this.bgm); this.bgm = null; }

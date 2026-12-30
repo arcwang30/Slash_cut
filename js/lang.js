@@ -1,0 +1,89 @@
+/* 多語系。遊戲程式與 config.js 一律寫中文，顯示前才在這裡換成日文／英文。
+   新增文字：在 STR 加一列 [中文, 日文, 英文]。{0} {1} 代表會變動的部分 (其內容也會再翻譯)。沒列到的字會直接顯示中文。 */
+const LANGS = [{ id: 'zh', name: '中文', html: 'zh-Hant' }, { id: 'ja', name: '日本語', html: 'ja' }, { id: 'en', name: 'English', html: 'en' }];
+const STR = [
+  // 標題與主選單
+  ['亂剪無雙', '乱剪無双', 'Slash Cut'], ['亂剪無雙 3D', '乱剪無双 3D', 'Slash Cut 3D'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
+  ['安裝 App', 'インストール', 'Install'], ['玩 {0} 版', '{0}版へ', 'Play {0}'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'],
+  ['安裝到主畫面', 'ホーム画面に追加', 'Add to Home Screen'], ['1. 點瀏覽器的「分享」按鈕', '1.「共有」ボタンをタップ', '1. Tap the Share button'], ['2. 選「加入主畫面」', '2.「ホーム画面に追加」を選ぶ', '2. Choose "Add to Home Screen"'], ['3. 點「加入」', '3.「追加」をタップ', '3. Tap "Add"'], ['知道了', 'わかった', 'Got it'],
+  ['武將軍寮', '武将の陣屋', 'Headquarters'], ['劇情模式', 'ストーリー', 'Story'], ['挑戰任務', 'チャレンジ', 'Challenges'], ['武將整備', '武将', 'Generals'], ['冒險商店', 'ショップ', 'Item Shop'], ['排行榜', 'ランキング', 'Ranking'], ['3D 模型鑑賞', '3Dモデル鑑賞', '3D Model Viewer'],
+  // 設定
+  ['語言', '言語', 'Language'], ['聲音', 'サウンド', 'Sound'], ['音樂', '音楽', 'Music'], ['音效', '効果音', 'Effects'], ['含武將喊聲', '武将の掛け声を含む', 'Includes battle cries'], ['靜音', '消音', 'Mute'], ['{0}：第 {1} 段', '{0}：レベル{1}', '{0}: level {1}'], ['調小{0}', '{0}を下げる', '{0} down'], ['調大{0}', '{0}を上げる', '{0} up'],
+  ['省電模式', '省電力モード', 'Battery Saver'], ['開', 'オン', 'ON'], ['關', 'オフ', 'OFF'], ['降為每秒 30 幀並簡化畫質，手機較省電、不易發燙。', '30fpsに抑えて画質を軽くし、電池の消費と発熱を減らします。', 'Runs at 30 fps with lighter graphics to save battery and reduce heat.'],
+  // CREDIT
+  ['製作名單', 'クレジット', 'Credits'], ['企劃・製作', '企画・制作', 'Planning & Production'], ['樂曲・音效', '楽曲・効果音', 'Music & Sound'], ['全曲原創（AI 協助製作）', '全曲オリジナル（AI 協力）', 'All original (AI-assisted)'], ['特別感謝', 'スペシャルサンクス', 'Special Thanks'], ['※ 美術使用 AI 工具輔助製作', '※ アートは AI ツールの補助で制作', '※ Art created with the help of AI tools'], ['使用的開放原始碼', '使用オープンソース', 'Open-source components'], ['Facebook 粉絲團', 'Facebookページ', 'Facebook Page'],
+  // 每日、關卡、任務
+  ['每日回饋', 'デイリーボーナス', 'Daily Bonus'], ['連續登入 {0} 天，獲得', '{0}日連続ログイン！', 'Day {0} in a row! You got'], ['金幣。', '金を獲得。', 'gold.'], ['金幣與「{0}」。', '金と「{0}」を獲得。', 'gold and a {0}.'], ['收下', '受け取る', 'Collect'], ['金幣 {0}', '所持金 {0}', 'Gold {0}'], ['金', '金', 'G'],
+  ['選擇所屬國', '国を選ぶ', 'Choose a Kingdom'], ['選擇武將', '武将を選ぶ', 'Choose a General'], ['就決定是你', '君に決めた', 'Pick me!'], ['出戰中', '出陣中', 'Active'], ['出戰', '出陣', 'Deploy'], ['招募 {0} 金', '登用 {0}金', 'Hire {0} G'], ['{0} 金', '{0}金', '{0} G'], ['持有 {0}', '所持 {0}', 'Own {0}'],
+  ['三國剃頭戰記', '三国散髪戦記', 'Three Kingdoms'], ['未解鎖', '未解放', 'Locked'], ['試玩用：解鎖全部關卡', 'お試し用：全ステージ解放', 'Demo: unlock all stages'], ['第 {0} 關', '第{0}章', 'Stage {0}'], ['{0} 顆星', '星{0}つ', '{0} stars'],
+  ['任務目標', '目標', 'Goal'], ['限制時間', '制限時間', 'Time limit'], ['失敗條件', '失敗条件', 'You lose if'], ['接下任務', '挑戦する', 'Accept'], ['剪完 {0} 位士兵，再剃光 BOSS「{1}」', '兵士{0}人を散髪し、BOSS「{1}」を剃り上げる', 'Cut {0} soldiers, then shave the boss, {1}'], ['{0}，或生命歸零', '{0}、またはライフが0', '{0}, or life reaches zero'], ['時間到', '時間切れ', 'Time runs out'], ['攜帶道具', '持ち物', 'Bring items'], ['開剪！', 'いざ散髪！', 'CUT!'],
+  ['千人斬快剪', '千人斬りカット', 'Thousand Cuts'], ['1 分鐘內完成 {0} 位士兵理髮', '1分以内に兵士{0}人を散髪', 'Cut {0} soldiers in one minute'], ['時間內未達 {0} 位', '時間内に{0}人未満', 'You cut fewer than {0} in time'], ['限時魔王賽', '魔王タイムアタック', 'Boss Time Attack'], ['{0} 秒內剃光呂布的 {1} 層鬥氣髮', '{0}秒以内に呂布の闘気髪{1}層を剃る', "Shave Lü Bu's {1} layers of hair in {0} seconds"], ['時間到仍未剃光', '時間内に剃りきれない', 'He still has hair when time is up'],
+  ['現金儲值 (IAP) 尚未接上。金幣可從關卡與每日回饋取得。', '課金（IAP）は未実装です。金はステージとデイリーボーナスで手に入ります。', 'In-app purchases are not available yet. Earn gold from stages and daily bonuses.'], ['目前只記錄這台裝置的前 10 名，線上排行需要伺服器。', 'この端末の上位10件のみ記録します。', 'Shows the top 10 scores on this device only.'], ['還沒有紀錄。剪完一關就會上榜。', 'まだ記録がありません。1ステージ終えると載ります。', 'No scores yet. Finish a stage to appear here.'],
+  // 暫停、結算
+  ['暫停', 'ポーズ', 'Paused'], ['繼續剪', '続ける', 'Resume'], ['重新開始', 'やり直す', 'Restart'], ['回軍寮', '陣屋へ戻る', 'Headquarters'], ['理髮成功', '散髪成功', 'Nice Cut!'], ['理髮失敗', '散髪失敗', 'Bad Cut...'], ['積分', 'スコア', 'Score'], ['新紀錄', '新記録', 'New best'], ['最高 COMBO', '最大COMBO', 'Best combo'], ['{0} 斬', '{0}斬', '{0}'], ['完成客人', '散髪した客', 'Customers'], ['{0} 人', '{0}人', '{0}'], ['失誤', 'ミス', 'Mistakes'], ['{0} 次', '{0}回', '{0}'], ['獲得金幣', '獲得した金', 'Gold earned'], ['下一關', '次の章へ', 'Next stage'], ['再剪一次', 'もう一度', 'Try again'],
+  // 遊戲畫面
+  ['音', '音', '♪'], ['靜', '消', '×'], ['無雙', '無双', 'MUSOU'], ['發動無雙', '無双発動', 'Unleash Musou'], ['亂剪無雙遊戲畫面：劃掉頭髮，別碰到臉', 'ゲーム画面：髪を斬り、顔には触れない', 'Game screen: slash the hair, avoid the face'],
+  ['無雙 OK!', '無双 OK!', 'MUSOU OK!'], ['{0}斬!', '{0}斬り!', '{0} CUTS!'], ['一層剃光!', '一層剃った!', 'LAYER DOWN!'], ['推!', '押せ!', 'PUSH!'], ['髮量', '髪', 'Hair'], ['來客', '来客', 'Next'], ['剩餘 {0} 人', '残り{0}人', '{0} left'], ['完成 {0}/{1}', '完了 {0}/{1}', 'Done {0}/{1}'], ['限時魔王', '魔王戦', 'Time Attack'], ['無敵 {0}', '無敵 {0}', 'Invincible {0}'], ['點左邊發動無雙!', '左のボタンで無双発動!', 'Tap left for MUSOU!'], ['BOSS 上門', 'BOSS 来店', 'BOSS VISIT'], ['BOSS {0}', 'BOSS {0}', 'BOSS {0}'], ['劃掉頭髮，別碰到臉！', '髪を斬れ！顔には触れるな！', 'Slash the hair, not the face!'], ['往左或往右劃，把客人推走！', '左右にスワイプして客を押し出せ！', 'Swipe sideways to push them out!'],
+  ['天下一剃!', '天下一剃り!', 'CLEAN SHAVE!'], ['信譽掃地…', '評判ガタ落ち…', 'RUINED...'], ['時間到!', '時間切れ!', "TIME'S UP!"], ['ザクッ', 'ザクッ', 'SNIP!'], ['シャキン', 'シャキン', 'SLICE!'], ['喀嚓!', 'チョキン!', 'CHOP!'], ['唰!', 'シュッ!', 'SWISH!'], ['ドカーン!!', 'ドカーン!!', 'KABOOM!!'], ['+{0} 秒', '+{0}秒', '+{0} SEC'], ['無敵!!', '無敵!!', 'INVINCIBLE!!'], ['生命 +1', 'ライフ +1', 'LIFE +1'], ['{0} 秒', '{0}秒', '{0} sec'],
+  // 道具
+  ['生命剪刀', 'ライフ鋏', 'Life Scissors'], ['開場生命 +1', '開始時ライフ+1', 'Start with +1 life'], ['延時沙漏', '延長の砂時計', 'Hourglass'], ['關卡時間 +{0} 秒', '制限時間 +{0}秒', 'Stage time +{0} sec'], ['雷神髮油', '雷神ヘアオイル', 'Thunder Oil'], ['開場 {0} 秒無敵', '開始から{0}秒無敵', 'Invincible for the first {0} sec'], ['無雙丸', '無双丸', 'Musou Pill'], ['開場無雙值全滿', '無双ゲージ満タンで開始', 'Start with a full Musou gauge'],
+  // 國家、武將
+  ['蜀', '蜀', 'Shu'], ['魏', '魏', 'Wei'], ['吳', '呉', 'Wu'], ['仁義剃頭，童叟無欺', '仁義の散髪、老若問わず', 'Honest cuts for young and old'], ['寧可我剃天下人', '我、天下の人を剃らん', 'I shall shave the whole world'], ['江東美髮，火速完工', '江東の美髪、即仕上げ', 'Fine Jiangdong style, done fast'],
+  ['關羽', '関羽', 'Guan Yu'], ['張飛', '張飛', 'Zhang Fei'], ['曹操', '曹操', 'Cao Cao'], ['夏侯惇', '夏侯惇', 'Xiahou Dun'], ['周瑜', '周瑜', 'Zhou Yu'], ['孫尚香', '孫尚香', 'Sun Shangxiang'],
+  ['青龍偃月剃刀', '青龍偃月剃刀', 'Green Dragon Razor'], ['丈八蛇矛剪', '丈八蛇矛鋏', 'Serpent Shears'], ['倚天電推剪', '倚天バリカン', 'Heaven Clipper'], ['麒麟牙剃刀', '麒麟牙剃刀', 'Kirin Fang Razor'], ['古錠雙刃剪', '古錠双刃鋏', 'Twin-Blade Shears'], ['日月乾坤推', '日月乾坤バリカン', 'Sun-Moon Clipper'],
+  ['刀刃判定更寬', '刃の当たり判定が広い', 'Wider blade'], ['無雙值累積 +{0}', '無双ゲージ蓄積 +{0}', 'Musou gain +{0}'], ['關卡金幣 +{0}', 'ステージの金 +{0}', 'Stage gold +{0}'], ['生命剪刀 +1', 'ライフ +1', 'Life +1'], ['COMBO 維持時間 +{0} 秒', 'COMBO維持時間 +{0}秒', 'Combo lasts +{0} sec'],
+  ['一刀，落髮。', '一刀、落髪。', 'One slash. No hair.'], ['誰敢來剪頭！', '髪を切られたい奴は来い！', 'Who dares get a haircut?!'], ['天下頭髮，盡歸於孤。', '天下の髪は、すべて我がもの。', 'All hair belongs to me.'], ['一隻眼，也剪得齊！', '片目でも、きっちり揃える！', 'One eye, perfect lines!'], ['髮型，也要有旋律。', '髪型にも、旋律を。', 'A hairstyle needs melody.'], ['坐好，本小姐要剪了！', '座りなさい、切るわよ！', "Sit still! I'm cutting!"],
+  // 關卡、BOSS
+  ['黃巾之亂', '黄巾の乱', 'Yellow Turbans'], ['汜水關', '汜水関', 'Sishui Gate'], ['虎牢關', '虎牢関', 'Hulao Gate'], ['徐州', '徐州', 'Xuzhou'], ['下邳', '下邳', 'Xiapi'], ['官渡', '官渡', 'Guandu'], ['新野', '新野', 'Xinye'], ['長坂坡', '長坂の戦い', 'Changban'], ['赤壁', '赤壁', 'Red Cliffs'], ['潼關', '潼関', 'Tong Gate'], ['定軍山', '定軍山', 'Mt. Dingjun'], ['五丈原', '五丈原', 'Wuzhang Plains'],
+  ['張角', '張角', 'Zhang Jiao'], ['華雄', '華雄', 'Hua Xiong'], ['呂布', '呂布', 'Lü Bu'], ['袁術', '袁術', 'Yuan Shu'], ['陳宮', '陳宮', 'Chen Gong'], ['袁紹', '袁紹', 'Yuan Shao'], ['曹仁', '曹仁', 'Cao Ren'], ['夏侯恩', '夏侯恩', 'Xiahou En'], ['蔡瑁', '蔡瑁', 'Cai Mao'], ['馬超', '馬超', 'Ma Chao'], ['夏侯淵', '夏侯淵', 'Xiahou Yuan'], ['司馬懿', '司馬懿', 'Sima Yi'],
+  // 客人台詞
+  ['剪短一點就好…', '少しだけ短く…', 'Just a trim, please...'], ['拜託別剃光', '丸刈りは勘弁！', "Please don't shave it all"], ['第一次來這裡', '初めて来ました', 'First time here'], ['聽說你很快？', '仕事が速いって？', 'I hear you are fast?'], ['我媽叫我來的', '母ちゃんに言われて', 'My mom sent me'], ['打完仗順便剪', '戦の帰りに一丁', 'Quick cut after battle'],
+  ['好髮型！', 'いい髪型！', 'Great hair!'], ['気持ちいい～', '気持ちいい～', 'Feels so good~'], ['神業だぜ！', '神業だぜ！', 'Godlike skill!'], ['帥到想投降', 'イケてて降参！', 'So cool, I surrender'], ['謝謝大俠！', 'かたじけない！', 'Thank you, hero!'],
+  ['那是我的臉！', 'それは顔だ！', "That's my face!"], ['痛痛痛痛！', '痛たたた！', 'Ow ow ow!'], ['你剪哪裡啊！', 'どこ切ってんだ！', 'Watch where you cut!'], ['我要客訴！', 'クレーム入れるぞ！', 'I want a refund!'], ['氣力再生！！', '気力再生！！', 'REGROW!!'], ['頭髮多得是！', '髪ならいくらでも！', 'Plenty more hair!'], ['就這點本事？', 'その程度か？', 'Is that all?'], ['還有一層！', 'まだ一層ある！', 'One more layer!'],
+  // 模型鑑賞
+  ['左右拖曳旋轉模型', '左右にドラッグして回転', 'Drag sideways to rotate'], ['待機', '待機', 'Idle'], ['揮剪', '斬撃', 'Slash'], ['歡呼', '歓喜', 'Cheer'], ['驚嚇', '驚き', 'Scared'], ['看骨架', '骨格', 'Bones'], ['關骨架', '骨格オフ', 'Hide bones'],
+  // 招牌單字 (英文版保留漢字)
+  ['亂', '乱'], ['剪', '剪'], ['斬', '斬'], ['無', '無'], ['雙', '双']
+];
+
+const Lang = {
+  i: 0, memo: new Map(), exact: new Map(), pats: [],
+  tr(s) {
+    if (!this.i || typeof s !== 'string' || !/[぀-ヿ一-鿿]/.test(s)) return s; const hit = this.memo.get(s); if (hit !== undefined) return hit;
+    let r = s; const row = this.exact.get(s);
+    if (row) r = row[this.i] ?? s; else {
+      const p = this.pats.find(p => p.re.test(s));
+      if (p) { const m = s.match(p.re), v = {}; p.keys.forEach((k, i) => v[k] = this.tr(m[i + 1])); r = p.row[this.i].replace(/\{(\d)\}/g, (_, k) => v[k]); }
+      else if (s.includes('・')) r = s.split('・').map(x => this.tr(x)).join(this.i === 2 ? ' / ' : '・');
+    }
+    if (this.memo.size > 1500) this.memo.clear(); this.memo.set(s, r); return r;
+  },
+  /* 翻譯畫面上的 HTML 文字；記住中文原文，切換語言時才換得回來 */
+  dom(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n = root;
+    do {
+      if (n.nodeType === 3) { if (n.parentElement && n.parentElement.closest('[data-raw]')) continue; const s = n._src ?? (n._src = n.nodeValue), t = s.trim(); if (t) { const v = s.replace(t, () => this.tr(t)); if (v !== n.nodeValue) n.nodeValue = v; } }
+      else if (n.getAttribute && n.getAttribute('aria-label')) { const s = n._aria ?? (n._aria = n.getAttribute('aria-label')); n.setAttribute('aria-label', this.tr(s)); }
+    } while ((n = w.nextNode()));
+  },
+  init() {
+    STR.forEach(r => { if (!r[0].includes('{')) return this.exact.set(r[0], r); const keys = [], re = r[0].replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{(\d)\}/g, (_, k) => { keys.push(k); return '(.+?)'; }); this.pats.push({ re: new RegExp('^' + re + '$'), keys, row: r }); }); this.pats.sort((a, b) => b.row[0].length - a.row[0].length); // 較長、較明確的句型優先
+    new MutationObserver(L => L.forEach(m => m.addedNodes.forEach(n => { if (n.isConnected) this.dom(n); }))).observe(document.getElementById('stage'), { childList: true, subtree: true });
+    const o = Save.d.opt; if (!LANGS.some(l => l.id === o.lang)) { const u = (navigator.language || 'zh').toLowerCase(); o.lang = u.startsWith('zh') ? 'zh' : u.startsWith('ja') ? 'ja' : 'en'; } this.set(o.lang);
+  },
+  set(id) {
+    this.i = Math.max(0, LANGS.findIndex(l => l.id === id)); this.memo.clear(); document.documentElement.lang = LANGS[this.i].html;
+    if (this.i === 1 && !document.getElementById('jpfont')) { const l = document.createElement('link'); l.id = 'jpfont'; l.rel = 'stylesheet'; l.crossOrigin = 'anonymous'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap'; document.head.append(l); }
+    UIFONT = (this.i === 1 ? '"Noto Sans JP",' : '') + '"Noto Sans TC","Microsoft JhengHei",sans-serif';
+    document.title = this.tr(this.title || (this.title = document.title)); this.dom(document.getElementById('stage')); Game.bgKey = ''; if (window.G3 && G3.r) G3.repaint(); dispatchEvent(new Event('langchange'));
+  }
+};
+
+/* 畫布文字：換語言後若比原文長太多就縮小，避免超出版面 */
+{ const text = Art.text, bubble = Art.bubble;
+  Art.text = function (c, s, x, y, size, o = {}) {
+    const v = Lang.i === 2 && s.length === 1 ? s : Lang.tr(s); if (v === s) return text.call(this, c, s, x, y, size, o);
+    c.save(); c.font = fontOf(size); const a = c.measureText(s).width, b = c.measureText(v).width; c.restore(); const max = Math.min(a * 1.4, Math.max(a * 1.05, 390)); text.call(this, c, v, x, y, b > max ? size * max / b : size, o);
+  };
+  Art.bubble = function (c, s, x, y, o) { bubble.call(this, c, Lang.tr(s), x, y, o); };
+}

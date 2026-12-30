@@ -84,11 +84,12 @@
       const el = document.createElement('canvas'); el.id = 'gl'; el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; cv.before(el);
       const R = this.r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.setClearColor(0, 0);
       this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(FOV, W / H, 60, 5000); this.lights(this.scene, true); this.shop = makeShop(); this.scene.add(this.shop);
-      this.guests = new Map(); this.debris = []; this.items = new Map(); this.gens = {}; this.snaps = {}; this.kick = 0; this.orbit = 0; this.look = V(0, 0, 0); this.eye = V(0, 170, 1400); this.ray = new T.Raycaster(); this.pal(0); document.fonts.load("40px \"Dela Gothic One\"", "亂剪斬無雙蜀魏吳").then(() => texts.forEach(f => f())).catch(() => {});
+      this.guests = new Map(); this.debris = []; this.items = new Map(); this.gens = {}; this.snaps = {}; this.kick = 0; this.orbit = 0; this.look = V(0, 0, 0); this.eye = V(0, 170, 1400); this.ray = new T.Raycaster(); this.pal(0); this.repaint();
     },
     lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
-    resize() { this.r.setPixelRatio(this.low ? Math.min(1, Game.k) : Game.k); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
+    repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}); },
+    resize() { this.r.setPixelRatio(this.low || eco() ? Math.min(1, Game.k) : Game.k); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
     general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g); m.scale.setScalar(.84); this.scene.add(m); } return m; },
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); m.scale.setScalar(q.boss ? 1.1 : 1); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
@@ -140,7 +141,7 @@
     },
     pace(dt) { // 連續 90 幀偏慢就降一級畫質：解析度 → 陰影
       this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 90) return; const slow = this.ps / this.pn > .027; this.pn = this.ps = 0; if (!slow || this.low > 1) return; this.low = (this.low || 0) + 1;
-      if (this.low === 1) this.resize(); else { this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = false; }); }
+      this.resize();
     },
     snap(key, build, box) { // 選單用的立繪：由同一個 3D 模型算圖
       if (this.snaps[key]) return this.snaps[key]; const N = 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); this.lights(s); s.add(build()); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
@@ -176,13 +177,13 @@
   };
   Game.frame = function (dt) {
     const c = this.c, r = this.run; if (!(r && r.paused)) this.t += dt; if (r && !r.paused) this.update(dt);
-    const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.r.render(G3.scene, G3.cam); G3.pace(dt); }
+    const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.r.render(G3.scene, G3.cam); if (!eco()) G3.pace(dt); }
     c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer) this.logo(c); c.restore();
   };
   Game.logo = function (c) {
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
     [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
-    c.beginPath(); c.roundRect(150, 84, 104, 52, 16); Art.ink(c, '#2b3a8c', 7); Art.text(c, '3D', 202, 111, 40, { lw: 0, fill: '#ffd91f' });
+    c.beginPath(); c.roundRect(150, 84, 104, 52, 16); Art.ink(c, '#2b3a8c', 7); Art.text(c, '3D', 202, 111, 40, { lw: 0, fill: '#ffd91f' }); if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 112, 42);
   };
   Game.overlay = function (c, r) {
     const t = this.t, q = r.q;

@@ -3,7 +3,7 @@
 const INK = '#1d1433';
 const TAU = Math.PI * 2;
 const DISPLAY = '"Dela Gothic One","Noto Sans TC","Microsoft JhengHei",sans-serif';   // 大字、擬聲字
-const UIFONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';                      // 小字 (筆畫多的字才看得清楚)
+let UIFONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';                      // 小字 (筆畫多的字才看得清楚)
 const fontOf = size => size < 50 ? `900 ${size}px ${UIFONT}` : `${size}px ${DISPLAY}`;
 
 const Art = {

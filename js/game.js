@@ -25,7 +25,10 @@ const Game = {
       if (e.code === 'Escape') UI.pause();
     });
     let last = performance.now();
-    const loop = now => { const dt = Math.min(.04, (now - last) / 1000); last = now; this.frame(dt); requestAnimationFrame(loop); };
+    const loop = now => { // 省電模式：最高 30fps；暫停或被選單蓋住時每秒只畫 4 次
+      requestAnimationFrame(loop); const m = document.getElementById("menu"), still = this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className); if (eco() && now - last < (still ? 250 : 1000 / 30) - 3) return;
+      const dt = Math.min(eco() ? .05 : .04, (now - last) / 1000); last = now; this.frame(dt);
+    };
     requestAnimationFrame(loop);
   },
   resize() {
@@ -33,7 +36,7 @@ const Game = {
     H = Math.round(clamp(W * vh / vw, 960, 1170)); OY = (H - 960) / 2;
     const s = Math.min(vw / W, vh / H), st = document.getElementById('stage');
     st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.transform = `translate(-50%,-50%) scale(${s})`;
-    this.k = Math.min(2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k; this.bgKey = '';
+    this.k = Math.min(eco() ? 1.25 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k; this.bgKey = '';
   },
   background(i) {
     const key = i + '|' + H + '|' + this.k + '|' + document.fonts.status;
@@ -120,7 +123,7 @@ const Game = {
     if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); } }
     const w = this.toWorld(q, t.x, t.y), dx = this.stroke ? Math.sign(w.x - W / 2) : rnd(-1, 1);
     r.bits.push({ tuft: { ...t, x: 0, y: 0 }, color: q.color, x: w.x, y: w.y, vx: dx * rnd(80, 260), vy: rnd(-420, -200), rot: 0, vr: rnd(-7, 7), life: 1.3 });
-    for (let i = 0; i < 4; i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
+    for (let i = 0; i < (eco() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
     Sound.cut(r.combo); if (Math.random() < .22) this.pop(pick(['ザクッ', 'シャキン', '喀嚓!', '唰!']), w.x + rnd(-30, 30), w.y - 30, 32, '#fff');
     if (this.left() === 0) this.shorn(q);
   },
@@ -151,7 +154,7 @@ const Game = {
   useItem(it) {
     const r = this.run; it.gone = true; let k = it.k; if (k === 'box') k = pick(['bomb', 'clock', 'bolt', 'heart']);
     this.pop(ITEMS[k].text, clamp(it.x, 110, 430), it.y, 46, k === 'bomb' ? '#ff3b30' : '#8dff9a', k === 'bomb');
-    if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul; } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < 16; i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
+    if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul; } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (eco() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
     if (k === 'clock') r.time += 8; if (k === 'bolt') r.bolt = CFG.boltTime; if (k === 'heart') r.hp = Math.min(CFG.hpMax, r.hp + 1); Sound.item();
   },
   musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || !['cut', 'done', 'enter'].includes(r.state)) return; r.cut = 1.35; r.combo += 0; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
@@ -226,7 +229,7 @@ const Game = {
     c.save(); c.translate(W / 2, OY + 176); c.rotate(-.06);
     c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
     [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 20, rot: [-.05, .04, -.03, .05][i] }));
-    c.globalAlpha = .95; c.beginPath(); c.moveTo(-270, 62); c.quadraticCurveTo(0, 8, 276, -72); c.quadraticCurveTo(10, 26, -270, 62); c.fillStyle = '#ff2f7d'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.restore();
+    c.globalAlpha = .95; c.beginPath(); c.moveTo(-270, 62); c.quadraticCurveTo(0, 8, 276, -72); c.quadraticCurveTo(10, 26, -270, 62); c.fillStyle = '#ff2f7d'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 104, 42); c.restore();
   },
   drawQ(c, q, o = {}) {
     const r = this.run, h = this.headAt(q), t = this.t; c.save();
