@@ -145,7 +145,7 @@
       // 道具
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { m = makeItem(i.k); m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); } });
       this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -330 && d.v.y < 0) { d.m.position.y = -330; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
-      this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); m.head.userData.tex.dispose(); m.traverse(o => { if (o.geometry && ![SPH, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); this.guests.delete(q); } });
+      this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); this.free(m); this.guests.delete(q); } });
       this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 38 * p.k }; } }
     },
     bones(g, on) { // 顯示骨架：骨頭連線 + 關節點
@@ -165,6 +165,17 @@
         m.head.userData.face({ expr: angry ? 'angry' : 'happy', t: 1, brow: 0, thick: 10, stache: i % 3 === 1 ? INK : null, scar: angry ? 2 : 0 }); m.rotation.y = -.22; return m;
       }, [-180, 180, 235, -125]);
       const o = document.createElement('canvas'); o.width = o.height = 480; o.getContext('2d').drawImage(big, 0, 0, 480, 480); return this.snaps[key] = o;
+    },
+    free(m) { m.head.userData.tex.dispose(); m.traverse(o => { if (o.geometry && ![SPH, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); },
+    shoot(p) { // 照片用：同一位客人剪髮前、後各拍一張，取景相同才好對比 (資料見 photo.js)
+      const N = 720, R = this.r, top = Math.max(235, ...p.before.map(t => t.r * (t.kind === 'spike' ? 1.6 : 1.1) - t.y + 16)), wide = Math.max(...p.before.map(t => Math.abs(t.x) + t.r * 1.2)), S = Math.max(370, top + 135, wide * 2.05), c = new T.OrthographicCamera(-S / 2, S / 2, top, top - S, 1, 3000); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
+      R.setPixelRatio(1); R.setSize(N, N, false);
+      const out = [0, 1].map(after => {
+        const s = new T.Scene(), m = makeGuest({ ...p.look, color: after ? p.color : p.color0 }), col = after ? p.color : p.color0; this.lights(s); m.scratch(false); m.stubble.material.color.set(col); m.head.userData.eyes.forEach(e => e.visible = false);
+        (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (after) m.head.add(makeFinal(p.final, col));
+        m.head.userData.face({ expr: after ? (p.angry ? 'angry' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0 }); m.rotation.y = after ? -.2 : .2;
+        s.add(m); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.free(m); return o;
+      }); this.resize(); return out;
     },
     pace(dt) { // 連續 90 幀偏慢就降一級畫質：解析度 → 陰影
       this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 90) return; const slow = this.ps / this.pn > .027; this.pn = this.ps = 0; if (!slow || this.low > 1) return; this.low = (this.low || 0) + 1;
