@@ -1,6 +1,8 @@
 /* 核心玩法 (畫面與命中判定在 scene3d.js)：剪 → 修剪完成 → 推 → 下一位 → BOSS → 結算 */
 const W = 540;
 let H = 960, OY = 0;
+const SEAT = { y: 525, s: .84, boss: 34 };                      // 客人頭部的畫面高度與大小：坐在理髮椅上，椅子、踏板、地板都看得到
+const HERO = { y: 228, z: -185 };                        // 武將頭部的畫面高度與前後位置：站在客人後方的站台上
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const HAIR_COLORS = ['#2b2440', '#6b3a2a', '#e0572f', '#2f6fe0', '#7b2cbf', '#d6336c', '#1f8a70'];
@@ -111,7 +113,7 @@ const Game = {
   },
   swing(d) { const r = this.run; if (r) { r.swing = 0; r.dir = d; } },
 
-  headAt(q) { const s = q.boss ? 1.1 : 1; return { x: W / 2 + q.x + (1 - q.slide) * 420, y: 592 + OY + q.y, rot: q.rot, s }; },
+  headAt(q) { const s = SEAT.s * (q.boss ? 1.1 : 1); return { x: W / 2 + q.x * s + (1 - q.slide) * 420, y: SEAT.y - (q.boss ? SEAT.boss : 0) + OY + q.y * s, rot: q.rot, s }; },
   toWorld(q, x, y) { const h = this.headAt(q), c = Math.cos(h.rot), s = Math.sin(h.rot); return { x: h.x + (x * c - y * s) * h.s, y: h.y + (x * s + y * c) * h.s }; },
   safe() { const r = this.run; return r.bolt > 0 || r.musouT > 0 || r.invul > 0; },
 
@@ -200,7 +202,7 @@ const Game = {
     if ((r.itemT -= dt) <= 0 && r.state !== 'regrow') { r.itemT = rnd(...CFG.itemEvery); if (!r.hint) this.spawnItem(); }
     r.items.forEach(i => { i.x += i.vx * dt; i.a += dt; i.y = i.y0 + Math.sin(i.a * 2.6) * 46; }); r.items = r.items.filter(i => !i.gone && i.x > -60 && i.x < W + 60);
   },
-  spawnItem() { let n = Math.random() * 100, k = 'bomb'; for (const [id, v] of Object.entries(ITEMS)) { if ((n -= v.w) < 0) { k = id; break; } } const d = Math.random() < .5 ? 1 : -1; this.run.items.push({ k, x: d > 0 ? -40 : W + 40, vx: d * rnd(95, 140), y0: rnd(400, 520) + OY, y: 0, a: rnd(0, 6) }); },
+  spawnItem() { let n = Math.random() * 100, k = 'bomb'; for (const [id, v] of Object.entries(ITEMS)) { if ((n -= v.w) < 0) { k = id; break; } } const d = Math.random() < .5 ? 1 : -1; this.run.items.push({ k, x: d > 0 ? -40 : W + 40, vx: d * rnd(95, 140), y0: rnd(350, 470) + OY, y: 0, a: rnd(0, 6) }); },
   behave(q, dt) { // 士兵搗亂：各招在 pranks.js
     if (!q) return; const r = this.run, st = r.stage; q.sayT -= dt; q.hurtT = Math.max(0, q.hurtT - dt); if (q.fin) q.fin = Math.min(1, q.fin + dt * 5);
     let tx = 0, ty = 0, tr = 0; q.hand = q.grip = q.expr = null; q.nod = q.up = 0;
@@ -224,7 +226,7 @@ const Game = {
     c.globalAlpha = a; Art.poly(c, L.concat(R)); c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 15; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
   },
   hairBar(c, r) {
-    const q = r.q; if (q.slide < 1) return; const x = 180, y = 790 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
+    const q = r.q; if (q.slide < 1 || q.fakes) return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
     c.beginPath(); c.roundRect(x, y, w, 24, 12); Art.ink(c, '#fff', 7); if (k > 0) { c.beginPath(); c.roundRect(x, y, Math.max(24, w * k), 24, 12); c.fillStyle = q.boss ? '#b14cff' : '#ffc51f'; c.fill(); } c.beginPath(); c.roundRect(x, y, w, 24, 12); Art.ink(c, null, 6);
     Art.text(c, '髮量', x - 34, y + 12, 24);
     if (q.boss) for (let i = 0; i < q.boss.phases; i++) { Art.ell(c, x + w + 24 + i * 24, y + 12, 9, 9); Art.ink(c, i < q.phase - (r.state === 'done' ? 0 : 1) ? '#fff' : '#b14cff', 5); }
@@ -243,9 +245,9 @@ const Game = {
   drawTeach(c) { c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, '夾著黃色髮夾的頭髮要留下！', 318, H - 92, 27, { lw: 0 }); c.restore(); },
   drawHint(c, r) {
     const k = (this.t * .8) % 1; if (!r.q || r.state === 'enter') return; const done = r.state === 'done';
-    const x = done ? lerp(400, 150, k) : lerp(150, 390, k), y = (done ? 640 : 500 - Math.sin(k * 3) * 60) + OY;
+    const x = done ? lerp(400, 150, k) : lerp(150, 390, k), y = (done ? 560 : 435 - Math.sin(k * 3) * 50) + OY;
     c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, done ? '往左或往右劃，把客人推走！' : '劃掉頭髮，別碰到臉！', 318, H - 92, done ? 27 : 30, { lw: 0 });
-    if (!done) { c.setLineDash([12, 12]); Art.ell(c, W / 2, 592 + 32 + OY, FACE.rx + 6, FACE.ry + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
+    if (!done) { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
     c.globalAlpha = Math.sin(k * Math.PI); Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 44, 62, 56, 20); Art.ink(c, '#fff', 6); c.restore();
   },
   drawHud(c, r) {

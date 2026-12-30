@@ -49,6 +49,6 @@ if (window.G3) {
     }
   };
   /* 升級頁的鏡頭：物件要落在畫面上半部，下半部是選單 */
-  const TOUR = { chair: [0, 60, 1120, -375], lamp: [0, 120, 1180, 90], sign: [0, 170, 1120, 20] };
+  const TOUR = { chair: [0, 40, 1120, -330], lamp: [0, 120, 1180, 90], sign: [0, 170, 1120, 20] };
   G3.tourCam = function (t, eye, look) { const [, y, d, ly] = TOUR[this.tour], a = calm ? .18 : Math.sin(t * .7) * (this.tour === "chair" ? .24 : .14); eye.set(Math.sin(a) * d, y, Math.cos(a) * d); look.set(0, ly, 0); if (this.tour === "sign") for (const k in this.gens) this.gens[k].visible = false; }; // 看招牌時武將先讓開
 }

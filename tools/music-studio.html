@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><meta charset="utf-8"><title>配樂製作工具</title>
+<body style="font:18px sans-serif;padding:24px"><h1>配樂製作工具</h1><div id="list"></div>
+<script src="music-studio.js"></script>
+<script>
+for (const id in SONGS) { const b = document.createElement('button'), a = document.createElement('audio'); a.controls = true; b.textContent = '輸出 ' + id; b.onclick = async () => { b.disabled = true; const f = await Studio.encode(await Studio.render(id)), l = document.createElement('a'); l.href = a.src = URL.createObjectURL(f); l.download = id + '.aac'; l.click(); b.disabled = false; }; const p = document.createElement('p'); p.append(b, ' ', a); list.append(p); }
+</script></body></html>

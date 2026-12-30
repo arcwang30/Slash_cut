@@ -48,7 +48,7 @@ Object.assign(Game, {
     const T = q.actT - .55, t = this.t; if (T <= 0) return;
     if (q.act === 'phone' && q.phoneS) { const k = 1 + Math.sin(t * 9) * .08; Art.ell(c, q.phoneS.x, q.phoneS.y, 66 * k, 66 * k); c.setLineDash([14, 10]); c.strokeStyle = '#5ce1ff'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); Art.text(c, '點!', q.phoneS.x, q.phoneS.y - 88, 34, { fill: '#5ce1ff' }); }
     if (q.act === 'bee' && q.beeS) { const p = q.pk.rest, k = 1 + Math.sin(t * 12) * .08; Art.ell(c, q.beeS.x, q.beeS.y, 44 * k, 44 * k); c.strokeStyle = p ? '#8dff9a' : '#ff3b30'; c.lineWidth = p ? 7 : 4; c.setLineDash(p ? [] : [9, 9]); c.stroke(); c.setLineDash([]); if (p) Art.text(c, '劃!', q.beeS.x, q.beeS.y - 64, 34, { fill: '#8dff9a' }); }
-    if (q.act === 'stand') [0, 1, 2].forEach(i => { const u = (t * 1.7 + i / 3) % 1; [-1, 1].forEach(s => { c.save(); c.globalAlpha = Math.sin(u * Math.PI); c.translate(W / 2 + s * 178, 400 + OY + u * 260); c.rotate(Math.PI / 2); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#5ce1ff', 7); c.restore(); }); });
+    if (q.act === 'stand') [0, 1, 2].forEach(i => { const u = (t * 1.7 + i / 3) % 1; [-1, 1].forEach(s => { c.save(); c.globalAlpha = Math.sin(u * Math.PI); c.translate(W / 2 + s * 178, 360 + OY + u * 230); c.rotate(Math.PI / 2); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#5ce1ff', 7); c.restore(); }); });
   }
 });
 

@@ -38,7 +38,7 @@
     },
     /* 夏侯惇：四面八方亂斬 */
     mu_frenzy(r, dt, S, L, at, act) {
-      if (!this.ready(r, dt, S.every)) return; const a = rnd(0, Math.PI), h = r.q ? this.headAt(r.q) : { x: 270, y: 560 + OY }, ox = rnd(-70, 70), oy = rnd(-190, 60), A = { x: h.x + ox - Math.cos(a) * 230, y: h.y + oy - Math.sin(a) * 230 }, B = { x: h.x + ox + Math.cos(a) * 230, y: h.y + oy + Math.sin(a) * 230 };
+      if (!this.ready(r, dt, S.every)) return; const a = rnd(0, Math.PI), h = r.q ? this.headAt(r.q) : { x: 270, y: 500 + OY }, ox = rnd(-70, 70), oy = rnd(-190, 60), A = { x: h.x + ox - Math.cos(a) * 230, y: h.y + oy - Math.sin(a) * 230 }, B = { x: h.x + ox + Math.cos(a) * 230, y: h.y + oy + Math.sin(a) * 230 };
       r.slashes = (r.slashes || []).concat({ A, B, life: .22 }); act(); const s = { hair: new Set(), n: 0 }; for (let i = 0; i <= 24; i++) this.probe(lerp(A.x, B.x, i / 24), lerp(A.y, B.y, i / 24), 30, s);
     },
     /* 周瑜：跟著圓圈點擊，越準剪越多；沒點也會剪一點 */

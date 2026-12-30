@@ -17,8 +17,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* 開發團隊 LOGO：樣式直接寫在這裡，頁面一到就能顯示 */
+body{background:#070915}
+#boot{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#1a2048,#070915 70%);transition:opacity .5s,visibility .5s}
+#boot img{width:min(78vw,46vh);animation:bootlogo .6s ease-out both}
+#boot.off{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes bootlogo{from{opacity:0;transform:scale(.94)}}
+</style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="assets/team_logo.webp" alt=""></div>
 <main id="stage">
   <canvas id="game" aria-label="亂剪無雙遊戲畫面：劃掉頭髮，別碰到臉"></canvas>
   <div id="hud" hidden>
@@ -45,6 +54,9 @@
 <script src="js/pranks.js"></script>
 <script src="js/facility.js"></script>
 <script src="js/photo.js"></script>
+<script src="js/music.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/movie.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

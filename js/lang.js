@@ -43,6 +43,8 @@ const STR = [
   ['新搗亂', '新イタズラ', 'New trouble'], ['晃頭', '首ふり', 'Head Sway'], ['抓癢', 'かゆい', 'Scratching'], ['打瞌睡', 'いねむり', 'Dozing Off'], ['打噴嚏', 'くしゃみ', 'Sneeze'], ['偷看手機', 'スマホいじり', 'Phone Peek'], ['突然站起來', '急に立つ', 'Sudden Stand'], ['頭上有蜜蜂', '頭にハチ', 'Bee Alert'],
   ['頭會左右晃，看準再劃', '頭が左右に揺れる。よく狙って斬れ', 'The head sways. Aim before you slash'], ['頭會往旁邊倒，跟著調整角度', '頭が横に倒れる。角度を合わせよう', 'The head tips over. Adjust your angle'], ['別劃到他的手！', '手を斬らないで！', "Don't hit the hand!"], ['「哈…」的時候快放手！', '「ハ…」で指を離せ！', 'Let go before the sneeze!'], ['點一下手機，沒收！', 'スマホをタップで没収！', 'Tap the phone to take it!'], ['往下劃，叫他坐好！', '下に払って座らせろ！', 'Swipe down to seat them!'], ['蜜蜂停下來再劃！', 'ハチが止まったら斬れ！', 'Slash the bee when it lands!'],
   ['哈…', 'ハ…', 'Ah...'], ['哈啾!!', 'ハックション!!', 'ACHOO!!'], ['手滑了!', '手がすべった!', 'SLIPPED!'], ['點!', 'タップ!', 'TAP!'], ['劃!', '斬れ!', 'CUT!'], ['沒收!', '没収!', 'GOT IT!'], ['摔壞了! -{0}', '壊した! -{0}', 'BROKEN! -{0}'], ['我的手機！', '俺のスマホ！', 'My phone!'], ['打中了!', '命中!', 'SWATTED!'], ['被叮!', '刺された!', 'STUNG!'], ['坐好!', '座れ!', 'SIT DOWN!'], ['我去上個廁所！', 'ちょっとトイレ！', 'Bathroom break!'], ['我想起有急事！', '急用を思い出した！', 'I just remembered something!'], ['敵軍來了？！', '敵襲か？！', 'Enemy attack?!'],
+  ['點擊略過', 'タップでスキップ', 'TAP TO SKIP'],
+  ['點擊畫面開始', '画面をタップしてスタート', 'TAP TO START'],
   // 拍照分享
   ['拍照分享', '写真をシェア', 'Share a Photo'], ['分享', 'シェア', 'Share'], ['儲存圖片', '画像を保存', 'Save Image'], ['沖洗中…', '現像中…', 'Developing…'], ['剪髮前後對比照', '散髪前後の比較写真', 'Before and after photo'], ['上一張', '前の写真', 'Previous photo'], ['下一張', '次の写真', 'Next photo'],
   ['剪髮前', '散髪前', 'BEFORE'], ['剪髮後', '散髪後', 'AFTER'], ['理髮師', '理髪師', 'Barber'], ['失手之作', '失敗作', 'Oops Cut'], ['最強一刀 {0} 斬', '最強の一太刀 {0}斬り', 'Best stroke: {0} cuts'], ['積分 {0}', 'スコア {0}', 'Score {0}'],

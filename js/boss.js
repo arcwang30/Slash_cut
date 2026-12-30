@@ -9,7 +9,7 @@ Object.assign(Game, {
     } else { if (this.stroke) this.endSlice(this.stroke); s.block = true; q.sayT = 0; }
     if (k === 'halberd') { s.d = Math.random() < .5 ? 1 : -1; s.warn = Math.max(S.min, S.warn - .12 * q.phase); }
     if (k === 'clone') {
-      const copy = () => ({ ...q, tufts: q.tufts.filter(t => t.alive).map(t => ({ ...t })), fake: true, sk: null, fakes: null }); q.fakes = [copy(), copy()]; s.who = [q.fakes[0], q, q.fakes[1]]; s.n = Math.min(S.swapMax, 2 + q.phase); s.each = Math.max(.34, .52 - .03 * q.phase); s.done = 0; this.puff(W / 2, 592 + OY); Sound.boom();
+      const copy = () => ({ ...q, tufts: q.tufts.filter(t => t.alive).map(t => ({ ...t })), fake: true, sk: null, fakes: null }); q.fakes = [copy(), copy()]; s.who = [q.fakes[0], q, q.fakes[1]]; s.n = Math.min(S.swapMax, 2 + q.phase); s.each = Math.max(.34, .52 - .03 * q.phase); s.done = 0; this.puff(W / 2, SEAT.y + OY); Sound.boom();
     }
   },
   endSkill(q) {
@@ -41,7 +41,7 @@ Object.assign(Game, {
         const i = Math.floor(t / s.each); if (i !== s.i) { if (s.swap) { const [a, b] = s.swap; [s.who[a], s.who[b]] = [s.who[b], s.who[a]]; s.swap = null; } s.i = i; if (i >= s.n) { s.pick = s.t; Sound.item(); } else { const P = [[0, 1], [1, 2], [0, 2]].filter(p => p + '' !== s.last); s.swap = pick(P); s.last = s.swap + ''; Sound.swish(); } }
       }
       const f = s.swap ? (t / s.each) % 1 : 0, e = f * f * (3 - 2 * f);
-      s.who.forEach((m, i) => { if (!m) return; let x = X[i], z = 0; if (s.swap) { const [a, b] = s.swap; if (i === a || i === b) { x = lerp(X[i], X[i === a ? b : a], e); z = Math.sin(e * Math.PI) * (i === a ? 170 : -170); } } m.ox = x * u0; m.oz = z; m.sc = lerp(1, S.scale, u0); });
+      s.who.forEach((m, i) => { if (!m) return; let x = X[i], z = 0; if (s.swap) { const [a, b] = s.swap; if (i === a || i === b) { x = lerp(X[i], X[i === a ? b : a], e); z = Math.sin(e * Math.PI) * (i === a ? 170 : -50); } } m.ox = x * u0; m.oz = z; m.sc = lerp(1, S.scale, u0); });
       q.fakes.forEach(m => { m.x = q.x; m.y = q.y; m.rot = q.rot; m.hurtT = 0; });
       if (s.pick) { q.tell = s.t - s.pick > S.tell; if (s.t - s.pick > S.limit) this.endSkill(q); } // 過一會兒真身會心虛冒汗
     }
@@ -53,7 +53,7 @@ Object.assign(Game, {
     const r = this.run; this.puffAt(best); k.who[k.who.indexOf(best)] = null; q.fakes = q.fakes.filter(f => f !== best); r.combo = 0; r.time = Math.max(1, r.time - SKILL.clone.cost); Sound.hurt();
     this.pop('假的!', clamp(x, 110, 430), y - 60, 50, '#ff9f43'); this.pop('-' + SKILL.clone.cost + ' 秒', W / 2, 130, 34, '#ff3b30'); if (!q.fakes.length) this.endSkill(q);
   },
-  guestAt(m) { const g = G3.guests.get(m); return g ? G3.screen(g.head.getWorldPosition(g.position.clone())) : { x: W / 2 + (m.ox || 0), y: 592 + OY }; },
+  guestAt(m) { const g = G3.guests.get(m); return g ? G3.screen(g.head.getWorldPosition(g.position.clone())) : { x: W / 2 + (m.ox || 0), y: SEAT.y + OY }; },
   puff(x, y) { const r = this.run; (r.puffs = r.puffs || []).push({ x, y, t: 0 }); },
   puffAt(m) { const p = this.guestAt(m); this.puff(p.x, p.y); },
 
@@ -68,8 +68,8 @@ Object.assign(Game, {
   },
   drawParry(c, s) { // 該往哪邊劃
     if (s.parry || s.hit) return; const d = -s.d, k = (s.t * 1.7) % 1;
-    [0, 1, 2].forEach(i => { const u = (k + i / 3) % 1; c.save(); c.globalAlpha = Math.sin(u * Math.PI); c.translate(W / 2 + d * (u - .5) * 330, 500 + OY); c.scale(d * 1.25, 1.25); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#5ce1ff', 7); c.restore(); });
-    const w = 260, p = clamp(1 - s.t / s.warn, 0, 1); c.beginPath(); c.roundRect(W / 2 - w / 2, 428 + OY, w, 18, 9); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(W / 2 - w / 2, 428 + OY, Math.max(18, w * p), 18, 9); c.fillStyle = p < .35 ? '#ff3b30' : '#ffd91f'; c.fill(); // 剩餘反應時間
+    [0, 1, 2].forEach(i => { const u = (k + i / 3) % 1; c.save(); c.globalAlpha = Math.sin(u * Math.PI); c.translate(W / 2 + d * (u - .5) * 330, 440 + OY); c.scale(d * 1.25, 1.25); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#5ce1ff', 7); c.restore(); });
+    const w = 260, p = clamp(1 - s.t / s.warn, 0, 1); c.beginPath(); c.roundRect(W / 2 - w / 2, 372 + OY, w, 18, 9); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(W / 2 - w / 2, 372 + OY, Math.max(18, w * p), 18, 9); c.fillStyle = p < .35 ? '#ff3b30' : '#ffd91f'; c.fill(); // 剩餘反應時間
   },
   drawStun(c, q) { const h = this.headAt(q); for (let i = 0; i < 4; i++) { const a = this.t * 5 + i * TAU / 4; c.save(); c.translate(h.x + Math.cos(a) * 118, h.y - 118 + Math.sin(a) * 26); c.rotate(a); c.beginPath(); for (let j = 0; j < 10; j++) { const b = j * Math.PI / 5, R = j % 2 ? 8 : 19; c.lineTo(Math.sin(b) * R, -Math.cos(b) * R); } c.closePath(); Art.ink(c, '#ffd91f', 5); c.restore(); } },
   drawPuffs(c, r) { (r.puffs || []).forEach(p => { const k = p.t / .5; c.globalAlpha = 1 - k; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, R = 30 + k * 90; Art.ell(c, p.x + Math.cos(a) * R, p.y + Math.sin(a) * R * .9, 44 * (1 - k * .4), 40 * (1 - k * .4)); Art.ink(c, '#fff', 6); } c.globalAlpha = 1; }); },

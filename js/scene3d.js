@@ -40,7 +40,7 @@
 
   /* ---------- 角色模組 (js/chars3d.js) ---------- */
   const { makeGeneral, makeGuest, makeTuft, shared } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
-  const kit = { T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint };
+  const kit = { makeGeneral, T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint };
   const makeFinal = (k, col) => {
     const g = new T.Group(); g.position.y = 98;
     if (k === 0) { const s = new T.Shape(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 8 : 34; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const m = slab(s, 5, new T.MeshBasicMaterial({ color: '#ffffff' }), 3); m.position.set(42, -10, 66); g.add(m); }
@@ -73,7 +73,7 @@
 
   /* ---------- 理髮店場景 ---------- */
   const makeShop = () => {
-    const S = new T.Group(), fy = -350; S.wall = new T.MeshBasicMaterial({ map: paint(1024, 1024, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 1024, 1024); Art.rays(c, 512, 512, 900, 18, "#e6e6e6", .08); }) }); S.cloth = new T.MeshToonMaterial({ gradientMap: ramp, side: T.DoubleSide }); S.sun = new T.MeshBasicMaterial();
+    const S = new T.Group(), fy = -390; S.wall = new T.MeshBasicMaterial({ map: paint(1024, 1024, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 1024, 1024); Art.rays(c, 512, 512, 900, 18, "#e6e6e6", .08); }) }); S.cloth = new T.MeshToonMaterial({ gradientMap: ramp, side: T.DoubleSide }); S.sun = new T.MeshBasicMaterial();
     const tat = paint(512, 512, c => { c.fillStyle = '#b9c25c'; c.fillRect(0, 0, 512, 512); c.strokeStyle = '#a3ad4c'; c.lineWidth = 2; for (let i = 0; i < 512; i += 9) { c.beginPath(); c.moveTo(0, i); c.lineTo(512, i); c.stroke(); } c.strokeStyle = '#4f6a2b'; c.lineWidth = 18; c.strokeRect(0, 0, 512, 512); c.beginPath(); c.moveTo(256, 0); c.lineTo(256, 512); c.stroke(); }); tat.wrapS = tat.wrapT = T.RepeatWrapping; tat.repeat.set(2, 7);
     const fl = mesh(new T.PlaneGeometry(900, 3033), toon('#ffffff', tat), 0, fy, 0, 0); fl.rotation.x = -Math.PI / 2; S.add(fl, mesh(new T.PlaneGeometry(1500, 1500), S.wall, 0, 190, -430, 0));
     const sun = new T.Mesh(new T.CircleGeometry(200, 48), S.sun); sun.position.set(0, 190, -424); S.add(sun);
@@ -82,11 +82,16 @@
     S.add(box(640, 74, 50, wood, 0, 470, -330), box(640, 500, 40, "#6b3a2a", 0, 750, -300));
     // 三色燈
     const st = paint(64, 128, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 128); [['#e8392f', 0], ['#2f6fe0', 64]].forEach(([k, y]) => { c.fillStyle = k; [-64, 0, 64, 128].forEach(o => { if ((o / 64 + (y ? 1 : 0)) % 2) return; c.beginPath(); c.moveTo(0, o + 40); c.lineTo(64, o); c.lineTo(64, o + 26); c.lineTo(0, o + 66); c.fill(); }); }); }); st.wrapS = st.wrapT = T.RepeatWrapping; st.repeat.set(2, 2); S.stripe = st;
-    [-1, 1].forEach(s => { const x = s * 214, z = -250; S.add(mesh(new T.CylinderGeometry(24, 24, 210, 24), toon('#ffffff', st), x, 90, z), cyl(32, 22, '#ffc51f', x, 200, z), cyl(32, 22, '#ffc51f', x, -20, z), ball(24, '#ffe28a', x, 224, z), cyl(9, 330, '#cfdbe8', x, -190, z)); });
+    [-1, 1].forEach(s => { const x = s * 214, z = -250; S.add(mesh(new T.CylinderGeometry(24, 24, 210, 24), toon('#ffffff', st), x, 90, z), cyl(32, 22, '#ffc51f', x, 200, z), cyl(32, 22, '#ffc51f', x, -20, z), ball(24, '#ffe28a', x, 224, z), cyl(9, 370, '#cfdbe8', x, -210, z)); });
+    // 武將的站台：紅毯、金邊、兩側木階
+    const sg = S.stage = new T.Group(), top = -315, dz = -200, rug = paint(256, 128, c => { c.fillStyle = '#c5283d'; c.fillRect(0, 0, 256, 128); c.strokeStyle = '#ffc51f'; c.lineWidth = 7; c.strokeRect(12, 12, 232, 104); c.lineWidth = 3; c.strokeRect(24, 24, 208, 80); });
+    const rg = mesh(new T.PlaneGeometry(330, 160), toon('#ffffff', rug), 0, top + 1.5, dz + 6, 0); rg.rotation.x = -Math.PI / 2; sg.add(box(420, fy * -1 + top - 12, 178, '#8a4f33', 0, (fy + top - 12) / 2, dz), box(440, 14, 192, '#b9774a', 0, top - 7, dz), rg);
+    for (let i = -3; i <= 3; i++) sg.add(box(6, 48, 6, '#5f3322', i * 64, (fy + top - 14) / 2, dz + 90, 2)); [-1, 1].forEach(s => sg.add(ball(9, '#ffc51f', s * 206, top - 7, dz + 97, 3), box(54, 34, 150, '#a5673f', s * 236, fy + 17, dz)));
+    S.add(sg);
     // 暖簾、燈籠
     S.noren = [...'亂剪斬無雙'].map((ch, i) => { const g = new T.Group(); g.position.set((i - 2) * 112, 436, -290); const p = mesh(new T.PlaneGeometry(104, 104, 1, 4), S.cloth, 0, -52, 0, 0); const l = new T.Mesh(new T.PlaneGeometry(72, 72), new T.MeshBasicMaterial({ transparent: true, map: paint(128, 128, c => Art.text(c, ch, 64, 68, 92, { lw: 0, fill: '#fff6df' })) })); l.position.set(0, -54, 1.5); g.add(p, l); S.add(g); return g; });
     S.lamps = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * 236, 420, -80); g.add(cyl(2, 90, INK, 0, -30, 0, 0), oval(38, 48, 38, new T.MeshToonMaterial({ color: '#e8392f', emissive: '#7a1410', gradientMap: ramp }), 0, -112, 0), cyl(20, 12, INK, 0, -66, 0), cyl(20, 12, INK, 0, -158, 0)); S.add(g); return g; });
-    S.traverse(o => { if (o.isMesh) o.castShadow = false; }); return S;
+    S.traverse(o => { if (o.isMesh) o.castShadow = false; }); rg.receiveShadow = true; return S;
   };
 
   /* ---------- 主控 ---------- */
@@ -104,7 +109,7 @@
     resize() { this.r.setPixelRatio(this.low || eco() ? Math.min(1, Game.k) : Game.k); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
     general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g); m.scale.setScalar(.84); this.scene.add(m); } return m; },
     guest(q) {
-      let m = this.guests.get(q); if (!m) { m = makeGuest(q); m.scale.setScalar(q.boss ? 1.1 : 1); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
+      let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
       if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
       return m;
     },
@@ -113,7 +118,7 @@
     at(x, y, z) { const r = this.aim(x, y).ray; return r.origin.clone().addScaledVector(r.direction, (z - r.origin.z) / r.direction.z); },
 
     pose(q, m, dt, t, o = {}) { // 把玩法狀態套到 3D 客人
-      const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560 + (q.ox || 0), H / 2 - (592 + OY), q.oz || 0); m.scale.setScalar((q.boss ? 1.1 : 1) * (q.sc || 1)); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
+      const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560 + (q.ox || 0), 410 * SEAT.s * (q.boss ? 1.1 : 1) * (q.sc || 1) - 390, q.oz || 0); m.scale.setScalar(SEAT.s * (q.boss ? 1.1 : 1) * (q.sc || 1)); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
       if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
       m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
       m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
@@ -125,26 +130,26 @@
     sync(dt) {
       const r = Game.run, t = Game.t, S = this.shop; this.guests.forEach(m => m.seen = false); S.stripe.offset.y = -t * .35; S.noren.forEach((n, i) => n.rotation.x = Math.sin(t * 1.6 + i * .7) * .13); S.lamps.forEach((l, i) => l.rotation.z = Math.sin(t * 1.3 + i) * .05);
       let g, eye = V(0, 170, this.D), look = V(0, 0, 0);
-      const vw = this.viewer; if (!vw) for (const k in this.gens) this.bones(this.gens[k], false);
+      const vw = this.viewer; S.stage.visible = !vw; if (!vw) for (const k in this.gens) this.bones(this.gens[k], false);
       if (!r && vw) {
-        vw.t += dt; if (!vw.drag) vw.yaw += dt * .35; g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 205, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
-        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 70, this.D * 1.2); look.y = -84; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
+        vw.t += dt; if (!vw.drag) vw.yaw += dt * .35; g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 177, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
+        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -112; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
       } else if (!r) {
-        g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (262 + OY), -170); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: this.tour ? 'happy' : 'angry' });
-        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = 84; eye.y += 84; if (this.tour) this.tourCam(t, eye, look);
+        g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: this.tour ? 'happy' : 'angry' });
+        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 100; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look);
       } else {
-        this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (262 + OY), -170); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
+        this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (HERO.y + OY), HERO.z); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
           if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (q.expr) e = q.expr; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
         });
-        if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 210 + OY * 0, 520); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
+        if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 244, 505); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
       }
       const f = r && r.cut ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 9); if (!this.ready) { this.ready = 1; this.eye.copy(eye); this.look.copy(look); } this.eye.lerp(eye, f); this.look.lerp(look, f); this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateMatrixWorld();
       this.swingHalberd(r && !r.cut && r.q && r.q.sk && r.q.sk.k === 'halberd' ? r.q.sk : null, t);
       // 道具
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { m = makeItem(i.k); m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); } });
-      this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -330 && d.v.y < 0) { d.m.position.y = -330; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
+      this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
       this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); this.free(m); this.guests.delete(q); } });
       this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 38 * p.k }; } }
     },
@@ -155,7 +160,7 @@
     swingHalberd(s, t) { // 呂布的畫戟：舉起蓄力 → 橫掃；被彈開就旋轉飛走
       let m = this.halberd; if (!s) { if (m) m.visible = false; return; } if (!m) { m = this.halberd = makeHalberd(); this.scene.add(m); } m.visible = true;
       const d = s.d, k = clamp((s.t - s.warn + .16) / .3, 0, 1), w = Math.min(1, s.t / .3); if (s.parry) { const u = s.t - s.parry; m.position.set(-d * (120 + u * 900), 40 + u * 700, 230); m.rotation.set(0, 0, d * (.5 + u * 16)); return; }
-      m.position.set(-d * lerp(330, 150, w) + d * k * 560 + (k ? 0 : Math.sin(t * 60) * 3), -150, 210); m.rotation.set(-.1, 0, d * lerp(lerp(0, .2, w), -1.1, k)); m.scale.x = d;
+      m.position.set(-d * lerp(330, 150, w) + d * k * 560 + (k ? 0 : Math.sin(t * 60) * 3), -95, 200); m.rotation.set(-.1, 0, d * lerp(lerp(0, .2, w), -1.1, k)); m.scale.x = d;
     },
     portrait(s) { // 圖鑑用的頭像
       const key = 's' + s.id; if (this.snaps[key]) return this.snaps[key]; const angry = s.id === 'angry', i = STYLES.indexOf(s);
@@ -220,7 +225,10 @@
     const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.r.render(G3.scene, G3.cam); if (!eco()) G3.pace(dt); }
     c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer && !G3.tour) this.logo(c); c.restore();
   };
+  // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文用「乱剪無双」，圖還沒載入時先畫簡單的字
+  const logos = {}, logoOf = k => { let m = logos[k]; if (!m) { m = logos[k] = new Image(); m.src = `assets/logo-${k}.webp`; } return m.complete && m.naturalWidth ? m : null; }; logoOf('zh'); logoOf('ja');
   Game.logo = function (c) {
+    const m = logoOf(Lang.i === 1 ? 'ja' : 'zh'); if (m) { c.drawImage(m, 24, OY - 6 + OY * .1, 492, 492 * m.naturalHeight / m.naturalWidth); return; }
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
     [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
     if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 112, 42);
@@ -234,9 +242,9 @@
       if (q.goal && q.goal.length && !q.fin) this.keepClips(c, q);
       const h = this.headAt(q); if (q.act && q.actT < .55 && r.state === 'cut') Art.text(c, '!', h.x + 128, h.y - 104, 74, { fill: '#ff3b30', scale: 1 + Math.sin(t * 26) * .12, lw: 14, stroke: '#fff', out: INK });
       if (q.act === 'sleep' && q.actT > .55) for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; Art.text(c, 'Z', h.x + 96 + k * 60, h.y - 100 - k * 110, 24 + k * 24, { fill: '#9ad0ff' }); c.globalAlpha = 1; }
-      if (q.sayT > 0 && q.say) Art.bubble(c, q.say, 408, 716 + OY, { burst: q.hurtT > 0, color: q.hurtT > 0 ? '#c5183d' : INK }); this.hairBar(c, r);
+      if (q.sayT > 0 && q.say) Art.bubble(c, q.say, 408, 640 + OY, { burst: q.hurtT > 0, color: q.hurtT > 0 ? '#c5183d' : INK }); this.hairBar(c, r);
     }
-    if (r.state === 'done' && q && !r.hint && r.st > .5) { const k = Math.sin(t * 7) * 12;[-1, 1].forEach(s => { c.save(); c.translate(W / 2 + s * (205 + k), 560 + OY); c.scale(s, 1); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#ffd91f', 7); c.restore(); }); Art.text(c, '推!', W / 2, 366 + OY, 62); }
+    if (r.state === 'done' && q && !r.hint && r.st > .5) { const k = Math.sin(t * 7) * 12;[-1, 1].forEach(s => { c.save(); c.translate(W / 2 + s * (205 + k), 500 + OY); c.scale(s, 1); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#ffd91f', 7); c.restore(); }); Art.text(c, '推!', W / 2, 318 + OY, 62); }
     r.pops.forEach(p => { const k = 1 - p.life / p.L, z = k < .16 ? 1.7 - k / .16 * .7 : 1; c.globalAlpha = Math.min(1, p.life * 4); if (p.burst) Art.bubble(c, p.s, p.x, p.y, { burst: 1, size: p.size * .7, scale: z, color: '#c5183d' }); else Art.text(c, p.s, p.x, p.y - k * 26, p.size, { fill: p.fill, rot: p.rot, scale: z }); c.globalAlpha = 1; });
     this.drawHud(c, r); if (r.hint) this.drawHint(c, r); else if (r.teach && r.state === 'cut') this.drawTeach(c);
     const k0 = this.stroke; if (k0 && !k0.dead && k0.n >= 3) Art.text(c, k0.n + ' ×' + this.multOf(k0.n), clamp(k0.x, 70, W - 70), Math.max(150, k0.y - 74), 38, { fill: '#5ce1ff' });
