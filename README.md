@@ -1,6 +1,6 @@
 # 亂剪無雙 — 可玩樣板
 
-用瀏覽器開啟 `index.html` 即可遊玩。放上 https 網站後可安裝成手機 App（PWA），並支援離線遊玩。
+用瀏覽器開啟 `index.html` 即可遊玩（3D，需連網載入 three.js r128）。放上 https 網站後可安裝成手機 App（PWA），並支援離線遊玩。
 
 ## 操作
 - 劃過頭髮：剪髮。劃到臉、下巴或抓癢的手會扣生命。
@@ -11,21 +11,20 @@
 | 檔案 | 內容 |
 |---|---|
 | `js/config.js` | 關卡、武將、道具、商店、台詞、所有手感數值。調整企劃只改這裡 |
-| `js/art.js` | 角色、髮型、背景的程式繪圖。換正式美術時替換 `draw*` 函式 |
-| `js/game.js` | 核心玩法、判定、士兵搗亂、BOSS、HUD |
+| `js/art.js` | 2D 繪圖工具：文字、對話框、介面圖示、髮型的髮束配置 |
+| `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，揮剪動作看 `SLASH` |
+| `js/scene3d.js` | 3D 場景、鏡頭、命中判定、模型鑑賞、畫面更新 |
+| `js/game.js` | 核心玩法、輸入、士兵搗亂、BOSS、HUD |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |
 | `js/lang.js` | 中、日、英文字表。新增文字時加一列 [中文, 日文, 英文] |
 | `js/options.js` | 設定（語言、音量、省電）與 CREDIT 名單 |
-| `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕與 2D／3D 切換、離線快取、App 名稱與圖示設定 |
+| `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 
 ## 簡報項目對照
 - 已做：剪／推操作、10 項 UI、COMBO 與無雙、三種搗亂行為、五種外來道具、BOSS、三國六武將、12 關劇情、2 種挑戰、商店、道具攜帶、每日回饋、本機排行、結算。
 - 未做：IAP 儲值、線上排行與成就、理髮券、好友社群、玩家對戰、國家勢力版圖（皆需伺服器或平台串接）；關卡以清單代替三國地圖。
-
-## 3D 版
-開啟 `index3d.html`（需連網載入 three.js r128）。玩法、數值、選單與 2D 版共用；`js/scene3d.js` 負責場景、鏡頭、命中判定與模型鑑賞，`js/chars3d.js` 負責角色（骨架、IK、動作、貼圖；體格看 `BUILD`，揮剪動作看 `SLASH`），所以改 `config.js` 會同時影響兩版。
 
 ## 上線與安裝（GitHub Pages）
 1. GitHub 儲存庫 → Settings → Pages → Source 選「Deploy from a branch」→ `main`、`/ (root)` → Save。
@@ -33,3 +32,5 @@
 3. Android／電腦 Chrome、Edge：按標題畫面的「安裝 App」。iPhone：用 Safari 開啟 → 分享 → 加入主畫面。
 
 更新時照常 push 即可，玩家下次連網開啟就是新版。新增程式檔時，要加進 `sw.js` 的 `FILES`，離線才讀得到。
+
+`index3d.html` 只是舊網址的轉址頁。2D 版已移除，最後一版在 git 的 `20367cd`。

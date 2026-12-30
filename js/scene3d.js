@@ -1,6 +1,5 @@
-/* 3D 版畫面層 (three.js r128)。
-   玩法、關卡、選單沿用 config / game / ui；這裡只覆寫「畫面」與「命中判定」。
-   座標：1 單位 = 舞台 1px，z=0 平面與 2D 舞台對齊，z 正向朝鏡頭。 */
+/* 3D 畫面層 (three.js r128)：場景、鏡頭、模型鑑賞、命中判定。玩法、關卡、選單在 game / config / ui。
+   座標：1 單位 = 舞台 1px，z=0 平面與介面畫布對齊，z 正向朝鏡頭。 */
 (() => {
   const T = window.THREE;
   if (!T) { addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="color:#fff;padding:32px;font-weight:700">無法載入 3D 引擎，請確認網路連線後重新整理。</p>'; }); return; }
@@ -149,7 +148,7 @@
     }
   };
 
-  /* ---------- 接到共用玩法 ---------- */
+  /* ---------- 接到玩法 ---------- */
   const boot = Game.boot, resize = Game.resize;
   Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
   Game.resize = function () { resize.call(this); G3.resize(); };
@@ -183,11 +182,11 @@
   Game.logo = function (c) {
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
     [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
-    c.beginPath(); c.roundRect(150, 84, 104, 52, 16); Art.ink(c, '#2b3a8c', 7); Art.text(c, '3D', 202, 111, 40, { lw: 0, fill: '#ffd91f' }); if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 112, 42);
+    if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 112, 42);
   };
   Game.overlay = function (c, r) {
     const t = this.t, q = r.q;
-    r.bits.forEach(b => { if (b.tuft) return; c.save(); c.globalAlpha = Math.min(1, b.life * 3); c.translate(b.x, b.y); c.rotate(b.rot); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.strokeStyle = b.color; c.lineWidth = b.big ? 14 : 5; c.lineCap = 'round'; c.stroke(); c.restore(); });
+    r.bits.forEach(b => { c.save(); c.globalAlpha = Math.min(1, b.life * 3); c.translate(b.x, b.y); c.rotate(b.rot); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.strokeStyle = b.color; c.lineWidth = b.big ? 14 : 5; c.lineCap = 'round'; c.stroke(); c.restore(); });
     (r.slashes || []).forEach(s => this.crescent(c, [s.A, { x: (s.A.x + s.B.x) / 2 + 26, y: (s.A.y + s.B.y) / 2 - 26 }, s.B], s.life / .22, '#ff2f7d'));
     this.trail = this.trail.filter(p => t - p.t < .17); if (this.trail.length > 1) this.crescent(c, this.trail, 1, r.bolt || r.musouT ? '#ffd91f' : '#ff2f7d');
     if (q && !r.cut) {

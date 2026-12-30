@@ -73,6 +73,7 @@ const UI = {
 };
 
 addEventListener('DOMContentLoaded', () => {
+  if (!window.G3) return;   // 3D 引擎沒載到，scene3d.js 會顯示提示
   Save.load(); Lang.init(); Game.boot($('#game'));
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; Sound.init(); Sound.click();

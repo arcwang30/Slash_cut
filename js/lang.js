@@ -3,8 +3,8 @@
 const LANGS = [{ id: 'zh', name: '中文', html: 'zh-Hant' }, { id: 'ja', name: '日本語', html: 'ja' }, { id: 'en', name: 'English', html: 'en' }];
 const STR = [
   // 標題與主選單
-  ['亂剪無雙', '乱剪無双', 'Slash Cut'], ['亂剪無雙 3D', '乱剪無双 3D', 'Slash Cut 3D'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
-  ['安裝 App', 'インストール', 'Install'], ['玩 {0} 版', '{0}版へ', 'Play {0}'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'],
+  ['亂剪無雙', '乱剪無双', 'Slash Cut'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
+  ['安裝 App', 'インストール', 'Install'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'],
   ['安裝到主畫面', 'ホーム画面に追加', 'Add to Home Screen'], ['1. 點瀏覽器的「分享」按鈕', '1.「共有」ボタンをタップ', '1. Tap the Share button'], ['2. 選「加入主畫面」', '2.「ホーム画面に追加」を選ぶ', '2. Choose "Add to Home Screen"'], ['3. 點「加入」', '3.「追加」をタップ', '3. Tap "Add"'], ['知道了', 'わかった', 'Got it'],
   ['武將軍寮', '武将の陣屋', 'Headquarters'], ['劇情模式', 'ストーリー', 'Story'], ['挑戰任務', 'チャレンジ', 'Challenges'], ['武將整備', '武将', 'Generals'], ['冒險商店', 'ショップ', 'Item Shop'], ['排行榜', 'ランキング', 'Ranking'], ['3D 模型鑑賞', '3Dモデル鑑賞', '3D Model Viewer'],
   // 設定
@@ -75,7 +75,7 @@ const Lang = {
     this.i = Math.max(0, LANGS.findIndex(l => l.id === id)); this.memo.clear(); document.documentElement.lang = LANGS[this.i].html;
     if (this.i === 1 && !document.getElementById('jpfont')) { const l = document.createElement('link'); l.id = 'jpfont'; l.rel = 'stylesheet'; l.crossOrigin = 'anonymous'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap'; document.head.append(l); }
     UIFONT = (this.i === 1 ? '"Noto Sans JP",' : '') + '"Noto Sans TC","Microsoft JhengHei",sans-serif';
-    document.title = this.tr(this.title || (this.title = document.title)); this.dom(document.getElementById('stage')); Game.bgKey = ''; if (window.G3 && G3.r) G3.repaint(); dispatchEvent(new Event('langchange'));
+    document.title = this.tr(this.title || (this.title = document.title)); this.dom(document.getElementById('stage')); if (window.G3 && G3.r) G3.repaint(); dispatchEvent(new Event('langchange'));
   }
 };
 

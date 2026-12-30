@@ -1,4 +1,4 @@
-/* 核心玩法：剪 → 修剪完成 → 推 → 下一位 → BOSS → 結算 */
+/* 核心玩法 (畫面與命中判定在 scene3d.js)：剪 → 修剪完成 → 推 → 下一位 → BOSS → 結算 */
 const W = 540;
 let H = 960, OY = 0;
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
@@ -10,7 +10,7 @@ const FACE = { x: 0, y: 32, rx: 76, ry: 60 };            // 臉部危險區 (頭
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const Game = {
-  cv: null, c: null, run: null, t: 0, attract: null, trail: [], bg: null, bgKey: '',
+  cv: null, c: null, run: null, t: 0, trail: [],
 
   boot(cv) {
     this.cv = cv; this.c = cv.getContext('2d'); this.resize(); addEventListener('resize', () => this.resize());
@@ -36,12 +36,7 @@ const Game = {
     H = Math.round(clamp(W * vh / vw, 960, 1170)); OY = (H - 960) / 2;
     const s = Math.min(vw / W, vh / H), st = document.getElementById('stage');
     st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.transform = `translate(-50%,-50%) scale(${s})`;
-    this.k = Math.min(eco() ? 1.25 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k; this.bgKey = '';
-  },
-  background(i) {
-    const key = i + '|' + H + '|' + this.k + '|' + document.fonts.status;
-    if (this.bgKey !== key) { this.bgKey = key; const b = this.bg = document.createElement('canvas'); b.width = this.cv.width; b.height = this.cv.height; const c = b.getContext('2d'); c.scale(this.k, this.k); Art.drawShop(c, W, H, PALS[i % PALS.length]); }
-    this.c.drawImage(this.bg, 0, 0, W, H);
+    this.k = Math.min(eco() ? 1.25 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k;
   },
 
   /* ---------- 開局 ---------- */
@@ -95,24 +90,9 @@ const Game = {
   swing(d) { const r = this.run; if (r) { r.swing = 0; r.dir = d; } },
 
   headAt(q) { const s = q.boss ? 1.1 : 1; return { x: W / 2 + q.x + (1 - q.slide) * 420, y: 592 + OY + q.y, rot: q.rot, s }; },
-  toHead(q, x, y) { const h = this.headAt(q), dx = (x - h.x) / h.s, dy = (y - h.y) / h.s, c = Math.cos(-h.rot), s = Math.sin(-h.rot); return { x: dx * c - dy * s, y: dx * s + dy * c }; },
   toWorld(q, x, y) { const h = this.headAt(q), c = Math.cos(h.rot), s = Math.sin(h.rot); return { x: h.x + (x * c - y * s) * h.s, y: h.y + (x * s + y * c) * h.s }; },
   safe() { const r = this.run; return r.bolt > 0 || r.musouT > 0 || r.invul > 0; },
 
-  probe(x, y, rad, s) {
-    const r = this.run, q = r.q;
-    for (const it of r.items) if (!it.gone && Math.hypot(x - it.x, y - it.y) < 36 + rad * .4) this.useItem(it);
-    if (!q || r.state !== 'cut' || s.dead) return;
-    const l = this.toHead(q, x, y), R = r.musouT > 0 ? 60 : rad;
-    if (q.hand && !this.safe() && Math.hypot(l.x - q.hand.x, l.y - q.hand.y) < q.hand.r) return this.hurt(x, y, s);
-    let onHair = false;
-    for (const t of q.tufts) {
-      const d = Math.hypot(l.x - t.x, l.y - t.y);
-      if (t.alive) { if (d < t.r * .85 + R) { if (!s.hair.has(t)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } onHair = true; if (r.state !== 'cut') return; } }
-      else if (s.hair.has(t) && d < t.r + R) onHair = true;    // 這一刀剛剪掉的位置仍受頭髮保護
-    }
-    if (!onHair && !this.safe() && ((l.x - FACE.x) / FACE.rx) ** 2 + ((l.y - FACE.y) / FACE.ry) ** 2 < 1) this.hurt(x, y, s);
-  },
   nick(q, t) { // 粗髮第一刀: 變短但還沒斷
     const r = this.run, w = this.toWorld(q, t.x, t.y); t.r *= .74; r.comboT = CFG.comboWindow + (r.P.combo || 0); r.score += 30; Sound.cut(0);
     for (let i = 0; i < 5; i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .6 });
@@ -121,8 +101,7 @@ const Game = {
     const r = this.run; t.alive = false; r.cuts++; r.combo++; r.best = Math.max(r.best, r.combo); r.comboT = CFG.comboWindow + (r.P.combo || 0); if (s) s.n++;
     r.score += CFG.scorePerTuft * (1 + Math.min(4, Math.floor(r.combo / 15)));
     if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); } }
-    const w = this.toWorld(q, t.x, t.y), dx = this.stroke ? Math.sign(w.x - W / 2) : rnd(-1, 1);
-    r.bits.push({ tuft: { ...t, x: 0, y: 0 }, color: q.color, x: w.x, y: w.y, vx: dx * rnd(80, 260), vy: rnd(-420, -200), rot: 0, vr: rnd(-7, 7), life: 1.3 });
+    const w = this.toWorld(q, t.x, t.y);
     for (let i = 0; i < (eco() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
     Sound.cut(r.combo); if (Math.random() < .22) this.pop(pick(['ザクッ', 'シャキン', '喀嚓!', '唰!']), w.x + rnd(-30, 30), w.y - 30, 32, '#fff');
     if (this.left() === 0) this.shorn(q);
@@ -213,60 +192,8 @@ const Game = {
     const k = 1 - Math.exp(-dt * 11); q.x = lerp(q.x, tx, k); q.y = lerp(q.y, ty, k); q.rot = lerp(q.rot, tr, k);
   },
 
-  /* ---------- 繪製 ---------- */
-  frame(dt) {
-    const c = this.c, r = this.run; if (!(r && r.paused)) this.t += dt;
-    if (r && !r.paused) this.update(dt);
-    c.setTransform(this.k, 0, 0, this.k, 0, 0); c.save();
-    if (r) { if (r.shake) c.translate(rnd(-9, 9) * r.shake * 2, rnd(-9, 9) * r.shake * 2); this.drawRun(c, r); } else this.drawTitle(c);
-    c.restore();
-  },
-  drawTitle(c) {
-    this.background(0); const t = this.t, g = GENERALS.find(x => x.id === Save.d.general) || GENERALS[0], q = this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' });
-    Art.rays(c, W / 2, OY + 560, 900, 14, 'rgba(255,255,255,.2)', calm ? 0 : t * .12);
-    c.save(); c.translate(W / 2 - 20, OY + 424); c.scale(.9, .9); const cyc = (t % 2.2) / .5; Art.drawGeneral(c, g, { t, swing: calm ? 1 : Math.min(1, cyc), dir: 1, expr: 'angry' }); c.restore();
-    c.save(); c.translate(W / 2 + Math.sin(t * 9) * 3, OY + 694); c.scale(.76, .76); Art.drawBody(c, q); Art.drawHair(c, q.tufts, q.color, false); Art.drawHead(c, { skin: q.skin, expr: 'scared', t, lookX: .7, lookY: -.7 }); Art.drawHair(c, q.tufts, q.color, true); c.restore();
-    c.save(); c.translate(W / 2, OY + 176); c.rotate(-.06);
-    c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
-    [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 20, rot: [-.05, .04, -.03, .05][i] }));
-    c.globalAlpha = .95; c.beginPath(); c.moveTo(-270, 62); c.quadraticCurveTo(0, 8, 276, -72); c.quadraticCurveTo(10, 26, -270, 62); c.fillStyle = '#ff2f7d'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 104, 42); c.restore();
-  },
-  drawQ(c, q, o = {}) {
-    const r = this.run, h = this.headAt(q), t = this.t; c.save();
-    if (q.out) { const k = q.outT / .7; c.translate(q.out * k * k * 900 + q.out * k * 120, -Math.sin(k * 3) * 60); c.translate(h.x, h.y); c.rotate(q.out * k * 1.2); c.translate(-h.x, -h.y); }
-    c.save(); c.translate(W / 2 + (1 - q.slide) * 420, 592 + OY); c.scale(h.s, h.s); Art.drawBody(c, q); c.restore();
-    c.save(); c.translate(h.x, h.y); c.rotate(h.rot); c.scale(h.s, h.s);
-    const s = this.stroke, near = s && r.state === 'cut' && (() => { const l = this.toHead(q, s.x, s.y); return ((l.x) / 150) ** 2 + ((l.y - 20) / 130) ** 2 < 1 ? { x: clamp(l.x / 80, -1, 1), y: clamp(l.y / 80, -1, 1) } : null; })();
-    let e = 'normal'; if (q.boss) e = 'angry'; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (near) e = 'scared'; if (q.fin) e = 'happy'; if (q.hurtT > 0) e = 'hurt';
-    Art.drawHair(c, q.tufts, q.color, false);
-    Art.drawHead(c, { skin: q.skin, expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, stubble: q.color, lookX: near ? near.x : 0, lookY: near ? near.y : 0 });
-    Art.drawHair(c, q.tufts, q.color, true);
-    if (q.fin) { const k = q.fin, z = k < 1 ? k * 1.35 : 1 + Math.sin(t * 5) * .03; Art.finalHair(c, q.final, q.color, z); }
-    if (q.hand) Art.drawHand(c, q.side, q.wob, q.skin);
-    c.restore();
-    if (q.act && q.actT < .55 && r.state === 'cut') { Art.text(c, '!', h.x + 128, h.y - 104, 74, { fill: '#ff3b30', scale: 1 + Math.sin(t * 26) * .12, lw: 14, stroke: '#fff', out: INK }); }
-    if (e === 'sleep') for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; Art.text(c, 'Z', h.x + 96 + k * 60, h.y - 100 - k * 110, 24 + k * 24, { fill: '#9ad0ff' }); c.globalAlpha = 1; }
-    if (q.sayT > 0 && q.say && !q.out) Art.bubble(c, q.say, 408, 716 + OY, { burst: q.hurtT > 0, color: q.hurtT > 0 ? '#c5183d' : INK, scale: 1 });
-    c.restore();
-  },
-  drawRun(c, r) {
-    const t = this.t, st = r.stage; this.background(r.idx < 0 ? 2 : r.idx);
-    if (r.boss && !r.over) { c.fillStyle = 'rgba(70,10,90,.32)'; c.fillRect(0, 0, W, H); Art.rays(c, W / 2, OY + 560, 900, 18, 'rgba(255,60,120,.16)', calm ? 0 : t * .3); }
-    c.save(); c.translate(W / 2 - r.dir * 14, 262 + OY); c.scale(.72, .72); Art.drawGeneral(c, r.g, { t, swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT ? 'angry' : r.invul ? 'scared' : 'cool' }); c.restore();
-    if (r.q) this.drawQ(c, r.q); r.leaving.forEach(q => this.drawQ(c, q));
-    r.bits.forEach(b => { c.save(); c.globalAlpha = Math.min(1, b.life * 3); c.translate(b.x, b.y); c.rotate(b.rot); if (b.tuft) { Art.tuftPath(c, b.tuft, b.tuft.r * .85); Art.ink(c, b.color, 6); } else { c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.strokeStyle = b.color; c.lineWidth = b.big ? 14 : 5; c.lineCap = 'round'; c.stroke(); } c.restore(); });
-    r.items.forEach(i => { c.save(); c.translate(i.x, i.y); Art.ell(c, 0, 0, 46, 46); c.fillStyle = i.k === 'bomb' ? 'rgba(255,59,48,.35)' : 'rgba(255,255,255,.6)'; c.fill(); c.rotate(Math.sin(i.a * 4) * .15); Art.drawItem(c, i.k, t); c.restore(); });
-    (r.slashes || []).forEach(s => this.crescent(c, [s.A, { x: (s.A.x + s.B.x) / 2 + 26, y: (s.A.y + s.B.y) / 2 - 26 }, s.B], s.life / .22, '#ff2f7d'));
-    // 刀光
-    this.trail = this.trail.filter(p => t - p.t < .17); if (this.trail.length > 1) this.crescent(c, this.trail, 1, r.bolt || r.musouT ? '#ffd91f' : '#ff2f7d');
-    if (r.q) this.hairBar(c, r);
-    if (r.state === 'done' && r.q && !r.hint && r.st > .5) { const k = Math.sin(t * 7) * 12;[-1, 1].forEach(s => { c.save(); c.translate(W / 2 + s * (205 + k), 560 + OY); c.scale(s, 1); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#ffd91f', 7); c.restore(); }); Art.text(c, '推!', W / 2, 366 + OY, 62, { fill: '#fff' }); }
-    r.pops.forEach(p => { const k = 1 - p.life / p.L, z = k < .16 ? 1.7 - k / .16 * .7 : 1; c.globalAlpha = Math.min(1, p.life * 4); if (p.burst) Art.bubble(c, p.s, p.x, p.y, { burst: 1, size: p.size * .7, scale: z, color: '#c5183d' }); else Art.text(c, p.s, p.x, p.y - k * 26, p.size, { fill: p.fill, rot: p.rot, scale: z }); c.globalAlpha = 1; });
-    this.drawHud(c, r); if (r.hint) this.drawHint(c, r);
-    if (r.state === 'intro') this.banner(c, r.idx < 0 ? '挑戰任務' : '第 ' + (r.idx + 1) + ' 關', st.name, '#2b3a8c', r.st / 1.5);
-    if (r.state === 'bossin') this.banner(c, 'BOSS 上門', r.q.boss.name, '#c5183d', r.st / 1.8);
-    if (r.cut) this.cutin(c, r);
-  },
+  /* ---------- 疊在 3D 畫面上的 2D 介面 ----------
+     畫面更新 frame / logo / overlay 與命中判定 probe 在 scene3d.js */
   crescent(c, P, a, col) {
     const n = P.length, L = [], R = []; for (let i = 0; i < n; i++) { const p = P[Math.max(0, i - 1)], q = P[Math.min(n - 1, i + 1)], d = Math.hypot(q.x - p.x, q.y - p.y) || 1, w = Math.sin((i / (n - 1)) ** 1.6 * Math.PI * .92) * 15 * a + 1; L.push([P[i].x - (q.y - p.y) / d * w, P[i].y + (q.x - p.x) / d * w]); R.unshift([P[i].x + (q.y - p.y) / d * w, P[i].y - (q.x - p.x) / d * w]); }
     c.globalAlpha = a; Art.poly(c, L.concat(R)); c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 15; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
@@ -304,10 +231,5 @@ const Game = {
   },
   banner(c, a, b, col, k) { // 斜切字幕
     const x = k < .15 ? (1 - k / .15) * 600 : k > .85 ? -(k - .85) / .15 * 600 : 0; c.save(); c.translate(W / 2, 450 + OY); c.rotate(-.1); Art.poly(c, [[-400, -88], [400, -88], [400, 88], [-400, 88]]); c.globalAlpha = Math.min(1, k * 8, (1 - k) * 8); Art.ink(c, col, 9); Art.halftone(c, -400, -84, 800, 168, 'rgba(255,255,255,.16)'); Art.text(c, a, x, -48, 32, { fill: '#ffd91f' }); Art.text(c, b, -x, 22, 86); c.restore();
-  },
-  cutin(c, r) { // 無雙特寫
-    const k = 1 - r.cut / 1.35, n = NATIONS[r.g.nation]; c.fillStyle = 'rgba(29,20,51,.72)'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.moveTo(-10, 300 + OY); c.lineTo(550, 210 + OY); c.lineTo(550, 640 + OY); c.lineTo(-10, 730 + OY); c.closePath(); Art.ink(c, n.color, 12); c.clip();
-    Art.rays(c, 330, 440 + OY, 900, 26, 'rgba(255,255,255,.28)', calm ? 0 : this.t * 2); const x = lerp(700, 340, Math.min(1, k * 5) ** .5) - k * 26; c.translate(x, 470 + OY); c.scale(1.55, 1.55); Art.drawGeneral(c, r.g, { t: this.t, expr: 'angry', swing: 1, dir: -1 }); c.restore();
-    '無雙亂剪'.split('').forEach((s, i) => { if (k > .12 + i * .09) Art.text(c, s, 76 + (i % 2) * 16, 285 + OY + i * 112, 104, { fill: i < 2 ? '#ffd91f' : '#fff', lw: 20, rot: i % 2 ? .08 : -.08 }); }); Art.bubble(c, r.g.cry, 300, 770 + OY, { size: 30 });
   }
 };
