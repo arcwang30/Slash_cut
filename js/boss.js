@@ -103,7 +103,7 @@ Object.assign(Game, {
   Game.shorn = function (q) { this.endSkill(q); q.stun = 0; q.skillT = SKILL.first; shorn.call(this, q); };
   Game.finish = function (win, why) { this.endSkill(this.run.q); finish.call(this, win, why); };
   Game.overlay = function (c, r) {
-    const q = r.q, s = q && !r.cut ? q.sk : null; if (s && s.k === 'thunder') this.drawLanes(c, s); overlay.call(this, c, r); if (r.cut) return;
+    const q = r.q, s = q && !r.cut ? q.sk : null; if (s && s.k === 'thunder' && !r.over) this.drawLanes(c, s); overlay.call(this, c, r); if (r.cut) return;
     if (s && s.k === 'halberd') this.drawParry(c, s); if (s && r.skillN <= 3) this.drawTip(c, s); if (q && q.stun > 0 && r.state === 'cut') this.drawStun(c, q); this.drawPuffs(c, r);
   };
 }

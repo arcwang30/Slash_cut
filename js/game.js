@@ -145,7 +145,7 @@ const Game = {
       q.phase++; q.regrow = .7; r.score += 1000; q.say = pick(LINES.boss); q.sayT = 1.5; q.act = null; this.set('regrow'); this.pop('一層剪完!', W / 2, 400 + OY, 46, '#ffd91f'); if (!calm) r.shake = .3; Sound.boom(); return;
     }
     q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; const ok = !q.scar && (q.boss || q.mood === this.moodMax()); r.gain = ok ? CFG.perfectBonus + (q.goal && q.goal.length ? CFG.orderBonus * (r.P.order || 1) : 0) : 0; r.score += r.gain;
-    if (q.boss) { r.items = r.items.filter(i => i.k !== 'bomb'); r.itemT = 9; r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }
+    if (q.boss) { this.clearItems(); r.itemT = 9; r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }
     this.set('done'); this.pop(ok ? 'PERFECT!' : 'OK!', W / 2, 372 + OY, ok ? 62 : 80, ok ? '#ffd91f' : '#5ce1ff'); Sound.ok();
   },
   bossEnd() { // BOSS 剪完不必推走：秀一下新髮型就直接過關，BOSS 留在椅子上
@@ -174,8 +174,9 @@ const Game = {
     if (k === 'clock') r.time += 8; if (k === 'bolt') r.bolt = CFG.boltTime; if (k === 'heart') r.hp = Math.min(CFG.hpMax, r.hp + 1); Sound.item();
   },
   musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || r.state === 'done' && r.q.boss || !['cut', 'done', 'enter'].includes(r.state)) return; if (this.stroke) this.endSlice(this.stroke); r.cut = 1.35; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
+  clearItems() { this.run.items.forEach(i => { if (!i.gone) this.puff(i.x, i.y || i.y0); }); this.run.items = []; }, // 收場：場上的炸彈、道具化成一陣煙
   finish(win, why) {
-    const r = this.run; if (r.over) return; r.over = true; r.win = win; r.why = why; r.endT = 0; this.stroke = null; Sound.stopBgm();
+    const r = this.run; if (r.over) return; r.over = true; r.win = win; r.why = why; r.endT = 0; this.stroke = null; this.trail = []; this.clearItems(); Sound.stopBgm();
     if (win) { r.score += Math.ceil(r.time) * 50; Sound.win(); } else Sound.lose();
     this.pop(win ? '天下一剃!' : why === 'hp' ? '信譽掃地…' : '時間到!', W / 2, 420 + OY, 66, win ? '#ffd91f' : '#9ad0ff', false, 2);
   },
@@ -186,7 +187,8 @@ const Game = {
     const r = this.run; r.swing = Math.min(1, r.swing + dt * 4.5); r.shake = Math.max(0, r.shake - dt);
     r.bits = r.bits.filter(b => (b.life -= dt) > 0); r.bits.forEach(b => { b.vy += 1300 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; });
     r.pops = r.pops.filter(p => (p.life -= dt) > 0); r.leaving = r.leaving.filter(q => (q.outT += dt) < .7);
-    if (r.over) { r.endT += dt; if (r.endT > 1.9 && !r.shown) { r.shown = true; UI.result(r); } return; }
+    r.slashes = (r.slashes || []).filter(s => (s.life -= dt) > 0); // 放在收場判斷之前，過關後斬擊光才會消失
+    if (r.over) { if (r.puffs) r.puffs = r.puffs.filter(p => (p.t += dt) < .5); r.endT += dt; if (r.endT > 1.9 && !r.shown) { r.shown = true; UI.result(r); } return; }
     if (r.cut) { r.cut = Math.max(0, r.cut - dt); if (!r.cut) this.musouStart(r); return; }
     if (this.stroke && this.t - this.stroke.t0 > CFG.strokeTime) this.endSlice(this.stroke);
     r.st += dt; r.invul = Math.max(0, r.invul - dt); r.bolt = Math.max(0, r.bolt - dt);
@@ -203,7 +205,6 @@ const Game = {
       if (r.state === 'done' && !crown && r.st > .28) this.push(Math.random() < .5 ? -1 : 1);
     }
     if (r.over) return; if (crown && r.st > 1) return this.bossEnd();
-    r.slashes = (r.slashes || []).filter(s => (s.life -= dt) > 0);
     if ((r.itemT -= dt) <= 0 && r.state !== 'regrow') { r.itemT = rnd(...CFG.itemEvery) * (r.P.items || 1); if (!r.hint) this.spawnItem(); }
     r.items.forEach(i => { i.x += i.vx * dt; i.a += dt; i.y = i.y0 + Math.sin(i.a * 2.6) * 46; }); r.items = r.items.filter(i => !i.gone && i.x > -60 && i.x < W + 60);
   },
@@ -262,7 +263,7 @@ const Game = {
     Art.ell(c, mirror, 62, 50, 50); c.fillStyle = low ? '#b5330f' : '#07302a'; c.fill(); Art.ring(c, mirror, 62, 126); Art.se(c, Math.ceil(r.time) + '', mirror, 62, r.time >= 100 ? 42 : 52, { lw: 0, fill: '#fbf3da', scale: low ? 1 + Math.sin(this.t * 12) * .08 : 1 });
     const n = Math.max(r.hp0, r.hp), g = Math.min(34, 158 / n), pw = n * g + 18; Art.tile(c, W - 10 - pw, 4, pw, 50, '#06211e', { r: 25, b: 4, shadow: 0 }); for (let i = 0; i < n; i++) Art.scissorIcon(c, W - 34 - i * g, 34, .2, i < r.hp);
     if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2, s = r.combo + ''; c.save(); c.translate(90, 238 + OY); c.scale(z, z); Art.se(c, s, 0, 0, s.length > 2 ? 72 : 88, { fill: r.combo >= 30 ? '#ffb45a' : '#f7e2ac', stroke: '#2c1e0d', lw: 16 }); Art.se(c, 'COMBO', 0, 56, 28, { fill: '#7fe0c0', stroke: '#2c1e0d', lw: 9 }); c.restore(); }
-    if (r.bolt) Art.se(c, '無敵 ' + r.bolt.toFixed(1), mirror, 146, 30, { fill: '#f7e2ac', stroke: '#2c1e0d' });
+    if (r.bolt && !r.over) Art.se(c, '無敵 ' + r.bolt.toFixed(1), mirror, 146, 30, { fill: '#f7e2ac', stroke: '#2c1e0d' });
     // 下方：無雙／來客
     const y = H - 116, full = r.gauge >= 100, x = 104, w = 424, k = r.gauge / 100; c.fillStyle = '#082a24'; c.fillRect(-20, H - 48, W + 40, 90); c.fillStyle = '#c99a55'; c.fillRect(-20, H - 48, W + 40, 5); c.fillStyle = '#2c1e0d'; c.fillRect(-20, H - 43, W + 40, 2);
     Art.tile(c, x, y, w, 50, '#06211e', { r: 25, b: 7 }); if (k > 0) { c.save(); c.beginPath(); c.roundRect(x + 7, y + 7, w - 14, 36, 18); c.clip(); c.fillStyle = grad(y + 7, 36, full && Math.sin(this.t * 14) > 0 ? ['#fff3c0', '#f0b83c', '#a8690f'] : ['#d6ffec', '#46c295', '#17765a']); c.fillRect(x + 7, y + 7, 14 + (w - 28) * k, 36); c.restore(); }

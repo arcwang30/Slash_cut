@@ -153,7 +153,7 @@
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
       }
       const f = r && r.cut ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 9); if (!this.ready) { this.ready = 1; this.eye.copy(eye); this.look.copy(look); } this.eye.lerp(eye, f); this.look.lerp(look, f); this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateMatrixWorld();
-      this.swingHalberd(r && !r.cut && r.q && r.q.sk && r.q.sk.k === 'halberd' ? r.q.sk : null, t);
+      this.swingHalberd(r && !r.cut && !r.over && r.q && r.q.sk && r.q.sk.k === 'halberd' ? r.q.sk : null, t);
       // 道具
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { const n = this.spare.findIndex(x => x.k === i.k); m = n < 0 ? bake(makeItem(i.k)) : this.spare.splice(n, 1)[0]; m.k = i.k; m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); this.spare.push(m); } });
       if (perf()) this.debris.slice(0, -12).forEach(d => d.life = Math.min(d.life, .3)); this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
