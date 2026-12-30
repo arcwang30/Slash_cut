@@ -1,7 +1,7 @@
 /* 選單流程：標題 → 所屬國 → 武將 → 軍寮(主選單) → 關卡 → 任務 → 遊戲 → 結算。存檔在本機瀏覽器。 */
 const Save = {
   key: 'ranjian-save-v1',
-  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false, album: {}, albumNew: [], opt: { lang: "", bgm: 4, sfx: 4, eco: false } },
+  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false, album: {}, albumNew: [], pranks: {}, fac: { chair: 0, lamp: 0, sign: 0 }, opt: { lang: "", bgm: 4, sfx: 4, eco: false } },
   load() { const o = this.d.opt; try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} this.d.opt = { ...o, ...this.d.opt }; },
   write() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
@@ -65,7 +65,7 @@ const UI = {
   resume() { this.hide(); if (Game.run) Game.run.paused = false; Sound.startBgm(); },
   result(r) {
     const d = Save.d, key = r.idx < 0 ? r.stage.id : r.idx, stars = r.win ? 1 + (r.hits <= 1) + (r.time / r.time0 > .25) : 0;
-    const coin = Math.round((r.score / 400 + stars * 60) * (r.P.coin || 1)) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
+    const coin = Math.round((r.score / 400 + stars * 60) * (r.P.coin || 1) * Fac.coin()) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
     d.rank.push({ score: r.score, g: r.g.name, s: r.stage.name, c: r.best }); d.rank.sort((a, b) => b.score - a.score); d.rank.length = Math.min(10, d.rank.length); Save.write();
     const nx = r.idx >= 0 && r.win && STAGES[r.idx + 1]; this.show('', 'veil');
     this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd><dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd>+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);

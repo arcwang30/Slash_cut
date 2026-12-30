@@ -40,6 +40,7 @@
 
   /* ---------- 角色模組 (js/chars3d.js) ---------- */
   const { makeGeneral, makeGuest, makeTuft, shared } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
+  const kit = { T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint };
   const makeFinal = (k, col) => {
     const g = new T.Group(); g.position.y = 98;
     if (k === 0) { const s = new T.Shape(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 8 : 34; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const m = slab(s, 5, new T.MeshBasicMaterial({ color: '#ffffff' }), 3); m.position.set(42, -10, 66); g.add(m); }
@@ -90,6 +91,7 @@
 
   /* ---------- 主控 ---------- */
   const G3 = window.G3 = {
+    kit,
     init(cv) {
       const el = document.createElement('canvas'); el.id = 'gl'; el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; cv.before(el);
       const R = this.r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.setClearColor(0, 0);
@@ -113,9 +115,9 @@
     pose(q, m, dt, t, o = {}) { // 把玩法狀態套到 3D 客人
       const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560 + (q.ox || 0), H / 2 - (592 + OY), q.oz || 0); m.scale.setScalar((q.boss ? 1.1 : 1) * (q.sc || 1)); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
       if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
-      m.rx = lerp(m.rx || 0, sleep ? -.42 : 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
+      m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
       m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
-      m.scratch(q.hand, q.side, q.hand && q.hand.x, q.hand && -q.hand.y, q.wob); m.act(e, t);
+      const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act(e, t);
       if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
       m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
       m.head.userData.face({ expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, lookX: o.lx, lookY: o.ly });
@@ -128,12 +130,12 @@
         vw.t += dt; if (!vw.drag) vw.yaw += dt * .35; g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 205, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
         g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 70, this.D * 1.2); look.y = -84; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
       } else if (!r) {
-        g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (262 + OY), -170); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: 'angry' });
-        const q = this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = 84; eye.y += 84;
+        g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (262 + OY), -170); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: this.tour ? 'happy' : 'angry' });
+        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = 84; eye.y += 84; if (this.tour) this.tourCam(t, eye, look);
       } else {
         this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (262 + OY), -170); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
-          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
+          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (q.expr) e = q.expr; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
         });
         if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 210 + OY * 0, 520); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
@@ -205,7 +207,7 @@
   Game.frame = function (dt) {
     const c = this.c, r = this.run; if (!(r && r.paused)) this.t += dt; if (r && !r.paused) this.update(dt);
     const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.r.render(G3.scene, G3.cam); if (!eco()) G3.pace(dt); }
-    c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer) this.logo(c); c.restore();
+    c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer && !G3.tour) this.logo(c); c.restore();
   };
   Game.logo = function (c) {
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);

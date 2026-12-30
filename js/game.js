@@ -201,18 +201,16 @@ const Game = {
     r.items.forEach(i => { i.x += i.vx * dt; i.a += dt; i.y = i.y0 + Math.sin(i.a * 2.6) * 46; }); r.items = r.items.filter(i => !i.gone && i.x > -60 && i.x < W + 60);
   },
   spawnItem() { let n = Math.random() * 100, k = 'bomb'; for (const [id, v] of Object.entries(ITEMS)) { if ((n -= v.w) < 0) { k = id; break; } } const d = Math.random() < .5 ? 1 : -1; this.run.items.push({ k, x: d > 0 ? -40 : W + 40, vx: d * rnd(95, 140), y0: rnd(400, 520) + OY, y: 0, a: rnd(0, 6) }); },
-  behave(q, dt) { // 士兵搗亂: 晃頭 / 睡著後仰 / 抓癢
+  behave(q, dt) { // 士兵搗亂：各招在 pranks.js
     if (!q) return; const r = this.run, st = r.stage; q.sayT -= dt; q.hurtT = Math.max(0, q.hurtT - dt); if (q.fin) q.fin = Math.min(1, q.fin + dt * 5);
-    let tx = 0, ty = 0, tr = 0; q.hand = null;
+    let tx = 0, ty = 0, tr = 0; q.hand = q.grip = q.expr = null; q.nod = q.up = 0;
     if (r.state === 'cut') {
-      if (!q.act && (q.nextAct -= dt) <= 0 && !r.hint && !r.musouT) { q.act = pick(['sway', 'sleep', 'scratch']); q.actT = 0; q.side = Math.random() < .5 ? -1 : 1; q.dur = { sway: 3, sleep: 2.6, scratch: 2.2 }[q.act]; }
+      if (!q.act && (q.nextAct -= dt) <= 0 && !r.hint && !r.musouT) this.startAct(q);
       if (q.act) {
         q.actT += dt; const T = q.actT - .55; // 前 0.55 秒是預告 (!)
         if (T > 0) {
-          if (q.act === 'sway') { tx = Math.sin(T * 3.4 * st.spd) * 62; tr = Math.sin(T * 3.4 * st.spd) * .16; }
-          if (q.act === 'sleep') { tr = q.side * .5; tx = q.side * 34; ty = -10 + Math.sin(T * 2.4) * 6; }
-          if (q.act === 'scratch') { q.wob = Math.sin(T * 16); q.hand = { x: q.side * (66 + q.wob * 10), y: -98 + q.wob * 6, r: 38 }; }
-          if (T > q.dur) { q.act = null; q.nextAct = st.act * rnd(.7, 1.3) * (q.boss ? .6 : 1); }
+          [tx, ty, tr] = this['pk_' + q.act](q, T, st.spd); if (r.over || r.state !== 'cut') return;
+          if (q.act && T > q.dur) this.endAct(q);
         }
       }
     }

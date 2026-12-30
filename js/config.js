@@ -83,6 +83,25 @@ const MUSOU = {
   shots:  { every: .1, fly: .16, tap: 4 }
 };
 
+/* 客人搗亂 (pranks.js)。from = 第幾關起登場、dur = 秒數；desc / tip 顯示在關卡說明與遊戲中 */
+const PRANKS = {
+  sway:    { from: 1,  dur: 3,   name: '晃頭',       desc: '頭會左右晃，看準再劃' },
+  scratch: { from: 2,  dur: 2.2, name: '抓癢',       tip: '別劃到他的手！' },
+  sleep:   { from: 3,  dur: 2.6, name: '打瞌睡',     desc: '頭會往旁邊倒，跟著調整角度' },
+  sneeze:  { from: 4,  dur: 1.75, name: '打噴嚏',    tip: '「哈…」的時候快放手！', at: 1.2, near: 190, blow: 3 },   // at 幾秒後噴、near 手指多近算手滑、blow 噴掉幾撮
+  phone:   { from: 6,  dur: 3.6, name: '偷看手機',   tip: '點一下手機，沒收！', r: 46, cost: 500 },
+  stand:   { from: 8,  dur: 2.8, name: '突然站起來', tip: '往下劃，叫他坐好！', up: 150, swipe: 110, say: ['我去上個廁所！', '我想起有急事！', '敵軍來了？！'] },
+  bee:     { from: 10, dur: 5.2, name: '頭上有蜜蜂', tip: '蜜蜂停下來再劃！', fly: 1.5, rest: 1.1, hit: 44, sting: 26 }
+};
+const PRANK_BONUS = 800;   // 破解搗亂的加分
+
+/* 店面升級 (facility.js)。cost = 每一級的價格；step = 每級加成；looks = 各級外觀名稱 */
+const FACILITY = {
+  chair: { name: '理髮椅', cost: [300, 800, 1800], step: 8,  text: '客人搗亂間隔 +#%', looks: ['紅皮椅', '藍緞椅', '翡翠椅', '黃金龍椅'] },
+  lamp:  { name: '燈籠',   cost: [300, 800, 1800], step: 2,  text: '關卡時間 +# 秒',   looks: ['紙燈籠', '金邊燈籠', '四連燈籠', '不夜城燈籠'] },
+  sign:  { name: '招牌',   cost: [300, 800, 1800], step: 10, text: '關卡金幣 +#%',     looks: ['素面暖簾', '木製招牌', '黑漆金字招牌', '天下第一招牌'] }
+};
+
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
   { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2, skill: 'thunder' } },
@@ -101,9 +120,9 @@ const STAGES = [
 
 const CHALLENGES = [
   { id: 'rush',  name: '千人斬快剪', goal: '1 分鐘內完成 20 位士兵理髮', lose: '時間內未達 20 位',
-    mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'], orders: ['all'] },
+    mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'], orders: ['all'], pranks: ['sway', 'scratch', 'sleep'] },
   { id: 'demon', name: '限時魔王賽', goal: '70 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
-    mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5, skill: 'halberd' } }
+    mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], pranks: ['sway', 'scratch', 'sleep'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5, skill: 'halberd' } }
 ];
 
 /* 爆笑髮型圖鑑 (album.js)。rar 稀有度 1 N / 2 R / 3 SR；fin = 全部剃光後的造型編號；order = 對應訂單 */
