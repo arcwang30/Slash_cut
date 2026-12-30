@@ -188,8 +188,8 @@ const Lang = {
   },
   set(id) {
     this.i = Math.max(0, LANGS.findIndex(l => l.id === id)); this.memo.clear(); document.documentElement.lang = LANGS[this.i].html;
-    if (this.i === 1 && !document.getElementById('jpfont')) { const l = document.createElement('link'); l.id = 'jpfont'; l.rel = 'stylesheet'; l.crossOrigin = 'anonymous'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap'; document.head.append(l); }
-    UIFONT = (this.i === 1 ? '"Noto Sans JP",' : '') + '"Noto Sans TC","Microsoft JhengHei",sans-serif';
+    if (this.i === 1 && !document.getElementById('jpfont')) { const l = document.createElement('link'); l.id = 'jpfont'; l.rel = 'stylesheet'; l.crossOrigin = 'anonymous'; l.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@900&display=swap'; document.head.append(l); }
+    UIFONT = (this.i === 1 ? '"Noto Serif JP",' : '') + '"Noto Serif TC","Noto Sans TC","Microsoft JhengHei",serif';
     document.title = this.tr(this.title || (this.title = document.title)); this.dom(document.getElementById('stage')); if (window.G3 && G3.r) G3.repaint(); dispatchEvent(new Event('langchange'));
   }
 };

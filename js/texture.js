@@ -63,7 +63,7 @@ const GRAIN = [[1, 0], [-1, 0], [0, -1], [0, 1]];
 
   /* ---------- 畫面 ---------- */
   Game.texBadge = function (c, q) { // 訂單卡下方的髮質標示
-    const S = TEXTURES[q.tex], t = this.t; c.save(); c.translate(454, 312 + OY); Art.slab(c, -84, -23, 160, 46, S.color); Art.it(c, S.name, 16, 1, 25, { lw: 0, fill: INK }); c.translate(-48, 0); c.lineCap = 'round';
+    const S = TEXTURES[q.tex], t = this.t; c.save(); c.translate(454, 312 + OY); Art.tile(c, -76, -24, 152, 48, S.color, { r: 12, b: 5 }); Art.se(c, S.name, 18, 1, 25, { lw: 0, fill: INK, w: 90 }); c.translate(-48, 0); c.lineCap = 'round';
     if (q.tex === 'curl') { c.beginPath(); for (let i = 0; i < 26; i++) { const a = i * .42 + t * 3, R = 2 + i * .46; c.lineTo(Math.cos(a) * R, Math.sin(a) * R); } Art.ink(c, null, 4.5); }
     if (q.tex === 'oil') { c.beginPath(); c.moveTo(0, -15); c.quadraticCurveTo(13, 2, 8, 9); c.quadraticCurveTo(0, 17, -8, 9); c.quadraticCurveTo(-13, 2, 0, -15); Art.ink(c, '#fff', 4); }
     if (q.tex === 'wire') { c.rotate(Math.atan2(q.grain[1], q.grain[0])); Art.poly(c, [[-15, -5], [0, -5], [0, -13], [15, 0], [0, 13], [0, 5], [-15, 5]]); Art.ink(c, '#fff', 4); } c.restore();
@@ -77,11 +77,11 @@ const GRAIN = [[1, 0], [-1, 0], [0, -1], [0, 1]];
     if (L && r.last === L && L.tuft.alive) {
       const x = L.tuft.sx, y = L.tuft.sy, u = L.t / LAST.hit, on = Math.abs(L.t - LAST.hit) <= LAST.win, R0 = 44, R = R0 + Math.max(0, 1 - u) * 130; c.save();
       Art.ell(c, x, y, R0, R0); c.strokeStyle = INK; c.lineWidth = 15; c.stroke(); c.strokeStyle = on ? '#8dff9a' : '#fff'; c.lineWidth = 8; c.stroke(); if (u < 1 || on) { Art.ell(c, x, y, R, R); c.strokeStyle = INK; c.lineWidth = 13; c.stroke(); c.strokeStyle = on ? '#8dff9a' : '#ffd91f'; c.lineWidth = 7; c.stroke(); } c.restore();
-      Art.text(c, on ? '斬!!' : '最後一刀', on ? x : W / 2, on ? y - 76 : 292 + OY, on ? 60 : 50, { fill: on ? '#8dff9a' : '#ffd91f', rot: on ? 0 : -.05 }); if (L.tip) this.tipBar(c, '圓圈重疊時劃下去！', '#c2266b'); return;
+      Art.text(c, on ? '斬!!' : '最後一刀', on ? x : W / 2, on ? y - 76 : 292 + OY, on ? 60 : 50, { fill: on ? '#8dff9a' : '#ffd91f', rot: on ? 0 : -.05 }); if (L.tip) this.tipBar(c, '圓圈重疊時劃下去！', 'red'); return;
     }
     if (r.state !== 'cut' || r.musouT || r.hint || q.act || q.sk) return;
     if (q.tex === 'wire') { const h = this.headAt(q), [gx, gy] = q.grain, a = Math.atan2(gy, gx); [0, 1, 2].forEach(i => { const u = (t * .9 + i / 3) % 1; c.save(); c.globalAlpha = Math.sin(u * Math.PI) * .95; c.translate(W / 2 + gx * (u - .5) * 300 - (gy ? 176 : 0), (gy ? h.y : h.y - 186) + gy * (u - .5) * 260); c.rotate(a); c.scale(1.4, 1.4); Art.poly(c, [[-24, -11], [4, -11], [4, -27], [32, 0], [4, 27], [4, 11], [-24, 11]]); Art.ink(c, '#ffd91f', 6); c.restore(); }); }
-    if (q.tex && r.texTip === q.tex && !r.teach) this.tipBar(c, TEXTURES[q.tex].tip, '#8a4b12');
+    if (q.tex && r.texTip === q.tex && !r.teach) this.tipBar(c, TEXTURES[q.tex].tip, 'dark');
   };
   Game.tipBar = function (c, s, col) { Art.tip(c, s, col); };
 

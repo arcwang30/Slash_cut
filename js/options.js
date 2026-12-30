@@ -26,7 +26,7 @@ Object.assign(UI, {
     add('box', '<h3>企劃・製作</h3><b class="big" data-raw>Arc Wang</b>');
     add('box', '<h3>樂曲・音效</h3><b>全曲原創（AI 協助製作）</b>');
     add('box', '<h3>特別感謝</h3><p class="names" data-raw><b>大王KUNI</b><b>Kelvin Lo</b><b>Bubu Lin</b><b>KT Lee</b><b>國見比呂</b></p>');
-    add('box small', '<h3>使用的開放原始碼</h3><p data-raw>three.js © three.js authors (MIT)<br>Noto Sans TC / JP, Dela Gothic One (SIL OFL 1.1)</p>');
+    add('box small', '<h3>使用的開放原始碼</h3><p data-raw>three.js © three.js authors (MIT)<br>Noto Sans / Serif TC / JP, Dela Gothic One (SIL OFL 1.1)</p>');
     add('', '<p>※ 美術使用 AI 工具輔助製作</p><p class="copy" data-raw>© 2026 Arc Concept Games</p>');
     this.show(`${this.head('製作名單', this.crFrom)}${L.join('')}<a class="btn blue fb" href="https://www.facebook.com/profile.php?id=61594197187795" target="_blank" rel="noopener noreferrer">Facebook 粉絲團</a>`, 'credits');
   }

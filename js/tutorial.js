@@ -47,8 +47,8 @@ const Tut = { must() { const d = Save.d; return !d.tut && !d.tutorial && !Object
   const hand = (c, x, y, k = 1) => { c.save(); c.globalAlpha *= k; Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 44, 62, 56, 20); Art.ink(c, '#fff', 6); c.restore(); };
   Game.overlay = function (c, r) {
     overlay.call(this, c, r); const q = r.q; if (!Tut.on(r) || !q || r.over || r.cut || r.musouT || r.state !== 'cut' && r.state !== 'enter') return; const L = lesson(q), t = this.t, k = (t * .8) % 1, cut = r.state === 'cut' && !this.stroke;
-    c.save(); c.translate(W / 2, 770 + OY); Art.slab(c, -258, -50, 516, 106, '#120a0d', { bar: '#ff3a22' }); fit(c, L.text[0], 0, -14, 30, 464, { lw: 0, fill: '#ffd91f' }); fit(c, L.text[1], 0, 25, 25, 464, { lw: 0 });
-    c.rotate(-.03); const n = `${q.les + 1}/${LESSONS.length} `, v = n + Lang.tr(L.name); c.font = fontOf(24); const w = c.measureText(v).width + 34; Art.slab(c, 246 - w, -86, w + 6, 44, '#d3141f', { shadow: 0 }); Art.it(c, v, 249 - w / 2, -63, 24, { lw: 0 }); c.restore();
+    c.save(); c.translate(W / 2, 770 + OY); Art.tile(c, -258, -52, 516, 104, 'dark', { r: 18, b: 7 }); fit(c, L.text[0], 0, -14, 30, 464, { lw: 0, fill: '#ffd91f' }); fit(c, L.text[1], 0, 25, 25, 464, { lw: 0 });
+    const n = `${q.les + 1}/${LESSONS.length} `, v = n + Lang.tr(L.name); c.font = fontOf(24); const w = c.measureText(v).width + 34; Art.tile(c, 240 - w, -88, w + 14, 48, 'red', { r: 14, b: 5, shadow: 0 }); Art.text(c, v, 247 - w / 2, -64, 24, { lw: 0 }); c.restore();
     if (L.id === 'cut') { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
     if (!cut || calm && L.id !== 'musou') return; const a = calm ? 1 : Math.sin(k * Math.PI), h = this.headAt(q);
     if (L.id === 'cut' || L.id === 'multi' && !r.ok) { const u = lerp(-2.75, -.4, k); hand(c, h.x + Math.cos(u) * 138, h.y + Math.sin(u) * 132, a); }

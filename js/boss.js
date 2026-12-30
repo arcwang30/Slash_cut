@@ -73,7 +73,7 @@ Object.assign(Game, {
   },
   drawStun(c, q) { const h = this.headAt(q); for (let i = 0; i < 4; i++) { const a = this.t * 5 + i * TAU / 4; c.save(); c.translate(h.x + Math.cos(a) * 118, h.y - 118 + Math.sin(a) * 26); c.rotate(a); c.beginPath(); for (let j = 0; j < 10; j++) { const b = j * Math.PI / 5, R = j % 2 ? 8 : 19; c.lineTo(Math.sin(b) * R, -Math.cos(b) * R); } c.closePath(); Art.ink(c, '#ffd91f', 5); c.restore(); } },
   drawPuffs(c, r) { (r.puffs || []).forEach(p => { const k = p.t / .5; c.globalAlpha = 1 - k; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, R = 30 + k * 90; Art.ell(c, p.x + Math.cos(a) * R, p.y + Math.sin(a) * R * .9, 44 * (1 - k * .4), 40 * (1 - k * .4)); Art.ink(c, '#fff', 6); } c.globalAlpha = 1; }); },
-  drawTip(c, s) { Art.tip(c, s.k === 'clone' && s.pick ? '劃真的那個！' : SKILL[s.k].tip, '#d3141f'); }
+  drawTip(c, s) { Art.tip(c, s.k === 'clone' && s.pick ? '劃真的那個！' : SKILL[s.k].tip, 'red'); }
 });
 
 /* ---------- 接到玩法 ---------- */

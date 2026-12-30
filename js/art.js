@@ -2,8 +2,9 @@
 const INK = '#1d1433';
 const TAU = Math.PI * 2;
 const DISPLAY = '"Dela Gothic One","Noto Sans TC","Microsoft JhengHei",sans-serif';   // 大字、擬聲字
-let UIFONT = '"Noto Sans TC","Microsoft JhengHei",sans-serif';                      // 小字 (筆畫多的字才看得清楚)
-const fontOf = size => size < 50 ? `900 ${size}px ${UIFONT}` : `${size}px ${DISPLAY}`;
+let UIFONT = '"Noto Serif TC","Noto Sans TC","Microsoft JhengHei",serif';           // 介面的字 (明體)
+let SERIF = false;   // Art.se 用：大字也用明體
+const fontOf = size => size < 50 || SERIF ? `900 ${size}px ${UIFONT}` : `${size}px ${DISPLAY}`;
 
 const Art = {
   ink(c, fill, lw = 6) {
@@ -12,6 +13,7 @@ const Art = {
   },
   ell(c, x, y, rx, ry, rot = 0) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); },
   poly(c, pts, close = true) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); },
+  poly2(c, pts) { pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }, // 接在現有路徑後面
   shade(hex, k) { // k<0 變暗, k>0 變亮
     const n = parseInt(hex.slice(1), 16), t = k < 0 ? 0 : 255, a = Math.abs(k);
     return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (t - v) * a)).join(',') + ')';
@@ -24,10 +26,20 @@ const Art = {
     c.fillStyle = o.fill || '#fff'; c.fillText(s, 0, 0); c.restore();
   },
 
-  /* ---------- 斜切色塊與提示條 (赤焰戰旗風格) ---------- */
-  slab(c, x, y, w, h, col, o = {}) { const k = h * .18, P = [[x + k, y], [x + w, y], [x + w - k, y + h], [x, y + h]]; if (o.shadow !== 0) { this.poly(c, P.map(p => [p[0] + 6, p[1] + 6])); c.fillStyle = 'rgba(0,0,0,.5)'; c.fill(); } this.poly(c, P); c.fillStyle = col; c.fill(); if (o.bar) { this.poly(c, [[x + k, y], [x + k + 10, y], [x + 10, y + h], [x, y + h]]); c.fillStyle = o.bar; c.fill(); } },
-  it(c, s, x, y, size, o = {}) { c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.transform(1, 0, -.18, 1, 0, 0); this.text(c, s, 0, 0, size, { ...o, rot: 0 }); c.restore(); },
-  tip(c, s, col) { const v = Lang.tr(s); c.save(); this.slab(c, 142, H - 126, 384, 64, col, { bar: '#ffd21f' }); c.font = fontOf(28); this.it(c, s, 338, H - 93, Math.min(28, 28 * 340 / c.measureText(v).width), { lw: 0 }); c.restore(); },
+  /* ---------- 青銅框、玉石、回紋 (青銅玉璽風格) ---------- */
+  FILL: { jade: ['#8fdcbc', '#2f9271', '#176a50', '#25856a'], red: ['#ffcf98', '#d35a25', '#a33413', '#c44c1e'], dark: ['#125243', '#0e4438', '#0a2f28', '#06211e'], ink: ['#3a2812', '#2c1e0d', '#2c1e0d', '#22170a'] },
+  bronze(c, x, y, w, h) { const g = c.createLinearGradient(x, y, x + w * .35, y + h); [[0, '#f0d9a0'], [.3, '#a8783a'], [.55, '#5b3d1c'], [.8, '#c99a55'], [1, '#6a4722']].forEach(s => g.addColorStop(...s)); return g; },
+  tile(c, x, y, w, h, kind = 'dark', o = {}) { // 青銅框 + 玉石／朱漆面；kind 也可以是色碼
+    const b = o.b ?? 6, R = Math.min(o.r ?? 14, h / 2), f = this.FILL[kind]; if (o.shadow !== 0) { c.beginPath(); c.roundRect(x, y + 5, w, h, R); c.fillStyle = 'rgba(0,0,0,.4)'; c.fill(); }
+    c.beginPath(); c.roundRect(x, y, w, h, R); c.fillStyle = this.bronze(c, x, y, w, h); c.fill(); c.strokeStyle = '#2c1e0d'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.roundRect(x + b, y + b, w - b * 2, h - b * 2, Math.max(2, R - b)); if (f) { const g = c.createLinearGradient(0, y + b, 0, y + h - b); [0, .22, .64, 1].forEach((k, i) => g.addColorStop(k, f[i])); c.fillStyle = g; } else c.fillStyle = kind; c.fill();
+  },
+  keep: {}, // 花紋較多的圖先畫好一次，之後直接貼上 (2 倍解析度)
+  stamp(c, id, x, y, w, h, draw) { let v = this.keep[id]; if (!v) { v = this.keep[id] = document.createElement('canvas'); v.width = w * 2; v.height = h * 2; const k = v.getContext('2d'); k.scale(2, 2); draw(k); } c.drawImage(v, x, y, w, h); },
+  fret(c, x, y, w) { this.stamp(c, 'fret' + w, x, y, w, 20, k => { k.fillStyle = '#b98a47'; k.fillRect(0, 0, w, 20); k.strokeStyle = '#2c1e0d'; k.lineWidth = 3; for (let i = 0; i * 28 < w; i++) { const a = i * 28 + 2; k.beginPath(); k.moveTo(a, 17); k.lineTo(a, 4); k.lineTo(a + 23, 4); k.lineTo(a + 23, 15); k.lineTo(a + 8, 15); k.lineTo(a + 8, 9); k.lineTo(a + 17, 9); k.stroke(); } k.fillStyle = '#2c1e0d'; k.fillRect(0, 0, w, 2); k.fillRect(0, 18, w, 2); }); },
+  ring(c, x, y, d) { this.stamp(c, 'ring' + d, x - d / 2, y - d / 2, d, d, k => { k.translate(d / 2, d / 2); k.scale(d / 400, d / 400); const o = (R, s, w, dash) => { k.beginPath(); k.arc(0, 0, R, 0, TAU); k.setLineDash(dash || []); k.strokeStyle = s; k.lineWidth = w; k.stroke(); }, g = k.createLinearGradient(-200, -200, 200, 200); [[0, '#f7e2ac'], [.35, '#9c6c33'], [.6, '#5b3d1c'], [1, '#d9ab62']].forEach(s => g.addColorStop(...s)); o(178, g, 42); o(178, '#2c1e0d', 16, [14, 9, 4, 9]); o(197, '#2c1e0d', 5); o(156, '#7fe0c0', 6); }); },
+  se(c, s, x, y, size, o = {}) { SERIF = true; const v = Lang.tr(s); c.font = fontOf(size); this.text(c, s, x, y, o.w ? Math.min(size, size * o.w / c.measureText(v).width) : size, o); SERIF = false; }, // 明體，o.w = 最大寬度
+  tip(c, s, kind) { this.tile(c, 134, H - 128, 392, 66, kind); this.se(c, s, 330, H - 94, 28, { lw: 0, fill: '#fff4dc', w: 356 }); },
 
   /* ---------- 頭髮 ---------- */
 
@@ -81,7 +93,7 @@ const Art = {
     c.save(); c.translate(x, y); c.rotate(.5); c.scale(s, s); c.globalAlpha = on ? 1 : .35;
     [-1, 1].forEach(k => { c.save(); c.translate(0, -50); c.rotate(k * .3);
       c.beginPath(); c.moveTo(-11, 14); c.lineTo(-13 * k - 1, -120); c.quadraticCurveTo(6 * k, -150, 12 * k, -110); c.lineTo(11, 14); c.closePath(); this.ink(c, k < 0 ? "#cfdbe8" : "#f4f9ff", 6);
-      this.ell(c, -k * 22, 48, 24, 30, k * .3); c.lineWidth = 22; c.strokeStyle = INK; c.stroke(); c.lineWidth = 11; c.strokeStyle = on ? "#ffd21f" : "#8a6a70"; c.stroke(); c.restore(); });
+      this.ell(c, -k * 22, 48, 24, 30, k * .3); c.lineWidth = 22; c.strokeStyle = INK; c.stroke(); c.lineWidth = 11; c.strokeStyle = on ? "#46c295" : "#5d6f68"; c.stroke(); c.restore(); });
     this.ell(c, 0, -50, 10, 10); this.ink(c, "#ffc51f", 5); c.restore();
   },
   miniFace(c, x, y, s, q) { c.save(); c.translate(x, y); c.scale(s, s); this.drawHair(c, q.tufts, q.color, false); this.headPath(c); this.ink(c, q.skin, 16); this.drawHair(c, q.tufts, q.color, true); [-1, 1].forEach(k => { this.ell(c, k * 34, 16, 12, 16); this.ink(c, INK, 0); }); c.restore(); },
@@ -89,7 +101,7 @@ const Art = {
     const size = o.size || 24; c.save(); c.font = fontOf(size); const w = c.measureText(s).width / 2 + 24, h = size / 2 + 17;
     x = Math.max(w + 8, Math.min(532 - w, x)); c.translate(x, y); const k = o.scale ?? 1; c.scale(k, k);
     if (o.burst) { c.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, r = i % 2 ? 1.05 : 1.42; c.lineTo(Math.cos(a) * w * r, Math.sin(a) * h * 1.25 * r); } c.closePath(); this.ink(c, o.fill || '#ffd91f', 6); }
-    else { const tx = o.tail ?? -w * .4, box = e => this.poly(c, [[-w + 9 - e, -h - e], [w + e * 1.3, -h - e], [w - 9 + e, h + e], [-w - e * 1.3, h + e]]), tail = e => this.poly(c, [[tx - 13 - e, -h + 4], [tx + 15 + e, -h + 4], [tx - 9, -h - 23 - e * 1.6]]); c.fillStyle = '#120a0d'; box(6); c.fill(); tail(6); c.fill(); c.fillStyle = '#fff'; box(0); c.fill(); tail(0); c.fill(); this.poly(c, [[-w + 9, -h], [-w + 17, -h], [-w + 8, h], [-w, h]]); c.fillStyle = '#ff3a22'; c.fill(); }
+    else { const tx = o.tail ?? -w * .4, shape = () => { c.beginPath(); c.roundRect(-w, -h, w * 2, h * 2, 15); this.poly2(c, [[tx - 9, -h - 22], [tx + 15, -h + 3], [tx - 13, -h + 3]]); }; c.lineJoin = 'round'; [['#2c1e0d', 13], ['#c99a55', 8]].forEach(([k, n]) => { shape(); c.strokeStyle = k; c.lineWidth = n; c.stroke(); }); shape(); c.fillStyle = '#fff8e2'; c.fill(); }
     c.fillStyle = o.color || INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 1); c.restore();
   },
   rays(c, x, y, R, n, col, rot = 0) { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = rot + i / n * TAU; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); c.lineTo(x + Math.cos(a + Math.PI / n) * R, y + Math.sin(a + Math.PI / n) * R); c.fill(); } },
