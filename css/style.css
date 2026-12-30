@@ -91,3 +91,5 @@ h1,h2,p,dl,dd,ol{margin:0;padding:0}
 .days{display:flex;justify-content:space-between}
 .days span{width:46px;height:46px;display:grid;place-items:center;border:5px solid var(--ink);border-radius:50%;font-weight:900}.days .on{background:var(--red);color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.approw{display:flex;justify-content:center;gap:14px;margin-top:14px}
+.approw .btn{font-size:21px;padding:9px 18px}

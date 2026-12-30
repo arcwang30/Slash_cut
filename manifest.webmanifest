@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "亂剪無雙",
+  "short_name": "亂剪無雙",
+  "description": "戰國搞笑斬擊理髮遊戲：劃掉頭髮、避開臉，剃光 BOSS！",
+  "lang": "zh-Hant",
+  "start_url": "./?app",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#2b3a8c",
+  "theme_color": "#1d1433",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "2D 版", "url": "./index.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "3D 版", "url": "./index3d.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
