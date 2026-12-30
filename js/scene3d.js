@@ -248,7 +248,7 @@
   ['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(n => addEventListener(n, () => { if (G3.viewer) G3.viewer.idle = 0; }, { capture: true, passive: true }));
   UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); }; UI.skel = () => { G3.viewer.skel = !G3.viewer.skel; UI.viewer(); };
   UI.leave = () => { for (const k in G3.gens) G3.bones(G3.gens[k], false); const back = G3.viewer && G3.viewer.from; G3.viewer = null; back ? UI[back]() : UI.hub(); };
-  const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"viewer\">3D 模型鑑賞</button>"); } };
+  const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"credit:hub\">CREDIT</button>"); } };
 
   Game.onHand = (h, x, y) => { // 整隻手掌加前臂都算
     if (Math.hypot(x - h.x, y - h.y) < h.r) return true; const dx = h.ex - h.x, dy = h.ey - h.y, u = clamp(((x - h.x) * dx + (y - h.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - h.x - dx * u, y - h.y - dy * u) < h.er;

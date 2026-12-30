@@ -10,8 +10,7 @@ Object.assign(UI, {
     this.show(`${this.head('設定', 'optback')}<article class="opt"><h2>語言</h2><div class="langs" data-raw>${LANGS.map(l => `<button class="btn ${l.id === o.lang ? '' : 'yellow'}" lang="${l.html}" aria-pressed="${l.id === o.lang}" data-go="lang:${l.id}">${l.name}</button>`).join('')}</div></article>
     <article class="opt"><h2>聲音</h2>${bars('bgm', '音樂')}${bars('sfx', '音效')}<small>含武將喊聲</small></article>
     <article class="opt"><h2>畫面</h2><div class="langs two">${[['quality', '畫質'], ['perf', '效能']].map(([k, n]) => `<button class="btn ${k === (o.gfx || 'quality') ? '' : 'yellow'}" aria-pressed="${k === (o.gfx || 'quality')}" data-go="gfx:${k}">${n}</button>`).join('')}</div><p>${o.eco ? '省電模式開啟中，以每秒 30 幀為準。' : o.gfx === 'perf' ? '降低畫質，優先維持每秒 60 幀。' : '畫面最細緻，手機跑不順時會自動調降。'}</p></article>
-    <article class="opt row"><div><h2>省電模式</h2><p>降為每秒 30 幀並簡化畫質，手機較省電、不易發燙。</p></div><button class="switch ${o.eco ? 'on' : ''}" role="switch" aria-checked="${!!o.eco}" aria-label="省電模式" data-go="eco"><i></i><span>${o.eco ? '開' : '關'}</span></button></article>
-    ${Game.run ? '' : '<button class="btn blue" data-go="credit:settings">CREDIT</button>'}`, 'opts');
+    <article class="opt row"><div><h2>省電模式</h2><p>降為每秒 30 幀並簡化畫質，手機較省電、不易發燙。</p></div><button class="switch ${o.eco ? 'on' : ''}" role="switch" aria-checked="${!!o.eco}" aria-label="省電模式" data-go="eco"><i></i><span>${o.eco ? '開' : '關'}</span></button></article>`, 'opts');
   },
   redo(go) { const y = $('#menu').scrollTop; this.settings(); $('#menu').scrollTop = y; const b = $(`#menu [data-go="${go}"]`); if (b) b.focus({ preventScroll: true }); },
   lang(id) { Save.d.opt.lang = id; Save.write(); Lang.set(id); this.redo('lang:' + id); },
@@ -34,6 +33,6 @@ Object.assign(UI, {
 
 /* 軍寮、暫停畫面加上入口 */
 { const hub = UI.hub, pause = UI.pause;
-  UI.hub = function () { hub.call(this); const n = $('#menu .grid'); if (n) n.insertAdjacentHTML('beforeend', '<button class="btn yellow" data-go="settings:hub">設定</button><button class="btn yellow" data-go="credit:hub">CREDIT</button>'); };
+  UI.hub = function () { hub.call(this); const n = $('#menu .grid'); if (n) n.insertAdjacentHTML('beforeend', '<button class="btn yellow" data-go="settings:hub">設定</button><button class="btn yellow" data-go="facility">店面升級</button>'); };
   UI.pause = function () { pause.call(this); const b = $('#menu .modal [data-go=hub]'); if (b && !$('#menu .modal [data-go=settings]')) b.insertAdjacentHTML('beforebegin', '<button class="btn blue" data-go="settings">設定</button>'); };
 }

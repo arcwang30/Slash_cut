@@ -7,6 +7,17 @@ const Opening = {
     if (!b) return; b.classList.add('off'); setTimeout(() => b.remove(), 600);
   },
   gate() { $('#stage').insertAdjacentHTML('beforeend', '<button id="gate" data-go="begin"><i aria-hidden="true"></i><b>點擊畫面開始</b></button>'); },
+  /* 收成一道光：開始畫面合攏成一條光線，再縮成一點火花 (fold)；配樂備妥後火花爆開，露出開場的剪刀 (burst) */
+  fold(g) {
+    const st = $('#stage'), wait = ms => new Promise(k => setTimeout(k, ms)); g.insertAdjacentHTML('beforebegin', '<div id="dark" aria-hidden="true"></div>'); st.insertAdjacentHTML('beforeend', '<i id="spark" aria-hidden="true"></i>'); Sound.hiss(6400, .34, .4, 900);
+    g.animate([{ clipPath: 'inset(0)', transform: 'none', filter: 'none' }, { clipPath: 'inset(50.2% 0)', transform: 'scaleY(.3)', filter: 'brightness(4)' }], { duration: 270, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards' });
+    const B = 'translate(-50%,-50%) '; $('#spark').animate([{ transform: B + 'scale(5,.1)', opacity: 0 }, { transform: B + 'scale(5,.34)', opacity: 1, offset: .45 }, { transform: B + 'scale(1,.8)', opacity: 1 }], { duration: 330, delay: 170, easing: 'ease-out', fill: 'backwards' });
+    return this.folded = wait(500).then(() => g.remove());
+  },
+  burst() {
+    const d = $('#dark'), s = $('#spark'); if (!d) return; Sound.swish(); d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => { d.remove(); s.remove(); }, 390);
+  },
   /* 斬開畫面：把目前畫面拍下來，沿斬線切成兩半滑開，下面就是主選單 */
   slash(next) {
     const st = $('#stage'), g = gen(Save.d.general) || GENERALS[0], line = document.createElement('i'); line.className = 'cutline'; st.append(line); this.busy = true;
@@ -19,7 +30,7 @@ const Opening = {
   }
 };
 Object.assign(UI, {
-  async begin() { const g = $('#gate'); if (!g || g.disabled) return; g.disabled = true; g.classList.add('off'); setTimeout(() => g.remove(), 450); if (Opening.movie) { Music.pause(); try { await Opening.movie(); } catch (e) { console.error(e); Movie.on = false; const s = $('#skip'); if (s) s.remove(); } this.title(); } },
+  async begin() { const g = $('#gate'); if (!g || g.disabled) return; g.disabled = true; if (Opening.movie && !calm) Opening.fold(g); else { g.classList.add('off'); setTimeout(() => g.remove(), 450); } if (Opening.movie) { Music.pause(); try { await Opening.movie(); } catch (e) { console.error(e); Movie.on = false; const s = $('#skip'); if (s) s.remove(); } Opening.burst(); this.title(); } },
   enter() { if (Opening.busy) return; Opening.slash(() => this[Save.d.general ? 'hub' : 'nation']()); }
 });
 { const { title } = UI; UI.title = function () { title.call(this); const b = $('.titlebtns .btn.big'); if (b) b.outerHTML = '<b class="tapstart">點擊畫面開始</b>'; $('#menu').insertAdjacentHTML('afterbegin', '<button class="taparea" data-go="enter" aria-label="點擊畫面開始"></button>'); }; }

@@ -21,8 +21,8 @@ Object.assign(UI, {
   }
 });
 { const { hub, title } = UI;
+  UI.hub = function () { G3.tour = null; hub.call(this); };
   UI.title = function () { G3.tour = null; title.call(this); };
-  UI.hub = function () { G3.tour = null; hub.call(this); const b = $('#menu .grid [data-go="credit:hub"]'); if (b) { b.dataset.go = 'facility'; b.textContent = '店面升級'; } }; // CREDIT 在標題與設定裡
 }
 
 if (window.G3) {

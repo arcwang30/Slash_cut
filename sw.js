@@ -1,6 +1,6 @@
 /* 離線快取。自己的檔案：先抓最新版，斷線或 3 秒沒回應才用快取 (所以改完程式不必改版本號)。
    three.js 與字型：網址內容不會變，先用快取。新增程式檔時，記得加進 FILES。 */
-const CACHE = 'slashcut-v24', CDN = 'slashcut-cdn-v1', THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const CACHE = 'slashcut-v25', CDN = 'slashcut-cdn-v1', THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const FILES = ['./', 'index.html', 'index3d.html', 'manifest.webmanifest', 'css/style.css', 'css/bronze.css', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/team_logo.webp', 'assets/logo-zh.webp', 'assets/logo-ja.webp', ...['opening', 'title', 'hub', 'battle', 'win', 'lose'].map(f => `assets/music/${f}.aac`),
   ...['config', 'art', 'audio', 'voice', 'game', 'ui', 'lang', 'options', 'decor', 'bosses', 'bake', 'chars-more', 'wardrobe', 'chars3d', 'finals', 'scene3d', 'boss', 'musou', 'album', 'pranks', 'texture', 'facility', 'pushcue', 'photo', 'honor', 'achieve', 'ads', 'music', 'opening', 'movie', 'story', 'story-ja', 'story-en', 'drama', 'tutorial', 'portrait', 'pwa'].map(f => `js/${f}.js`)];
 const isCdn = u => /^https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(u);

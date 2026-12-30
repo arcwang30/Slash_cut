@@ -31,9 +31,9 @@ const Movie = (() => {
       if (calm) return; await (this.ready || (this.ready = this.prepare())); if (!this.scene) return;
       const wait = ms => new Promise(k => setTimeout(k, ms)); this.t = 0; this.fired = 0; this.curls = []; this.sparks = []; this.on = true; UI.hide(); this.take(); this.back.material.map = this.bgs.shu;
       $('#stage').insertAdjacentHTML('beforeend', '<button id="skip" data-go="skip"><span>點擊略過</span></button>');
-      const done = new Promise(k => this.end = k); this.clock = null;
+      const done = new Promise(k => this.end = k); this.clock = null; await Opening.folded;
       if (Sound.ac) for (const a of CAST) { if (!Voice.cache[a.id + 'attack']) { this.takes[a.id + 'attack'] = Voice.take(a.id, 'attack', 0); await wait(0); } }
-      if (this.on) { Music.id = ''; await Promise.race([Music.start('opening'), wait(1500)]); this.t0 = performance.now(); this.clock = () => Music.src && Music.id === 'opening' ? Sound.ac.currentTime - Music.at : null; }
+      if (this.on) { Music.id = ''; await Promise.race([Music.start('opening'), wait(1500)]); this.t0 = performance.now(); Opening.burst(); this.burst(W / 2, H / 2, 34); this.clock = () => Music.src && Music.id === 'opening' ? Sound.ac.currentTime - Music.at : null; }
       await done; const s = $('#skip'); if (s) s.remove(); this.on = false; this.give(); this.flash = 1; this.takes = {}; this.free();
     },
     free() { // 動畫用的五個模型用完就清掉，把記憶體還給遊戲

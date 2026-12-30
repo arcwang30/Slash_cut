@@ -36,6 +36,7 @@
 | `js/music.js`、`tools/music-studio.*` | 配樂播放；曲譜、合成與輸出工具（音檔在 `assets/music/`） |
 | `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題斬擊轉場 |
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
+| `tools/transition-studio.js` | 開始畫面銜接演出的分鏡工具（設計用，不隨遊戲載入） |
 | `tools/logo-studio.*`、`design/` | 標題 LOGO 設計工具與三款提案圖 |
 | `js/story.js` | 劇情台詞：每位武將的對話、特別對話、過關感想（中文，共 12 關；表情與說話順序也看這裡） |
 | `js/story-ja.js`、`js/story-en.js` | 劇情的日文與英文，結構同 `story.js`，改台詞時三份要一起改 |
