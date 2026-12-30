@@ -34,7 +34,7 @@ const UI = {
   hub() {
     Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id;
     this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="左右滑動換武將"></section>
-    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="challenge">挑戰任務</button><button class="btn blue" data-go="roster">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`); this.hero(0);
+    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="achieve">成就</button><button class="btn blue" data-go="roster">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
   /* 軍寮的武將頭像：左右滑動或點箭頭換人。已招募的立刻出戰，還沒招募的可以先看、直接招募 */
@@ -61,6 +61,7 @@ const UI = {
     this.show(`${this.head('三國剃頭戰記', 'hub')}<div class="levels">${STAGES.map((s, i) => { const open = d.unlocked || i === 0 || d.stars[i - 1]; return `<button class="level ${open ? '' : 'lock'}" ${open ? `data-go="brief:${i}"` : 'disabled'}><small>${i + 1}</small><b>${s.name}</b>${open ? starRow(d.stars[i] || 0) : '<span class="locked">未解鎖</span>'}</button>`; }).join('')}</div>${d.unlocked ? '' : '<button class="link" data-go="unlock">試玩用：解鎖全部關卡</button>'}`);
   },
   unlock() { Save.d.unlocked = true; Save.write(); this.map(); },
+  /* 挑戰任務暫時沒有入口 (軍寮按鈕改成「成就」，見 achieve.js)，頁面先留著 */
   challenge() { this.show(`${this.head('挑戰任務', 'hub')}<div class="list">${CHALLENGES.map(c => `<article class="scroll"><h2>${c.name}</h2><dl><dt>任務目標</dt><dd>${c.goal}</dd><dt>失敗條件</dt><dd>${c.lose}，或生命歸零</dd></dl><button class="btn" data-go="brief:${c.id}">接下任務</button></article>`).join('')}</div>`); },
   stage(k) { return CHALLENGES.find(c => c.id === k) || STAGES[+k]; },
   brief(k) {

@@ -236,3 +236,9 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .titles .on{background:var(--yellow)}.titles .lock{background:#d9d3e3;color:#6f6686}
 .hero .ttl{position:absolute;left:16px;bottom:76px;border:4px solid var(--ink);border-radius:12px;background:var(--red);color:#fff;font:900 20px/1.2 var(--body);padding:4px 12px;max-width:330px}
 .sum .tt{font-style:normal;color:#c5183d;display:block}
+/* 成就 */
+.achtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:none}.achtabs .btn{font-size:20px;padding:9px 2px;min-width:0;line-height:1.15}
+.ach article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;border:5px solid var(--ink);border-radius:18px;background:#fff;padding:10px 14px;flex:none}
+.ach article .btn{grid-row:1/3;grid-column:2;font-size:20px;padding:9px 12px}.ach small{white-space:nowrap}
+.bar2{grid-column:1/3;position:relative;height:24px;border:4px solid var(--ink);border-radius:99px;background:#e6e0ee;overflow:hidden;margin-top:4px}.bar2 i{display:block;height:100%;background:#8fd3ff}.bar2 u{position:absolute;inset:0;text-align:center;text-decoration:none;font:900 14px/16px var(--body)}
+.achtabs .btn:not(.yellow) .dot{background:#fff}
