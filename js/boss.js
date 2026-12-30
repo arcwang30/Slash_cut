@@ -19,7 +19,7 @@ Object.assign(Game, {
     const r = this.run; q.stun = SKILL.stun; q.hurtT = .5; r.score += SKILL.bonus; r.gauge = Math.min(100, r.gauge + 10); this.pop(text, W / 2, 400 + OY, 60, '#8dff9a', false, 1.1); Sound.ok(); Sound.boom(); if (!calm) r.shake = .3;
   },
   ouch(text) {
-    const r = this.run; if (this.safe()) return this.pop('無敵!!', W / 2, 440 + OY, 44, '#ffd91f'); r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul; if (!calm) r.shake = .45; if (this.stroke) this.stroke.dead = true;
+    const r = this.run; if (this.safe()) return this.pop('無敵!!', W / 2, 440 + OY, 44, '#ffd91f'); r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); if (!calm) r.shake = .45; if (this.stroke) this.stroke.dead = true;
     this.pop(text, W / 2, 446 + OY, 54, '#ff3b30', true); Sound.hurt(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} if (r.hp <= 0) this.finish(false, 'hp');
   },
   tickSkill(q, dt) {

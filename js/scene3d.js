@@ -107,7 +107,7 @@
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
     repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}); },
     resize() { this.r.setPixelRatio(this.low || eco() ? Math.min(1, Game.k) : Game.k); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
-    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g); m.scale.setScalar(.84); this.scene.add(m); } return m; },
+    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g); m.scale.setScalar(.84); this.scene.add(m); } m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 4 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 4).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 4 位，手機記憶體才夠
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
       if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
@@ -136,13 +136,13 @@
         g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -112; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
       } else if (!r) {
         g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: 1, expr: this.tour ? 'happy' : 'angry' });
-        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .3; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 100; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look);
+        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = { tufts: Art.makeHair('bigafro'), color: '#e0572f', skin: '#ffd9b8', cape: '#74c0fc' }); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 100; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look);
       } else {
-        this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (HERO.y + OY), HERO.z); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
+        this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
           if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (q.expr) e = q.expr; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
         });
-        if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 244, 505); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .34; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
+        if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 244, 505); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .15; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
       }
       const f = r && r.cut ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 9); if (!this.ready) { this.ready = 1; this.eye.copy(eye); this.look.copy(look); } this.eye.lerp(eye, f); this.look.lerp(look, f); this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateMatrixWorld();
@@ -151,7 +151,7 @@
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { m = makeItem(i.k); m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); } });
       this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
       this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); this.free(m); this.guests.delete(q); } });
-      this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 38 * p.k }; } }
+      this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); const e = this.screen(m.armB.el.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 48 * p.k, ex: e.x, ey: e.y, er: 27 * p.k }; } }
     },
     bones(g, on) { // 顯示骨架：骨頭連線 + 關節點
       if (!g.dbg && on) { const h = new T.SkeletonHelper(g); h.material.depthTest = false; h.material.vertexColors = false; h.material.color.set("#00e5ff"); h.material.linewidth = 2; h.renderOrder = 9; this.scene.add(h); const m = new T.MeshBasicMaterial({ color: "#ff2f7d", depthTest: false, transparent: true }), s = new T.SphereGeometry(6, 10, 8); g.dbg = [h, ...g.skeleton.bones.map(b => { const d = new T.Mesh(s, m); d.renderOrder = 10; b.add(d); return d; })]; }
@@ -187,8 +187,8 @@
       this.resize();
     },
     snap(key, build, box) { // 選單用的立繪：由同一個 3D 模型算圖
-      if (this.snaps[key]) return this.snaps[key]; const N = 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); this.lights(s); s.add(build()); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
-      const R = this.r; R.setPixelRatio(1); R.setSize(N, N, false); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.resize(); return this.snaps[key] = o;
+      if (this.snaps[key]) return this.snaps[key]; const N = 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); const m = build(); this.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
+      const R = this.r; R.setPixelRatio(1); R.setSize(N, N, false); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); if (m.head) this.free(m); this.resize(); return this.snaps[key] = o;
     }
   };
 
@@ -196,27 +196,31 @@
   const boot = Game.boot, resize = Game.resize;
   Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
   Game.resize = function () { resize.call(this); G3.resize(); };
-  Art.drawGeneral = (c, g, o = {}) => { const e = o.expr || 'cool'; c.drawImage(G3.snap('g' + g.id + e, () => { const m = makeGeneral(g); m.pose(.8, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-230, 230, 210, -250]), -230, -210, 460, 460); };
+  Art.drawGeneral = (c, g, o = {}) => { const e = o.expr || 'cool'; c.drawImage(G3.snap('g' + g.id + e, () => { const m = makeGeneral(g); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-280, 280, 250, -310]), -280, -250, 560, 560); };
   Art.drawItem = (c, k) => c.drawImage(G3.snap('i' + k, () => { const m = makeItem(k); m.rotation.set(.15, -.5, 0); return m; }, [-50, 50, 55, -45]), -46, -50, 92, 92);
 
   /* ---------- 模型鑑賞 ---------- */
   UI.viewer = id => {
     const v = G3.viewer = G3.viewer || { yaw: -.35, act: "idle", t: 0, skel: false }; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id), S = "style=\"font-size:20px;padding:9px 12px;flex:1\"";
-    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div style="display:flex;gap:8px">${GENERALS.map(x => `<button class="btn ${x.id === v.id ? "" : "yellow"}" style="font-size:17px;padding:9px 0;flex:1" data-go="viewer:${x.id}">${x.name}</button>`).join("")}</div><div style="display:flex;gap:10px">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" ${S} data-go="act:${k}">${n}</button>`).join("")}<button class="btn yellow" ${S} aria-pressed="${v.skel}" data-go="skel">${v.skel ? "關骨架" : "看骨架"}</button></div>`, "veil");
+    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div class="strip">${GENERALS.map(x => `<button class="btn ${x.id === v.id ? "" : "yellow"}" data-go="viewer:${x.id}">${x.name}</button>`).join("")}</div><div style="display:flex;gap:10px">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" ${S} data-go="act:${k}">${n}</button>`).join("")}<button class="btn yellow" ${S} aria-pressed="${v.skel}" data-go="skel">${v.skel ? "關骨架" : "看骨架"}</button></div>`, "veil");
+    const on = $("#menu .strip .btn:not(.yellow)"); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.clientWidth / 2 + on.offsetWidth / 2;
     const s = document.getElementById("spin"); s.onpointerdown = e => { v.drag = { x: e.clientX, y: v.yaw }; s.setPointerCapture(e.pointerId); }; s.onpointermove = e => { if (v.drag) v.yaw = v.drag.y + (e.clientX - v.drag.x) * .012; }; s.onpointerup = s.onpointercancel = () => v.drag = null;
   };
   UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); }; UI.skel = () => { G3.viewer.skel = !G3.viewer.skel; UI.viewer(); };
   UI.leave = () => { for (const k in G3.gens) G3.bones(G3.gens[k], false); G3.viewer = null; UI.hub(); };
-  const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { h.style.minHeight = "330px"; n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"viewer\">3D 模型鑑賞</button>"); } };
+  const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"viewer\">3D 模型鑑賞</button>"); } };
 
+  Game.onHand = (h, x, y) => { // 整隻手掌加前臂都算
+    if (Math.hypot(x - h.x, y - h.y) < h.r) return true; const dx = h.ex - h.x, dy = h.ey - h.y, u = clamp(((x - h.x) * dx + (y - h.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - h.x - dx * u, y - h.y - dy * u) < h.er;
+  };
   Game.probe = function (x, y, rad, s) { // 命中判定：髮束投影到螢幕，臉用射線打在頭模上
     const r = this.run, q = r.q; for (const it of r.items) if (!it.gone && Math.hypot(x - it.x, y - it.y) < 38 + rad * .4) { s.touch = true; this.useItem(it); }
     if (!q || r.state !== 'cut' || s.dead) return; const m = G3.guests.get(q); if (!m) return; const R = r.musouT > 0 ? 60 : rad;
-    if (q.hand && q.handS && !this.safe() && Math.hypot(x - q.handS.x, y - q.handS.y) < q.handS.r) return this.hurt(x, y, s);
+    if (q.hand && q.handS && !this.safe() && this.onHand(q.handS, x, y)) return this.hurt(x, y, s);
     let on = false;
     for (const t of q.tufts) { if (t.sx == null) continue; const d = Math.hypot(x - t.sx, y - t.sy); if (d < t.sr + rad) s.touch = true;
       if (t.keep && t.alive) { if (d < t.sr * .85 + R) on = true; if (d < t.sr * .45 + 4 && !r.bolt && !r.musouT) { s.hair.add(t); this.wrong(q, t, s); if (r.state !== 'cut') return; } continue; } // 要留的頭髮：劃到中心才算剪錯
-      if (t.alive) { if (d < t.sr * .85 + R) { if (!s.hair.has(t)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } on = true; if (r.state !== 'cut') return; } } else if (s.hair.has(t) && d < t.sr + R) on = true; }
+      if (t.alive) { if (d < t.sr * .85 + R) { if (!s.hair.has(t) && !this.resist(q, t, s)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } on = true; if (r.state !== 'cut') return; } } else if (s.hair.has(t) && d < t.sr + R) on = true; }
     if (on || this.safe()) return; const hit = G3.aim(x, y).intersectObject(m.head.userData.skin, false)[0]; if (!hit) return; const p = m.head.worldToLocal(hit.point.clone());
     if (p.z > 0 && ((p.x - FACE.x) / FACE.rx) ** 2 + ((-p.y - FACE.y) / FACE.ry) ** 2 < 1) this.hurt(x, y, s);
   };

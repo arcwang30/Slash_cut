@@ -11,7 +11,16 @@ const VOICES = {
   caocao:   { sex: 'male',   pitch: 1.0, rough: .16, size: 1.0 },
   xiahou:   { sex: 'male',   pitch: .93, rough: .38, size: .97 },
   zhouyu:   { sex: 'male',   pitch: 1.2, rough: .06, size: 1.05 },
-  sunshang: { sex: 'female', pitch: 1.0, rough: .05, size: 1.0 }
+  sunshang: { sex: 'female', pitch: 1.0, rough: .05, size: 1.0 },
+  zhaoyun:  { sex: 'male',   pitch: 1.12, rough: .08, size: 1.02 },
+  zhuge:    { sex: 'male',   pitch: 1.04, rough: .05, size: 1.02 },
+  yueying:  { sex: 'female', pitch: .94, rough: .08, size: .98 },
+  zhangliao: { sex: 'male',  pitch: .9, rough: .28, size: .96 },
+  xuchu:    { sex: 'male',   pitch: .82, rough: .45, size: .91 },
+  zhenji:   { sex: 'female', pitch: .9, rough: .03, size: .97 },
+  sunce:    { sex: 'male',   pitch: 1.08, rough: .3, size: .99 },
+  ganning:  { sex: 'male',   pitch: 1.0, rough: .42, size: .97 },
+  xiaoqiao: { sex: 'female', pitch: 1.14, rough: .04, size: 1.05 }
 };
 /* 台詞：音素 + 秒數。大寫 A 為拉長的喊聲 */
 const SHOUTS = {

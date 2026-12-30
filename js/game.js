@@ -56,20 +56,21 @@ const Game = {
   },
   soldier() {
     const style = pick(this.run.stage.hair), n = this.run.made = (this.run.made || 0) + 1;
-    return this.order({ style, tufts: this.grow(style, this.run.idx + 1 >= CFG.thickFrom ? CFG.thickRate : 0), color: pick(HAIR_COLORS), skin: pick(SKINS), cape: pick(CAPES), brow: rnd(-6, 8), thick: pick([7, 10, 15]), stache: Math.random() < .35 ? INK : null, face: Math.random() * 5 | 0, final: -1, ...this.pose0() }, n);
+    return this.order({ style, tufts: this.grow(style, this.run.idx + 1 >= CFG.thickFrom && !this.run.P.heavy ? CFG.thickRate : 0), color: pick(HAIR_COLORS), skin: pick(SKINS), cape: pick(CAPES), brow: rnd(-6, 8), thick: pick([7, 10, 15]), stache: Math.random() < .35 ? INK : null, face: Math.random() * 5 | 0, final: -1, ...this.pose0() }, n);
   },
   order(q, n) { // 配一張訂單；每關第一位固定剃光當暖身，第三位一定有指定髮型
     const T = q.tufts, kept = id => { const K = T.filter(ORDERS[id].keep); return T.filter(t => K.some(k => k === t || Math.hypot(k.x - t.x, k.y - t.y) < k.r * .45 + 16)); }; // 和要留的疊在一起、分不開的也一起留
     const can = (this.run.stage.orders || ORDER_MIX).filter(id => { const k = kept(id).length; return id === 'all' || k && T.length - k >= 3; }); // 只抽這個髮型做得到的訂單
     const id = n === 1 || !can.length ? 'all' : pick(n === 3 && can.some(o => o !== 'all') ? can.filter(o => o !== 'all') : can), keep = kept(id);
     keep.forEach(t => { t.keep = true; t.hp = 1; }); q.goal = keep.map(t => ({ ...t }));
-    return Object.assign(q, { order: id, mood: CFG.mood });
+    return Object.assign(q, { order: id, mood: this.moodMax() });
   },
+  moodMax() { return CFG.mood + (this.run.P.mood || 0); },
   grow(style, rate) { const T = Art.makeHair(style); T.forEach(t => t.hp = Math.random() < rate ? CFG.bossHairHp : 1); return T; },
-  pose0() { return { x: 0, y: 0, rot: 0, act: null, actT: 0, nextAct: rnd(1.6, 3), scar: 0, hurtT: 0, say: '', sayT: 0, slide: 1, fin: 0, wob: 0 }; },
+  pose0() { return { x: 0, y: 0, rot: 0, act: null, actT: 0, nextAct: rnd(...CFG.firstAct), scar: 0, hurtT: 0, say: '', sayT: 0, slide: 1, fin: 0, wob: 0 }; },
   makeBoss() {
     const b = this.run.stage.boss;
-    return { boss: b, phase: 1, style: b.hair, tufts: this.grow(b.hair, 1), color: b.color, skin: '#eab48c', cape: '#b197fc', brow: 12, thick: 16, stache: INK, face: pick([0, 2, 4]), final: -1, ...this.pose0() };
+    return { boss: b, phase: 1, style: b.hair, tufts: this.grow(b.hair, this.run.P.heavy ? .5 : 1), color: b.color, skin: '#eab48c', cape: '#b197fc', brow: 12, thick: 16, stache: INK, face: pick([0, 2, 4]), final: -1, ...this.pose0() };
   },
   remaining() { const r = this.run; return r.mode === 'boss' ? 1 : Math.max(0, r.stage.n - r.done + (r.mode === 'story' && !r.bossDown ? 1 : 0)); },
   next() {
@@ -102,7 +103,7 @@ const Game = {
 
   /* ---------- 一刀的結算 ---------- */
   slice0(p) { return { n: 0, pts: 0, len: 0, touch: false, t0: this.t, ax: p.x, ay: p.y, ux: null, uy: null, from: this.run.state, who: this.run.q }; },
-  multOf(n) { const m = CFG.strokeMult.find(m => n >= m[0]); return m ? m[1] : 1; },
+  multOf(n) { const e = this.run && this.run.P.flow || 0, m = CFG.strokeMult.find(m => n + e >= m[0]); return m ? m[1] : 1; },
   endSlice(s, p = s) {
     const r = this.run, m = this.multOf(s.n);
     if (!s.dead && m > 1) {
@@ -125,7 +126,7 @@ const Game = {
     const r = this.run, w = this.toWorld(q, t.x, t.y); t.alive = false; s.n = s.pts = 0; r.combo = 0; q.mood--; q.say = pick(LINES.wrong); q.sayT = 1.3; Sound.hurt();
     for (let i = 0; i < 4; i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
     if (q.mood > 0) return this.pop('剪錯了!', W / 2, 400 + OY, 50, '#ff9f43');
-    q.angry = true; q.fin = .01; q.act = null; q.hurtT = .9; q.say = '我要客訴！'; q.sayT = 9; s.dead = true; r.hp--; r.hits++; r.gain = 0; r.invul = CFG.hurtInvul; if (!calm) r.shake = .35;
+    q.angry = true; q.fin = .01; q.act = null; q.hurtT = .9; q.say = '我要客訴！'; q.sayT = 9; s.dead = true; r.hp--; r.hits++; r.gain = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); if (!calm) r.shake = .35;
     this.set('done'); this.pop('客訴!', W / 2, 400 + OY, 66, '#ff3b30', true); if (r.hp <= 0) this.finish(false, 'hp');
   },
   cutTuft(q, t, s) {
@@ -142,7 +143,7 @@ const Game = {
     if (q.boss && q.phase < q.boss.phases) {
       q.phase++; q.regrow = .7; r.score += 1000; q.say = pick(LINES.boss); q.sayT = 1.5; q.act = null; this.set('regrow'); this.pop('一層剃光!', W / 2, 400 + OY, 46, '#ffd91f'); if (!calm) r.shake = .3; Sound.boom(); return;
     }
-    q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; const ok = !q.scar && (q.boss || q.mood === CFG.mood); r.gain = ok ? CFG.perfectBonus + (q.goal && q.goal.length ? CFG.orderBonus : 0) : 0; r.score += r.gain;
+    q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; const ok = !q.scar && (q.boss || q.mood === this.moodMax()); r.gain = ok ? CFG.perfectBonus + (q.goal && q.goal.length ? CFG.orderBonus * (r.P.order || 1) : 0) : 0; r.score += r.gain;
     if (q.boss) { r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }
     this.set('done'); this.pop(ok ? 'PERFECT!' : 'OK!', W / 2, 372 + OY, ok ? 62 : 80, ok ? '#ffd91f' : '#5ce1ff'); Sound.ok();
   },
@@ -157,7 +158,7 @@ const Game = {
   },
   hurt(x, y, s) {
     const r = this.run, q = r.q; if (s) s.dead = true;
-    r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul; r.score = Math.max(0, r.score - CFG.hurtPenalty); if (!calm) r.shake = .35;
+    r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); r.score = Math.max(0, r.score - CFG.hurtPenalty); if (!calm) r.shake = .35;
     q.hurtT = 1.1; q.scar++; q.act = null; q.nextAct = 1.6; q.say = pick(LINES.hurt); q.sayT = 1.2; this.pop('DANGER!', W / 2, 446 + OY, 48, '#ff3b30', true); Sound.hurt();
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
     if (r.hp <= 0) this.finish(false, 'hp');
@@ -165,7 +166,7 @@ const Game = {
   useItem(it) {
     const r = this.run; it.gone = true; let k = it.k; if (k === 'box') k = pick(['bomb', 'clock', 'bolt', 'heart']);
     this.pop(ITEMS[k].text, clamp(it.x, 110, 430), it.y, 46, k === 'bomb' ? '#ff3b30' : '#8dff9a', k === 'bomb');
-    if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul; } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (eco() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
+    if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (eco() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
     if (k === 'clock') r.time += 8; if (k === 'bolt') r.bolt = CFG.boltTime; if (k === 'heart') r.hp = Math.min(CFG.hpMax, r.hp + 1); Sound.item();
   },
   musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || !['cut', 'done', 'enter'].includes(r.state)) return; if (this.stroke) this.endSlice(this.stroke); r.cut = 1.35; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
@@ -191,7 +192,7 @@ const Game = {
     r.time -= dt; if (r.time <= 0) { r.time = 0; return this.finish(false, 'time'); }
     if (r.combo && (r.comboT -= dt) <= 0) r.combo = 0;
     if (r.state === 'enter') { q.slide = 1 - (1 - clamp(r.st / .3, 0, 1)) ** 3; if (r.st > .3) { q.slide = 1; this.set('cut'); } }
-    if (r.state === 'regrow') { if (r.st > .45 && this.left() === 0) { q.tufts = this.grow(q.boss.hair, 1); q.color = pick(HAIR_COLORS.slice(2).filter(k => k !== q.color)); } q.tufts.forEach(t => t.pop = clamp((r.st - .45) * 3, 0, 1)); if (r.st > .85) { q.tufts.forEach(t => t.pop = 1); this.set('cut'); } }
+    if (r.state === 'regrow') { if (r.st > .45 && this.left() === 0) { q.tufts = this.grow(q.boss.hair, r.P.heavy ? .5 : 1); q.color = pick(HAIR_COLORS.slice(2).filter(k => k !== q.color)); } q.tufts.forEach(t => t.pop = clamp((r.st - .45) * 3, 0, 1)); if (r.st > .85) { q.tufts.forEach(t => t.pop = 1); this.set('cut'); } }
     this.behave(q, dt);
     if (r.musouT) {
       r.musouT = Math.max(0, r.musouT - dt); r.gauge = 100 * r.musouT / r.musouMax; this.musouTick(r, dt);
@@ -199,13 +200,13 @@ const Game = {
     }
     if (r.over) return;
     r.slashes = (r.slashes || []).filter(s => (s.life -= dt) > 0);
-    if ((r.itemT -= dt) <= 0 && r.state !== 'regrow') { r.itemT = rnd(...CFG.itemEvery); if (!r.hint) this.spawnItem(); }
+    if ((r.itemT -= dt) <= 0 && r.state !== 'regrow') { r.itemT = rnd(...CFG.itemEvery) * (r.P.items || 1); if (!r.hint) this.spawnItem(); }
     r.items.forEach(i => { i.x += i.vx * dt; i.a += dt; i.y = i.y0 + Math.sin(i.a * 2.6) * 46; }); r.items = r.items.filter(i => !i.gone && i.x > -60 && i.x < W + 60);
   },
   spawnItem() { let n = Math.random() * 100, k = 'bomb'; for (const [id, v] of Object.entries(ITEMS)) { if ((n -= v.w) < 0) { k = id; break; } } const d = Math.random() < .5 ? 1 : -1; this.run.items.push({ k, x: d > 0 ? -40 : W + 40, vx: d * rnd(95, 140), y0: rnd(350, 470) + OY, y: 0, a: rnd(0, 6) }); },
   behave(q, dt) { // 士兵搗亂：各招在 pranks.js
     if (!q) return; const r = this.run, st = r.stage; q.sayT -= dt; q.hurtT = Math.max(0, q.hurtT - dt); if (q.fin) q.fin = Math.min(1, q.fin + dt * 5);
-    let tx = 0, ty = 0, tr = 0; q.hand = q.grip = q.expr = null; q.nod = q.up = 0;
+    let tx = 0, ty = 0, tr = 0; q.hand = q.grip = q.expr = null; q.nod = q.up = q.spin = q.helm = 0; q.guard = null;
     if (r.state === 'cut') {
       if (!q.act && (q.nextAct -= dt) <= 0 && !r.hint && !r.musouT) this.startAct(q);
       if (q.act) {
@@ -236,7 +237,7 @@ const Game = {
     c.save(); c.translate(454, 208 + OY); c.scale(z, z); c.beginPath(); c.roundRect(-74, -74, 148, 148, 18); Art.ink(c, '#fffdf4', 7);
     Art.miniFace(c, 0, -62 - top * s, s, { tufts: q.goal, color: q.color, skin: q.skin });
     Art.text(c, ORDERS[q.order].name, 0, 24, 24, { lw: 0, fill: INK });
-    for (let i = 0; i < CFG.mood; i++) { const on = i < q.mood, x = (i - (CFG.mood - 1) / 2) * 34; Art.ell(c, x, 53, 12, 12); Art.ink(c, on ? '#ffd91f' : '#cfc8dc', 4); c.beginPath(); on ? c.arc(x, 53, 6, .3, Math.PI - .3) : c.arc(x, 61, 6, Math.PI + .4, -.4); Art.ink(c, null, 3); }
+    for (let i = 0, n = this.moodMax(); i < n; i++) { const on = i < q.mood, x = (i - (n - 1) / 2) * (n > 3 ? 31 : 34); Art.ell(c, x, 53, 12, 12); Art.ink(c, on ? '#ffd91f' : '#cfc8dc', 4); c.beginPath(); on ? c.arc(x, 53, 6, .3, Math.PI - .3) : c.arc(x, 61, 6, Math.PI + .4, -.4); Art.ink(c, null, 3); }
     c.restore();
   },
   keepClips(c, q) { // 要留的頭髮夾上黃色髮夾

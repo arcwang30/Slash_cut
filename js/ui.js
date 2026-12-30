@@ -13,7 +13,11 @@ const UI = {
   gear: {},
   show(html, cls = '') {
     const m = $('#menu'); m.className = 'menu ' + cls; m.innerHTML = html; m.hidden = false; m.scrollTop = 0;
-    m.querySelectorAll('canvas[data-gen]').forEach(v => { v.width = 320; v.height = 320; const c = v.getContext('2d'), z = +v.dataset.zoom || .82; c.translate(160, 172); c.scale(z, z); Art.drawGeneral(c, gen(v.dataset.gen), { t: .8, swing: 1, dir: 1, expr: v.dataset.expr || 'cool' }); });
+    this.paint(m);
+  },
+  paint(m) {
+    const L = [...m.querySelectorAll('canvas[data-gen]')], one = v => { v.width = 320; v.height = 320; const c = v.getContext('2d'), z = +v.dataset.zoom || .82; c.translate(160, 172); c.scale(z, z); Art.drawGeneral(c, gen(v.dataset.gen), { t: .8, swing: 1, dir: 1, expr: v.dataset.expr || 'cool' }); }; L.splice(0, 3).forEach(one);
+    const next = () => { const v = L.shift(); if (v && v.isConnected) { one(v); setTimeout(next, 16); } }; setTimeout(next, 60); // 頭像多時一張一張畫，畫面才不會卡住
     m.querySelectorAll('canvas[data-item]').forEach(v => { v.width = v.height = 112; const c = v.getContext('2d'); c.translate(54, 58); c.scale(1.25, 1.25); Art.drawItem(c, v.dataset.item); });
   },
   hide() { $('#menu').hidden = true; $('#menu').innerHTML = ''; },
@@ -28,11 +32,23 @@ const UI = {
   pick(id) { const d = Save.d; d.general = id; d.nation = gen(id).nation; if (!d.owned.includes(id)) d.owned.push(id); Save.write(); this.hub(); },
 
   hub() {
-    Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); const n = NATIONS[g.nation];
-    this.show(`${this.head('武將軍寮', 'title')}<section class="hero" style="--n:${n.color}"><canvas data-gen="${g.id}" data-zoom=".7" aria-hidden="true"></canvas><div class="say">${g.cry}</div><div class="plate"><b>${g.name}</b><span>${g.tool}</span></div></section>
-    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="challenge">挑戰任務</button><button class="btn blue" data-go="roster">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`);
+    Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id;
+    this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="左右滑動換武將"></section>
+    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="challenge">挑戰任務</button><button class="btn blue" data-go="roster">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
+  /* 軍寮的武將頭像：左右滑動或點箭頭換人。已招募的立刻出戰，還沒招募的可以先看、直接招募 */
+  hero(d) {
+    const h = $('#menu .hero'), S = Save.d, g = gen(this.peek), n = NATIONS[g.nation], own = S.owned.includes(g.id), i = GENERALS.indexOf(g); if (!h) return; h.style.setProperty('--n', n.color); h.className = 'hero' + (own ? '' : ' lockd');
+    h.innerHTML = `<canvas data-gen="${g.id}" data-zoom=".6" aria-hidden="true"></canvas><div class="say">${g.cry}</div><button class="turn l" data-go="turn:-1" aria-label="上一位武將">◀</button><button class="turn r" data-go="turn:1" aria-label="下一位武將">▶</button><span class="count" data-raw>${i + 1} / ${GENERALS.length}</span><div class="plate"><b>${g.name}</b><span>${g.tool}</span>${own ? '' : `<button class="btn yellow hire" data-go="heroHire" ${S.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`}</div>`;
+    this.paint(h); const v = h.querySelector('canvas'); if (d && !calm) v.animate([{ transform: `translateX(calc(-50% + ${d * 320}px))`, opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    clearTimeout(this.pre); this.pre = setTimeout(() => [1, -1].forEach((k, j) => setTimeout(() => { if (h.isConnected && !Game.run) Art.drawGeneral(document.createElement('canvas').getContext('2d'), GENERALS[(i + k + GENERALS.length) % GENERALS.length]); }, j * 160)), 260); // 先畫好左右兩位，滑動才不會頓
+    let s = null; h.onpointerdown = e => { s = { x: e.clientX, id: e.pointerId, on: false }; }; const w = () => 540 / $('#stage').getBoundingClientRect().width;
+    h.onpointermove = e => { if (!s || s.id !== e.pointerId) return; const x = (e.clientX - s.x) * w(); if (!s.on && Math.abs(x) > 10) { s.on = true; h.setPointerCapture(e.pointerId); } if (s.on) h.querySelector('canvas').style.transform = `translateX(calc(-50% + ${x}px))`; };
+    h.onpointerup = e => { if (!s) return; const x = (e.clientX - s.x) * w(), on = s.on; s = null; if (on && Math.abs(x) > 60) this.turn(x < 0 ? 1 : -1); else h.querySelector('canvas').style.transform = ''; }; h.onpointercancel = () => { s = null; h.querySelector('canvas').style.transform = ''; };
+  },
+  turn(d) { d = +d; const L = GENERALS, g = L[(L.findIndex(x => x.id === this.peek) + d + L.length) % L.length]; this.peek = g.id; if (Save.d.owned.includes(g.id)) { Save.d.general = g.id; Save.d.nation = g.nation; Save.write(); } this.hero(d); },
+  heroHire() { const d = Save.d, id = this.peek; if (d.coins < CFG.unlockCost || d.owned.includes(id)) return; d.coins -= CFG.unlockCost; d.owned.push(id); d.general = id; d.nation = gen(id).nation; Save.write(); Sound.item(); this.hub(); },
   daily(day) {
     const d = Save.d, y = new Date(); y.setDate(y.getDate() - 1); d.streak = d.day === y.toLocaleDateString('sv') ? d.streak + 1 : 1; d.day = day;
     const s = Math.min(7, d.streak), coin = 80 + s * 40, it = s % 3 === 0 ? pick(SHOP) : null; d.coins += coin; if (it) d.inv[it.id]++; Save.write();
@@ -65,10 +81,10 @@ const UI = {
   resume() { this.hide(); if (Game.run) Game.run.paused = false; Sound.startBgm(); },
   result(r) {
     const d = Save.d, key = r.idx < 0 ? r.stage.id : r.idx, stars = r.win ? 1 + (r.hits <= 1) + (r.time / r.time0 > .25) : 0;
-    const coin = Math.round((r.score / 400 + stars * 60) * (r.P.coin || 1) * Fac.coin()) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
+    const coin = Math.round((r.score / CFG.scorePerCoin + stars * 60) * (r.P.coin || 1) * Fac.coin()) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
     d.rank.push({ score: r.score, g: r.g.name, s: r.stage.name, c: r.best }); d.rank.sort((a, b) => b.score - a.score); d.rank.length = Math.min(10, d.rank.length); Save.write();
     const nx = r.idx >= 0 && r.win && STAGES[r.idx + 1]; this.show('', 'veil');
-    this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd><dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd>+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
+    this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd>${r.mode === 'story' ? `<dt>會心一擊</dt><dd>${r.crits || 0} 次</dd>` : ''}<dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd>+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
   }
 };
 

@@ -20,8 +20,10 @@ const CFG = {
   strokeMult: [[10, 5], [7, 3], [5, 2], [3, 1.5]],
   strokeTime: 0.8,       // 一刀最長幾秒；急轉彎也算新的一刀
   strokeMiss: 130,       // 一刀劃過這麼長 (px) 卻沒碰到頭髮，就中斷 COMBO
+  firstAct: [.5, 2.2],   // 客人坐下後幾秒第一次搗亂 (越小，搗亂越常見)
   itemEvery: [6, 10],    // 外來道具出現間隔 (秒)
-  unlockCost: 800
+  unlockCost: 800,
+  scorePerCoin: 600      // 幾分換 1 金 (人數增加後由 400 調高，避免金幣太多)
 };
 
 const NATIONS = {
@@ -38,18 +40,45 @@ const GENERALS = [
   { id: 'zhangfei', nation: 'shu', name: '張飛',   weapon: 'scissors', tool: '丈八蛇矛剪',   perk: { gauge: 1.35 }, perkText: '無雙值累積 +35%',
     skin: '#c98a5e', hair: '#231a1a', look: { hat: 'band', beard: 'wild', eyes: 'round' }, cry: '誰敢來剪頭！',
     mu: { k: 'roar', time: 5, name: '當陽怒吼', desc: '震飛頭髮和炸彈，時間 +3 秒' } },
+  { id: 'zhaoyun',  nation: 'shu', name: '趙雲',   weapon: 'dual',     tool: '龍膽雙頭剪',   perk: { guard: 1.1 }, perkText: '受傷後的無敵時間 +1.1 秒',
+    skin: '#f8d6b8', hair: '#2c3658', cloth: { color: '#dde9ee', dark: '#2f8f6c' }, look: { hat: 'zhao', beard: '', eyes: 'pretty' }, cry: '再亂的頭髮，我也殺得出來！',
+    mu: { k: 'dash', time: 5, name: '七進七出', desc: '左右來回衝刺，第七趟一次清光' } },
+  { id: 'zhuge',    nation: 'shu', name: '諸葛亮', weapon: 'fan',      tool: '羽扇吹風機',   perk: { foresee: .7 }, perkText: '客人搗亂提早 0.7 秒預告',
+    skin: '#f6dcc0', hair: '#3a3444', cloth: { color: '#c9e4d8', dark: '#2a7565' }, look: { hat: 'guan', beard: 'wise', eyes: 'slim' }, cry: '你的髮型，早在預料之中。',
+    mu: { k: 'wind', time: 5, name: '孔明借風', desc: '手指往哪邊滑，風就把頭髮往哪邊吹走', tip: '左右滑動，借東風！' } },
+  { id: 'yueying',  nation: 'shu', name: '黃月英', weapon: 'ox',       tool: '木牛流馬電推', perk: { items: .6 },  perkText: '道具更常出現',
+    skin: '#ffdcc0', hair: '#a5502a', cloth: { color: '#46b36e', dark: '#7a4c2a' }, look: { hat: 'goggle', beard: '', eyes: 'pretty' }, cry: '新發明，拿你試一下！',
+    mu: { k: 'robots', time: 5, name: '機關剃頭', desc: '三台小牛自動剪髮，還會拆炸彈' } },
   { id: 'caocao',   nation: 'wei', name: '曹操',   weapon: 'clipper',  tool: '倚天電推剪',   perk: { coin: 1.3 },  perkText: '關卡金幣 +30%',
     skin: '#f3c9a0', hair: '#2a2440', look: { hat: 'crown', beard: 'goatee', eyes: 'slim' }, cry: '天下頭髮，盡歸於孤。',
     mu: { k: 'vacuum', time: 5, name: '天下歸心', desc: '把頭髮吸光，每撮多 1 金' } },
   { id: 'xiahou',   nation: 'wei', name: '夏侯惇', weapon: 'razor',    tool: '麒麟牙剃刀',   perk: { hp: 1 },      perkText: '生命剪刀 +1',
     skin: '#e9b48a', hair: '#3a2f5c', look: { hat: 'spikes', beard: 'stache', eyes: 'patch' }, cry: '一隻眼，也剪得齊！',
     mu: { k: 'frenzy', time: 5, name: '獨眼狂斬', desc: '四面亂斬，並補回 1 點生命' } },
+  { id: 'zhangliao', nation: 'wei', name: '張遼',  weapon: 'hook',     tool: '雙鉤剃刀',     perk: { hush: .7 },   perkText: '客人搗亂時間 -30%',
+    skin: '#e2b48e', hair: '#39404f', cloth: { color: '#46599c', dark: '#202a52' }, look: { hat: 'slick', beard: 'sharp', eyes: 'slim' }, cry: '別動。',
+    mu: { k: 'freeze', time: 5.5, name: '威震逍遙', desc: '時間暫停，放心自己剪', tip: '時間暫停了，快剪！' } },
+  { id: 'xuchu',    nation: 'wei', name: '許褚',   weapon: 'hammer',   tool: '巨錘推剪',     perk: { heavy: 1 },   perkText: '士兵粗髮一刀斷，BOSS 粗髮減半',
+    skin: '#eab088', hair: '#33262a', cloth: { color: '#3f86dc', dark: '#24407e' }, look: { hat: 'bald', beard: '', eyes: 'round' }, cry: '俺沒頭髮，你也別想有！',
+    mu: { k: 'quake', time: 5.5, name: '虎痴重擊', desc: '點一下槌一下，震落整片頭髮', tip: '點頭髮，用力槌！' } },
+  { id: 'zhenji',   nation: 'wei', name: '甄姬',   weapon: 'flute',    tool: '玉笛燙髮棒',   perk: { order: 2 },   perkText: '照訂單剪全對，加分 ×2',
+    skin: '#ffe6d6', hair: '#2b2140', cloth: { color: '#8b97f2', dark: '#3d3f9c' }, look: { hat: 'phoenix', beard: '', eyes: 'pretty' }, cry: '這種髮型，也敢來見我？',
+    mu: { k: 'notes', time: 6, name: '洛神之曲', desc: '手指滑過音符，連得越長剪越多', tip: '滑過音符，不要斷！' } },
   { id: 'zhouyu',   nation: 'wu',  name: '周瑜',   weapon: 'scissors', tool: '古錠雙刃剪',   perk: { combo: 1.2 }, perkText: 'COMBO 維持時間 +1.2 秒',
     skin: '#fbdcc0', hair: '#7a3b22', look: { hat: 'pony', beard: '', eyes: 'pretty' }, cry: '髮型，也要有旋律。',
     mu: { k: 'beat', time: 5.6, name: '赤壁琴音', desc: '跟著圓圈點擊，越準剪越多', tip: '圓圈重疊時點擊！' } },
   { id: 'sunshang', nation: 'wu',  name: '孫尚香', weapon: 'clipper',  tool: '日月乾坤推',   perk: { time: 10 },   perkText: '關卡時間 +10 秒',
     skin: '#ffe0c8', hair: '#c4552d', look: { hat: 'buns', beard: '', eyes: 'pretty' }, cry: '坐好，本小姐要剪了！',
-    mu: { k: 'shots', time: 6.5, name: '弓腰連射', desc: '剪刀連射，點哪裡就射哪裡', tip: '點頭髮，多射幾把剪刀！' } }
+    mu: { k: 'shots', time: 6.5, name: '弓腰連射', desc: '剪刀連射，點哪裡就射哪裡', tip: '點頭髮，多射幾把剪刀！' } },
+  { id: 'sunce',    nation: 'wu',  name: '孫策',   weapon: 'tonfa',    tool: '霸王雙拐剪',   perk: { flow: 1 },    perkText: '一刀倍率少 1 撮就能達成',
+    skin: '#f0bd92', hair: '#74401f', cloth: { color: '#ee5a2a', dark: '#7c2616' }, look: { hat: 'sunny', beard: '', eyes: 'normal' }, cry: '哈哈！來比誰剪得快！',
+    mu: { k: 'rush', time: 5.5, name: '霸王連打', desc: '連點越快剪越快，每 10 下大爆發', tip: '用力連點！' } },
+  { id: 'ganning',  nation: 'wu',  name: '甘寧',   weapon: 'chain',    tool: '錦帆鎖鏈剪',   perk: { outwit: 2 },  perkText: '破解搗亂的加分 ×2',
+    skin: '#c98b60', hair: '#1f6470', cloth: { color: '#c9372e', dark: '#1d4a57' }, look: { hat: 'pirate', beard: '', eyes: 'slim' }, cry: '聽到鈴聲，頭髮就沒了！',
+    mu: { k: 'night', time: 5.5, name: '百騎劫營', desc: '黑夜裡頭髮發光，自己劃中分數加倍', tip: '劃發光的頭髮，分數加倍！' } },
+  { id: 'xiaoqiao', nation: 'wu',  name: '小喬',   weapon: 'fans',     tool: '雙扇剪',       perk: { mood: 1 },    perkText: '客人滿意度 +1 格',
+    skin: '#ffe4d0', hair: '#dd9a48', cloth: { color: '#ff8fae', dark: '#cf3f66' }, look: { hat: 'twin', beard: '', eyes: 'pretty' }, cry: '轉一圈，就變可愛囉！',
+    mu: { k: 'petal', time: 5, name: '花舞旋風', desc: '花瓣捲走頭髮，剪完的客人多給好評' } }
 ];
 
 /* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone' 就會使用 */
@@ -80,7 +109,16 @@ const MUSOU = {
   vacuum: { every: .055, gold: 1 },
   frenzy: { every: .13 },
   beat:   { first: .6, every: .5, perfect: .1, good: .21, cut: [3, 6, 10], bonus: 300 },   // cut = [沒點, 普通, 完美] 剪幾撮
-  shots:  { every: .1, fly: .16, tap: 4 }
+  shots:  { every: .1, fly: .16, tap: 4 },
+  dash:   { every: .6, band: 56, bonus: 1000 },                    // 七趟，每趟砍掉寬 band 的一條
+  wind:   { every: .1, gust: 3 },                                  // gust 滑動時每次吹掉幾撮
+  robots: { speed: 900 },
+  freeze: { every: .3 },
+  quake:  { cool: .26, cut: 7, auto: .8, weak: 4 },
+  notes:  { r: 62, wait: 1.1, max: 5, miss: 1 },                   // r 碰到音符的距離、max 一次最多剪幾撮
+  rush:   { auto: .3, cut: 2, burst: 8 },
+  night:  { every: .15, mult: 2 },
+  petal:  { every: .07, spin: 5, bonus: 500 }
 };
 
 /* 客人搗亂 (pranks.js)。from = 第幾關起登場、dur = 秒數；desc / tip 顯示在關卡說明與遊戲中 */
@@ -88,11 +126,24 @@ const PRANKS = {
   sway:    { from: 1,  dur: 3,   name: '晃頭',       desc: '頭會左右晃，看準再劃' },
   scratch: { from: 2,  dur: 2.2, name: '抓癢',       tip: '別劃到他的手！' },
   sleep:   { from: 3,  dur: 2.6, name: '打瞌睡',     desc: '頭會往旁邊倒，跟著調整角度' },
+  helmet:  { from: 5,  dur: 4,   name: '戴頭盔偷躲', tip: '往上劃，掀掉頭盔！', swipe: 110 },
+  guard:   { from: 7,  dur: 4,   name: '雙手護頭',   tip: '點兩下，把手拍開！', taps: 2 },
+  spin:    { from: 9,  dur: 3.6, name: '轉椅子',     tip: '往箭頭方向劃，轉回來！', swipe: 130 },
   sneeze:  { from: 4,  dur: 1.75, name: '打噴嚏',    tip: '「哈…」的時候快放手！', at: 1.2, near: 190, blow: 3 },   // at 幾秒後噴、near 手指多近算手滑、blow 噴掉幾撮
   phone:   { from: 6,  dur: 3.6, name: '偷看手機',   tip: '點一下手機，沒收！', r: 46, cost: 500 },
   stand:   { from: 8,  dur: 2.8, name: '突然站起來', tip: '往下劃，叫他坐好！', up: 150, swipe: 110, say: ['我去上個廁所！', '我想起有急事！', '敵軍來了？！'] },
   bee:     { from: 10, dur: 5.2, name: '頭上有蜜蜂', tip: '蜜蜂停下來再劃！', fly: 1.5, rest: 1.1, hit: 44, sting: 26 }
 };
+/* 髮質 (texture.js)。from = 第幾關起出現 */
+const TEXTURES = {
+  curl: { from: 2, name: '捲髮',   tip: '在頭髮上畫圈，一次剪一片！', color: '#ffb3e0', hp: 3, turn: 5.2, cut: 7, reach: 60 },   // hp 直劃要幾刀、turn 轉多少弧度算一圈、cut 一圈剪幾撮、reach 圈外多遠也算
+  oil:  { from: 5, name: '油頭',   tip: '慢慢劃才不會滑刀！',         color: '#9ff0ff', fast: 900, colors: ['#1d1a2b', '#3b1f14', '#14263f'] },   // fast 每秒超過幾 px 就滑刀
+  wire: { from: 8, name: '鋼絲頭', tip: '順著箭頭的方向剪！',         color: '#ffd91f', dot: .55, colors: ['#8fa3b8', '#b08d57', '#7d8794'] }     // dot 方向容許誤差 (1 = 完全一致)
+};
+const TEX_RATE = .45;      // 特殊髮質的比例
+/* 最後一刀：hit 幾秒後圓圈重疊、win 前後容許秒數、time 幾秒後恢復正常、slow 慢動作速度 */
+const LAST = { hit: .9, win: .15, time: 1.35, slow: .3, bonus: 1500, gauge: 10 };
+
 const PRANK_BONUS = 800;   // 破解搗亂的加分
 
 /* 店面升級 (facility.js)。cost = 每一級的價格；step = 每級加成；looks = 各級外觀名稱 */
@@ -104,18 +155,18 @@ const FACILITY = {
 
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
-  { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2, skill: 'thunder' } },
-  { name: '汜水關',   n: 5,  sec: 54,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', hair: 'spiky',   color: '#a8322a', phases: 2 } },
-  { name: '虎牢關',   n: 6,  sec: 68,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3, skill: 'halberd' } },
-  { name: '徐州',     n: 7,  sec: 72, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', hair: 'tower',   color: '#d9822b', phases: 3 } },
-  { name: '下邳',     n: 7,  sec: 72, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', hair: 'long',    color: '#3d5a80', phases: 3 } },
-  { name: '官渡',     n: 8,  sec: 77, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', hair: 'bigafro', color: '#c9a227', phases: 3 } },
-  { name: '新野',     n: 9,  sec: 81, act: 3.8, spd: 1.4, hair: ['pomp', 'long', 'beard'],              boss: { name: '曹仁', hair: 'spiky',   color: '#31708e', phases: 3 } },
-  { name: '長坂坡',   n: 10, sec: 86, act: 3.6, spd: 1.5, hair: ['spiky', 'tower', 'long'],             boss: { name: '夏侯恩', hair: 'tower', color: '#5b8e7d', phases: 3 } },
-  { name: '赤壁',     n: 10, sec: 95, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', hair: 'bigafro', color: '#d1495b', phases: 4 } },
-  { name: '潼關',     n: 11, sec: 99, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', hair: 'lubu',    color: '#8fa3b8', phases: 4 } },
-  { name: '定軍山',   n: 12, sec: 104, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', hair: 'spiky', color: '#4a4e8f', phases: 4 } },
-  { name: '五丈原',   n: 12, sec: 121, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', hair: 'lubu',  color: '#5f3dc4', phases: 5, skill: 'clone' } }
+  { name: '黃巾之亂', n: 8,  sec: 60,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2, skill: 'thunder' } },
+  { name: '汜水關',   n: 9,  sec: 70,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', hair: 'spiky',   color: '#a8322a', phases: 2 } },
+  { name: '虎牢關',   n: 11,  sec: 85,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', hair: 'lubu',    color: '#7b2cbf', phases: 3, skill: 'halberd' } },
+  { name: '徐州',     n: 12,  sec: 90, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', hair: 'tower',   color: '#d9822b', phases: 3 } },
+  { name: '下邳',     n: 13,  sec: 95, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', hair: 'long',    color: '#3d5a80', phases: 3 } },
+  { name: '官渡',     n: 15,  sec: 112, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', hair: 'bigafro', color: '#c9a227', phases: 3 } },
+  { name: '新野',     n: 16,  sec: 118, act: 3.8, spd: 1.4, hair: ['pomp', 'long', 'beard'],              boss: { name: '曹仁', hair: 'spiky',   color: '#31708e', phases: 3 } },
+  { name: '長坂坡',   n: 17, sec: 126, act: 3.6, spd: 1.5, hair: ['spiky', 'tower', 'long'],             boss: { name: '夏侯恩', hair: 'tower', color: '#5b8e7d', phases: 3 } },
+  { name: '赤壁',     n: 18, sec: 138, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', hair: 'bigafro', color: '#d1495b', phases: 4 } },
+  { name: '潼關',     n: 20, sec: 150, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', hair: 'lubu',    color: '#8fa3b8', phases: 4 } },
+  { name: '定軍山',   n: 21, sec: 156, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', hair: 'spiky', color: '#4a4e8f', phases: 4 } },
+  { name: '五丈原',   n: 22, sec: 168, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', hair: 'lubu',  color: '#5f3dc4', phases: 5, skill: 'clone' } }
 ];
 
 const CHALLENGES = [

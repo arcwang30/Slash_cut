@@ -7,8 +7,8 @@ Object.assign(Game, {
     return pick(STYLES.filter(s => s.fin != null && s.rar === k));
   },
   award(q) {
-    const r = this.run, ok = !q.scar && (q.boss || q.mood === CFG.mood); let s;
-    if (q.angry) s = styleOf('angry'); else if (q.order && q.order !== 'all') s = q.mood === CFG.mood ? STYLES.find(s => s.order === q.order) : null; else { s = this.rollStyle(q, ok); q.final = s.fin; }
+    const r = this.run, ok = !q.scar && (q.boss || q.mood === this.moodMax()); let s;
+    if (q.angry) s = styleOf('angry'); else if (q.order && q.order !== 'all') s = q.mood === this.moodMax() ? STYLES.find(s => s.order === q.order) : null; else { s = this.rollStyle(q, ok); q.final = s.fin; }
     if (!s) return; q.styleId = s.id; const d = Save.d, first = !d.album[s.id]; d.album[s.id] = (d.album[s.id] || 0) + 1; if (!q.angry) q.say = s.say;
     if (first) { const g = STYLE_RULE.gold[s.rar - 1]; d.albumNew.push(s.id); d.coins += g; (r.newStyles = r.newStyles || []).push(s.id); r.styleGold = (r.styleGold || 0) + g; this.pop('新髮型! ' + s.name, W / 2, 250 + OY, 40, ['#fff', '#5ce1ff', '#ffd91f'][s.rar - 1], false, 1.6); Sound.item(); if (s.rar === 3) Sound.win(); }
     Save.write();

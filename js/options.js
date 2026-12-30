@@ -1,7 +1,7 @@
 /* 設定 (語言、音量、省電) 與 CREDIT */
 const eco = () => !!Save.d.opt.eco;   // 省電模式：30fps、降解析度、關陰影、碎髮減半
 Object.assign(UI, {
-  from: 'title', crFrom: 'title',
+  from: 'hub', crFrom: 'hub',
   settings(from) {
     if (from) this.from = from; const o = Save.d.opt;
     const bars = (k, n) => `<div class="vol"><b>${n}</b><button class="step" data-go="vol:${k}-" aria-label="調小${n}">−</button><div class="bars">${[1, 2, 3, 4, 5].map(i => `<button class="${i <= o[k] ? 'on' : ''}" style="--h:${i}" data-go="vol:${k}${i}" aria-label="${n}：第 ${i} 段" aria-pressed="${i === o[k]}"></button>`).join('')}</div><button class="step" data-go="vol:${k}+" aria-label="調大${n}">＋</button><em>${o[k] || '靜音'}</em></div>`;
@@ -28,9 +28,8 @@ Object.assign(UI, {
   }
 });
 
-/* 標題、軍寮、暫停畫面加上入口 */
-{ const title = UI.title, hub = UI.hub, pause = UI.pause;
-  UI.title = function () { title.call(this); $('.titlebtns').insertAdjacentHTML('beforeend', '<div class="approw"><button class="btn yellow" data-go="settings:title">設定</button><button class="btn yellow" data-go="credit:title">CREDIT</button></div>'); };
+/* 軍寮、暫停畫面加上入口 */
+{ const hub = UI.hub, pause = UI.pause;
   UI.hub = function () { hub.call(this); const n = $('#menu .grid'); if (n) n.insertAdjacentHTML('beforeend', '<button class="btn yellow" data-go="settings:hub">設定</button><button class="btn yellow" data-go="credit:hub">CREDIT</button>'); };
   UI.pause = function () { pause.call(this); const b = $('#menu .modal [data-go=hub]'); if (b && !$('#menu .modal [data-go=settings]')) b.insertAdjacentHTML('beforebegin', '<button class="btn blue" data-go="settings">設定</button>'); };
 }

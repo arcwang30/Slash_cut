@@ -15,10 +15,12 @@
 | `js/config.js` | 關卡、髮型訂單、武將、道具、商店、台詞、所有手感數值。調整企劃只改這裡 |
 | `js/art.js` | 2D 繪圖工具：文字、對話框、介面圖示、髮型的髮束配置 |
 | `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，揮剪動作看 `SLASH` |
+| `js/chars-more.js` | 九位新武將的髮型、工具、裙裝與配件。新增武將先看這裡 |
 | `js/scene3d.js` | 3D 場景、鏡頭、命中判定、模型鑑賞、畫面更新 |
 | `js/game.js` | 核心玩法、輸入、士兵搗亂、BOSS、HUD |
 | `js/boss.js` | BOSS 專屬招式：張角落雷、呂布揮戟、司馬懿分身。數值看 `config.js` 的 `SKILL` |
-| `js/musou.js` | 六位武將的專屬無雙。招式看武將的 `mu`，數值看 `MUSOU` |
+| `js/musou.js` | 十五位武將的專屬無雙。招式看武將的 `mu`，數值看 `MUSOU` |
+| `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
 | `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
 | `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
 | `js/facility.js` | 店面升級（理髮椅、燈籠、招牌）。價格與加成看 `FACILITY` |
@@ -35,13 +37,13 @@
 | `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 
 ## 簡報項目對照
-- 已做：剪／推操作、10 項 UI、COMBO 與無雙、三種搗亂行為、五種外來道具、BOSS、三國六武將、12 關劇情、2 種挑戰、商店、道具攜帶、每日回饋、本機排行、結算。
+- 已做：剪／推操作、10 項 UI、COMBO 與無雙、十種搗亂行為、三種髮質、最後一刀、五種外來道具、BOSS、三國十五武將、12 關劇情、2 種挑戰、商店、道具攜帶、每日回饋、本機排行、結算。
 - 未做：IAP 儲值、線上排行與成就、理髮券、好友社群、玩家對戰、國家勢力版圖（皆需伺服器或平台串接）；關卡以清單代替三國地圖。
 
 ## 上線與安裝（GitHub Pages）
 1. GitHub 儲存庫 → Settings → Pages → Source 選「Deploy from a branch」→ `main`、`/ (root)` → Save。
 2. 幾分鐘後開啟 https://arcwang30.github.io/Slash_cut/ 。
-3. Android／電腦 Chrome、Edge：按標題畫面的「安裝 App」。iPhone：用 Safari 開啟 → 分享 → 加入主畫面。
+3. Android／電腦 Chrome、Edge：到主選單 → 設定，按「安裝 App」。iPhone：用 Safari 開啟 → 分享 → 加入主畫面。
 
 更新時照常 push 即可，玩家下次連網開啟就是新版。新增程式檔時，要加進 `sw.js` 的 `FILES`，離線才讀得到。
 
