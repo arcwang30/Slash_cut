@@ -8,7 +8,6 @@ const CFG = {
   thickRate: 0.3,        // 粗髮比例
   comboWindow: 2.2,      // 幾秒內沒剪到頭髮就斷 COMBO
   gaugePerCut: 1.5,      // 每撮頭髮累積的無雙值 (滿 100)
-  musouTime: 5,          // 無雙持續秒數
   boltTime: 6,           // 閃電無敵秒數
   hurtInvul: 0.9,        // 受傷後短暫無敵
   scorePerTuft: 100,
@@ -34,17 +33,23 @@ const NATIONS = {
 /* perk 會覆寫或加成 CFG 的數值 */
 const GENERALS = [
   { id: 'guanyu',   nation: 'shu', name: '關羽',   weapon: 'razor',    tool: '青龍偃月剃刀', perk: { blade: 6 },   perkText: '刀刃判定更寬',
-    skin: '#e88a6a', hair: '#1f1a2b', look: { hat: 'scarf', beard: 'long', eyes: 'slim' }, cry: '一刀，落髮。' },
+    skin: '#e88a6a', hair: '#1f1a2b', look: { hat: 'scarf', beard: 'long', eyes: 'slim' }, cry: '一刀，落髮。',
+    mu: { k: 'sweep', time: 5, name: '青龍一閃', desc: '橫掃整排頭髮，還能拿一刀倍率' } },
   { id: 'zhangfei', nation: 'shu', name: '張飛',   weapon: 'scissors', tool: '丈八蛇矛剪',   perk: { gauge: 1.35 }, perkText: '無雙值累積 +35%',
-    skin: '#c98a5e', hair: '#231a1a', look: { hat: 'band', beard: 'wild', eyes: 'round' }, cry: '誰敢來剪頭！' },
+    skin: '#c98a5e', hair: '#231a1a', look: { hat: 'band', beard: 'wild', eyes: 'round' }, cry: '誰敢來剪頭！',
+    mu: { k: 'roar', time: 5, name: '當陽怒吼', desc: '震飛頭髮和炸彈，時間 +3 秒' } },
   { id: 'caocao',   nation: 'wei', name: '曹操',   weapon: 'clipper',  tool: '倚天電推剪',   perk: { coin: 1.3 },  perkText: '關卡金幣 +30%',
-    skin: '#f3c9a0', hair: '#2a2440', look: { hat: 'crown', beard: 'goatee', eyes: 'slim' }, cry: '天下頭髮，盡歸於孤。' },
+    skin: '#f3c9a0', hair: '#2a2440', look: { hat: 'crown', beard: 'goatee', eyes: 'slim' }, cry: '天下頭髮，盡歸於孤。',
+    mu: { k: 'vacuum', time: 5, name: '天下歸心', desc: '把頭髮吸光，每撮多 1 金' } },
   { id: 'xiahou',   nation: 'wei', name: '夏侯惇', weapon: 'razor',    tool: '麒麟牙剃刀',   perk: { hp: 1 },      perkText: '生命剪刀 +1',
-    skin: '#e9b48a', hair: '#3a2f5c', look: { hat: 'spikes', beard: 'stache', eyes: 'patch' }, cry: '一隻眼，也剪得齊！' },
+    skin: '#e9b48a', hair: '#3a2f5c', look: { hat: 'spikes', beard: 'stache', eyes: 'patch' }, cry: '一隻眼，也剪得齊！',
+    mu: { k: 'frenzy', time: 5, name: '獨眼狂斬', desc: '四面亂斬，並補回 1 點生命' } },
   { id: 'zhouyu',   nation: 'wu',  name: '周瑜',   weapon: 'scissors', tool: '古錠雙刃剪',   perk: { combo: 1.2 }, perkText: 'COMBO 維持時間 +1.2 秒',
-    skin: '#fbdcc0', hair: '#7a3b22', look: { hat: 'pony', beard: '', eyes: 'pretty' }, cry: '髮型，也要有旋律。' },
+    skin: '#fbdcc0', hair: '#7a3b22', look: { hat: 'pony', beard: '', eyes: 'pretty' }, cry: '髮型，也要有旋律。',
+    mu: { k: 'beat', time: 5.6, name: '赤壁琴音', desc: '跟著圓圈點擊，越準剪越多', tip: '圓圈重疊時點擊！' } },
   { id: 'sunshang', nation: 'wu',  name: '孫尚香', weapon: 'clipper',  tool: '日月乾坤推',   perk: { time: 10 },   perkText: '關卡時間 +10 秒',
-    skin: '#ffe0c8', hair: '#c4552d', look: { hat: 'buns', beard: '', eyes: 'pretty' }, cry: '坐好，本小姐要剪了！' }
+    skin: '#ffe0c8', hair: '#c4552d', look: { hat: 'buns', beard: '', eyes: 'pretty' }, cry: '坐好，本小姐要剪了！',
+    mu: { k: 'shots', time: 6.5, name: '弓腰連射', desc: '剪刀連射，點哪裡就射哪裡', tip: '點頭髮，多射幾把剪刀！' } }
 ];
 
 /* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone' 就會使用 */
@@ -68,6 +73,16 @@ const ORDERS = {
 };
 const ORDER_MIX = ['all', 'all', 'left', 'right', 'fringe', 'top', 'beard', 'beard'];
 
+/* 各招無雙的數值 (musou.js)。every = 幾秒出手一次；持續秒數在武將的 mu.time */
+const MUSOU = {
+  sweep:  { every: .5, band: 62, mult: 2 },             // band 一刀涵蓋的上下範圍 (px)、mult 倍率上限
+  roar:   { every: .45, part: .5, min: 5, time: 3 },    // part 每吼震掉剩餘頭髮的比例
+  vacuum: { every: .055, gold: 1 },
+  frenzy: { every: .13 },
+  beat:   { first: .6, every: .5, perfect: .1, good: .21, cut: [3, 6, 10], bonus: 300 },   // cut = [沒點, 普通, 完美] 剪幾撮
+  shots:  { every: .1, fly: .16, tap: 4 }
+};
+
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
   { name: '黃巾之亂', n: 4,  sec: 50,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', hair: 'bigafro', color: '#f2b51d', phases: 2, skill: 'thunder' } },
@@ -90,6 +105,27 @@ const CHALLENGES = [
   { id: 'demon', name: '限時魔王賽', goal: '70 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
     mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], boss: { name: '呂布', hair: 'lubu', color: '#7b2cbf', phases: 5, skill: 'halberd' } }
 ];
+
+/* 爆笑髮型圖鑑 (album.js)。rar 稀有度 1 N / 2 R / 3 SR；fin = 全部剃光後的造型編號；order = 對應訂單 */
+const STYLES = [
+  { id: 'shine',   rar: 1, fin: 0, name: '閃亮光頭',   say: '亮到能當鏡子！',     color: '#2b2440' },
+  { id: 'mage',    rar: 1, fin: 1, name: '武士髮髻',   say: '在下，準備好了！',   color: '#2b2440' },
+  { id: 'heart',   rar: 1, fin: 2, name: '愛心頭',     say: '戀愛的感覺～',       color: '#d6336c' },
+  { id: 'onigiri', rar: 1, fin: 6, name: '飯糰頭',     say: '肚子餓了…',          color: '#6b3a2a' },
+  { id: 'right',   rar: 1, order: 'left',   name: '右半邊頭', say: '左邊好涼快！',     color: '#2f6fe0' },
+  { id: 'left',    rar: 1, order: 'right',  name: '左半邊頭', say: '右邊好涼快！',     color: '#e0572f' },
+  { id: 'fringe',  rar: 1, order: 'fringe', name: '只剩瀏海', say: '正面看很完美！',   color: '#1f8a70' },
+  { id: 'top',     rar: 1, order: 'top',    name: '頭頂一撮', say: '像不像鳳梨？',     color: '#7b2cbf' },
+  { id: 'beard',   rar: 2, order: 'beard',  name: '只剩鬍子', say: '頭髮搬到下巴了！', color: '#6b3a2a' },
+  { id: 'bonsai',  rar: 2, fin: 3, name: '盆栽頭',     say: '記得幫我澆水！',     color: '#1f8a70' },
+  { id: 'fuji',    rar: 2, fin: 4, name: '富士山頭',   say: '山頂有積雪喔！',     color: '#2f6fe0' },
+  { id: 'nest',    rar: 2, fin: 5, name: '鳥巢頭',     say: '有鳥住進來了！',     color: '#6b3a2a' },
+  { id: 'tako',    rar: 2, fin: 7, name: '章魚頭',     say: '牠不肯下來…',        color: '#e0572f' },
+  { id: 'cake',    rar: 3, fin: 8, name: '蛋糕頭',     say: '今天我生日！',       color: '#d6336c' },
+  { id: 'gold',    rar: 3, fin: 9, name: '黃金螺旋',   say: '摸了會發財！',       color: '#f2b51d' },
+  { id: 'angry',   rar: 1, name: '客訴頭', say: '還我頭髮！', color: '#2b2440' }
+];
+const STYLE_RULE = { gold: [20, 60, 150], bigCut: 7, poor: [1, 0, 0], good: [62, 30, 8], great: [40, 40, 20] };   // gold 首次獎勵；其餘 = N / R / SR 的機率比重
 
 const ITEMS = {
   bomb:  { w: 30, name: '炸彈',   text: 'ドカーン!!' },

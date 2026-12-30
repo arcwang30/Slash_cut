@@ -134,3 +134,21 @@ h1,h2,p,dl,dd,ol{margin:0;padding:0}
 html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sans JP","Noto Sans TC",sans-serif}
 @media (min-aspect-ratio:52/100){.titlebtns p{display:none}}
 [lang=en] .veil>div>.btn[data-go]{font-size:17px!important;padding:9px 4px!important}
+.card .mu{font-size:18px;line-height:1.35;margin-bottom:8px}.card .mu b{display:inline-block;margin-right:8px;padding:0 9px;border-radius:8px;background:var(--pink);color:#fff;font-weight:900}
+/* 髮型圖鑑 */
+.menu.albumpage{gap:14px}
+.prog{display:flex;align-items:center;gap:14px;font-size:21px;flex:none}.prog b{font-weight:900;white-space:nowrap}
+.prog span{flex:1;height:24px;border:5px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden}.prog i{display:block;height:100%;background:var(--red)}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}
+.style{position:relative;height:160px;border:5px solid var(--ink);border-radius:16px;background:#fffdf4;padding:0 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.style.r2{background:#c9efff}.style.r3{background:linear-gradient(160deg,#fff3a8,#ffc51f)}.style.lock{background:#a99bb8;color:#3c2f55}
+.style canvas{width:112px;height:112px;margin-top:4px}
+.style b{font-size:16px;line-height:1.15;font-weight:900;text-align:center}
+.q{font:900 58px/112px var(--display);color:#6f6686}.q.big{font-size:130px;line-height:170px}
+.rar{position:absolute;left:4px;top:4px;min-width:26px;padding:0 5px;border-radius:7px;background:#6f6686;color:#fff;font:900 14px/20px var(--body);text-align:center}
+.rar.r2{background:#1f7fd1}.rar.r3{background:var(--red)}
+.style em{position:absolute;right:3px;top:4px;padding:0 5px;border-radius:7px;background:var(--pink);color:#fff;font:900 13px/20px var(--body)}
+.panel{position:relative}.panel>.rar{left:18px;top:18px;font-size:22px;line-height:32px;min-width:44px}
+.bigstyle{width:290px;height:290px;margin:-10px auto -14px}.panel .quote{font-weight:900;font-size:24px}
+.btn .dot{display:inline-block;width:14px;height:14px;margin-left:8px;border-radius:50%;background:var(--pink);vertical-align:middle}
+.card canvas{align-self:stretch;height:auto;min-height:205px;object-fit:cover;object-position:50% 100%}

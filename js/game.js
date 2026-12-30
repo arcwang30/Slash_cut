@@ -54,20 +54,20 @@ const Game = {
   },
   soldier() {
     const style = pick(this.run.stage.hair), n = this.run.made = (this.run.made || 0) + 1;
-    return this.order({ style, tufts: this.grow(style, this.run.idx + 1 >= CFG.thickFrom ? CFG.thickRate : 0), color: pick(HAIR_COLORS), skin: pick(SKINS), cape: pick(CAPES), brow: rnd(-6, 8), thick: pick([7, 10, 15]), stache: Math.random() < .35 ? INK : null, final: Math.random() * 5 | 0, ...this.pose0() }, n);
+    return this.order({ style, tufts: this.grow(style, this.run.idx + 1 >= CFG.thickFrom ? CFG.thickRate : 0), color: pick(HAIR_COLORS), skin: pick(SKINS), cape: pick(CAPES), brow: rnd(-6, 8), thick: pick([7, 10, 15]), stache: Math.random() < .35 ? INK : null, face: Math.random() * 5 | 0, final: -1, ...this.pose0() }, n);
   },
   order(q, n) { // 配一張訂單；每關第一位固定剃光當暖身，第三位一定有指定髮型
     const T = q.tufts, kept = id => { const K = T.filter(ORDERS[id].keep); return T.filter(t => K.some(k => k === t || Math.hypot(k.x - t.x, k.y - t.y) < k.r * .45 + 16)); }; // 和要留的疊在一起、分不開的也一起留
     const can = (this.run.stage.orders || ORDER_MIX).filter(id => { const k = kept(id).length; return id === 'all' || k && T.length - k >= 3; }); // 只抽這個髮型做得到的訂單
     const id = n === 1 || !can.length ? 'all' : pick(n === 3 && can.some(o => o !== 'all') ? can.filter(o => o !== 'all') : can), keep = kept(id);
-    keep.forEach(t => { t.keep = true; t.hp = 1; }); q.goal = keep.map(t => ({ ...t })); if (id !== 'all') q.final = -1;
+    keep.forEach(t => { t.keep = true; t.hp = 1; }); q.goal = keep.map(t => ({ ...t }));
     return Object.assign(q, { order: id, mood: CFG.mood });
   },
   grow(style, rate) { const T = Art.makeHair(style); T.forEach(t => t.hp = Math.random() < rate ? CFG.bossHairHp : 1); return T; },
   pose0() { return { x: 0, y: 0, rot: 0, act: null, actT: 0, nextAct: rnd(1.6, 3), scar: 0, hurtT: 0, say: '', sayT: 0, slide: 1, fin: 0, wob: 0 }; },
   makeBoss() {
     const b = this.run.stage.boss;
-    return { boss: b, phase: 1, style: b.hair, tufts: this.grow(b.hair, 1), color: b.color, skin: '#eab48c', cape: '#b197fc', brow: 12, thick: 16, stache: INK, final: pick([0, 2, 4]), ...this.pose0() };
+    return { boss: b, phase: 1, style: b.hair, tufts: this.grow(b.hair, 1), color: b.color, skin: '#eab48c', cape: '#b197fc', brow: 12, thick: 16, stache: INK, face: pick([0, 2, 4]), final: -1, ...this.pose0() };
   },
   remaining() { const r = this.run; return r.mode === 'boss' ? 1 : Math.max(0, r.stage.n - r.done + (r.mode === 'story' && !r.bossDown ? 1 : 0)); },
   next() {
@@ -180,7 +180,7 @@ const Game = {
     r.bits = r.bits.filter(b => (b.life -= dt) > 0); r.bits.forEach(b => { b.vy += 1300 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; });
     r.pops = r.pops.filter(p => (p.life -= dt) > 0); r.leaving = r.leaving.filter(q => (q.outT += dt) < .7);
     if (r.over) { r.endT += dt; if (r.endT > 1.9 && !r.shown) { r.shown = true; UI.result(r); } return; }
-    if (r.cut) { r.cut = Math.max(0, r.cut - dt); if (!r.cut) { r.musouT = CFG.musouTime; } return; }
+    if (r.cut) { r.cut = Math.max(0, r.cut - dt); if (!r.cut) this.musouStart(r); return; }
     if (this.stroke && this.t - this.stroke.t0 > CFG.strokeTime) this.endSlice(this.stroke);
     r.st += dt; r.invul = Math.max(0, r.invul - dt); r.bolt = Math.max(0, r.bolt - dt);
     const q = r.q;
@@ -192,11 +192,7 @@ const Game = {
     if (r.state === 'regrow') { if (r.st > .45 && this.left() === 0) { q.tufts = this.grow(q.boss.hair, 1); q.color = pick(HAIR_COLORS.slice(2).filter(k => k !== q.color)); } q.tufts.forEach(t => t.pop = clamp((r.st - .45) * 3, 0, 1)); if (r.st > .85) { q.tufts.forEach(t => t.pop = 1); this.set('cut'); } }
     this.behave(q, dt);
     if (r.musouT) {
-      r.musouT = Math.max(0, r.musouT - dt); r.gauge = 100 * r.musouT / CFG.musouTime;
-      if ((r.autoT -= dt) <= 0) {
-        r.autoT = .13; const a = rnd(0, Math.PI), h = r.q ? this.headAt(r.q) : { x: 270, y: 560 + OY }, ox = rnd(-70, 70), oy = rnd(-190, 60), A = { x: h.x + ox - Math.cos(a) * 230, y: h.y + oy - Math.sin(a) * 230 }, B = { x: h.x + ox + Math.cos(a) * 230, y: h.y + oy + Math.sin(a) * 230 };
-        r.slashes = (r.slashes || []).concat({ A, B, life: .22 }); this.swing(Math.random() < .5 ? -1 : 1); Voice.say(r.g, "attack", .34); const s = { hair: new Set(), n: 0 }; for (let i = 0; i <= 24; i++) this.probe(lerp(A.x, B.x, i / 24), lerp(A.y, B.y, i / 24), 30, s);
-      }
+      r.musouT = Math.max(0, r.musouT - dt); r.gauge = 100 * r.musouT / r.musouMax; this.musouTick(r, dt);
       if (r.state === 'done' && r.st > .28) this.push(Math.random() < .5 ? -1 : 1);
     }
     if (r.over) return;
