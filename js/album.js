@@ -7,7 +7,9 @@ Object.assign(Game, {
     const L = STYLES.filter(s => s.fin != null && s.rar === k), N = L.filter(s => !Save.d.album[s.id]); return pick(N.length && Math.random() < STYLE_RULE.fresh ? N : L); // 款式多，所以一半機率直接給還沒收集的
   },
   award(q) {
-    const r = this.run, ok = !q.scar && (q.boss || q.mood === this.moodMax()); let s;
+    if (this.run.mode === 'tut') return; // 教學的造型不進圖鑑
+    if (q.boss) return this.pop(BOSS_LOOK[q.boss.look].title, W / 2, 250 + OY, 44, '#ffd91f', false, 1.6); // BOSS 是專屬髮型，不從圖鑑抽
+    const r = this.run, ok = !q.scar && q.mood === this.moodMax(); let s;
     if (q.angry) s = styleOf('angry'); else if (q.order && q.order !== 'all') s = q.mood === this.moodMax() ? STYLES.find(s => s.order === q.order) : null; else { s = this.rollStyle(q, ok); q.final = s.fin; }
     if (!s) return; q.styleId = s.id; const d = Save.d, first = !d.album[s.id]; d.album[s.id] = (d.album[s.id] || 0) + 1; if (!q.angry) q.say = s.say;
     if (first) { const g = STYLE_RULE.gold[s.rar - 1]; d.albumNew.push(s.id); d.coins += g; (r.newStyles = r.newStyles || []).push(s.id); r.styleGold = (r.styleGold || 0) + g; this.pop('新髮型! ' + s.name, W / 2, 250 + OY, 40, ['#fff', '#5ce1ff', '#ffd91f'][s.rar - 1], false, 1.6); Sound.item(); if (s.rar === 3) Sound.win(); }

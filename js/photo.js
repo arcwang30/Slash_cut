@@ -1,6 +1,7 @@
 /* 剪完拍照分享。遊戲中只記下每位客人剪髮前後的資料 (run.photos)，打開照片頁時才算圖，所以不影響遊玩順暢度。
    3D 算圖在 scene3d.js 的 G3.shoot；圖片在玩家的裝置上產生，不會上傳。 */
 const PHOTO = { w: 540, h: 675, scale: 2 };   // 輸出 1080×1350 (4:5，適合社群)
+const lookName = p => p.style ? p.style.name : p.look.boss ? BOSS_LOOK[p.look.boss.look].title : '失手之作';
 const copyHair = T => T.map(t => ({ ...t, alive: true, pop: 1 }));
 { const { next, shorn, wrong, award } = Game;
   Game.next = function () { next.call(this); const q = this.run.q; if (q && !q.before) { q.before = copyHair(q.tufts); q.color0 = q.color; } };
@@ -27,7 +28,7 @@ const Photo = {
     c.save(); c.translate(x + 62, y + 6); c.rotate(-.05); c.beginPath(); c.roundRect(-56, -19, 112, 38, 10); Art.ink(c, col, 5); this.fit(c, label, 0, 1, 23, 98, { lw: 0 }); c.restore();
   },
   async draw(p, r) {
-    const name = p.style ? p.style.name : '失手之作', boss = p.look.boss;
+    const name = lookName(p), boss = p.look.boss;
     await this.fonts(['亂剪無雙', name, p.say, r.g.name, r.stage.name, '剪髮前', '剪髮後', '理髮師', '最強一刀', '斬', '積分', '魔王']);
     const [A, B] = G3.shoot(p), v = document.createElement('canvas'), k = PHOTO.scale, c = v.getContext('2d'); v.width = PHOTO.w * k; v.height = PHOTO.h * k; c.scale(k, k);
     c.fillStyle = '#ffc51f'; c.fillRect(0, 0, 540, 675); c.fillStyle = '#ffb400'; for (let y = 0; y < 27; y++) for (let x = 0; x < 22; x++) { Art.ell(c, x * 26 + (y % 2) * 13, y * 26, 5, 5); c.fill(); }
@@ -61,7 +62,7 @@ Object.assign(UI, {
     await new Promise(k => setTimeout(k, 30)); // 先讓「沖洗中」畫出來
     try {
       if (job !== Photo.job) return; const v = await Photo.draw(p, r); if (job !== Photo.job) return; const blob = await new Promise(k => v.toBlob(k, 'image/png')); if (job !== Photo.job || !m.isConnected) return; if (!blob) throw 0;
-      Photo.file = new File([blob], 'slash-cut.png', { type: 'image/png' }); Photo.name = p.style ? p.style.name : '失手之作'; if (Photo.url) URL.revokeObjectURL(Photo.url); img.src = Photo.url = URL.createObjectURL(blob); img.hidden = false; wait.hidden = true; B.forEach(b => b.disabled = false);
+      Photo.file = new File([blob], 'slash-cut.png', { type: 'image/png' }); Photo.name = lookName(p); if (Photo.url) URL.revokeObjectURL(Photo.url); img.src = Photo.url = URL.createObjectURL(blob); img.hidden = false; wait.hidden = true; B.forEach(b => b.disabled = false);
     } catch (e) { console.error(e); if (job === Photo.job) { img.hidden = true; wait.hidden = false; this.photoTell('照片沖洗失敗，請再試一次'); } }
   },
   photoTell(s) { const e = $('#menu .photo .tell'); if (e) e.textContent = s; },

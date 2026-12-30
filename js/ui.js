@@ -65,7 +65,7 @@ const UI = {
   stage(k) { return CHALLENGES.find(c => c.id === k) || STAGES[+k]; },
   brief(k) {
     const s = this.stage(k), ch = !!s.mode; this.gear = {}; this.cur = k;
-    this.show(`${this.head(ch ? '挑戰任務' : '第 ' + (+k + 1) + ' 關', ch ? 'challenge' : 'map')}<article class="scroll"><h2>${s.name}</h2>${ch ? '' : starRow(Save.d.stars[k] || 0)}<dl><dt>任務目標</dt><dd>${ch ? s.goal : `剪完 ${s.n} 位士兵，再剃光 BOSS「${s.boss.name}」`}</dd><dt>限制時間</dt><dd>${s.sec} 秒</dd><dt>失敗條件</dt><dd>${ch ? s.lose : '時間到'}，或生命歸零</dd></dl></article>
+    this.show(`${this.head(ch ? '挑戰任務' : '第 ' + (+k + 1) + ' 關', ch ? 'challenge' : 'map')}<article class="scroll"><h2>${s.name}</h2>${ch ? '' : starRow(Save.d.stars[k] || 0)}<dl><dt>任務目標</dt><dd>${ch ? s.goal : `剪完 ${s.n} 位士兵，再剪好 BOSS「${s.boss.name}」`}</dd><dt>限制時間</dt><dd>${s.sec} 秒</dd><dt>失敗條件</dt><dd>${ch ? s.lose : '時間到'}，或生命歸零</dd></dl></article>
     <h2 class="sub">攜帶道具</h2><div class="gear">${SHOP.map(i => `<button aria-pressed="false" data-gear="${i.id}" ${Save.d.inv[i.id] ? '' : 'disabled'}><canvas data-item="${i.icon}" aria-hidden="true"></canvas><b>${i.name}</b><small>持有 ${Save.d.inv[i.id]}</small></button>`).join('')}</div><button class="btn big wide" data-go="play">開剪！</button>`);
   },
   play() { const k = this.cur, s = this.stage(k); for (const i in this.gear) if (this.gear[i]) Save.d.inv[i]--; Save.write(); this.hide(); Game.start(s, s.mode ? -1 : +k, gen(Save.d.general), this.gear); this.gear = {}; },
@@ -81,10 +81,10 @@ const UI = {
   resume() { this.hide(); if (Game.run) Game.run.paused = false; Sound.startBgm(); },
   result(r) {
     const d = Save.d, key = r.idx < 0 ? r.stage.id : r.idx, stars = r.win ? 1 + (r.hits <= 1) + (r.time / r.time0 > .25) : 0;
-    const coin = Math.round((r.score / CFG.scorePerCoin + stars * 60) * (r.P.coin || 1) * Fac.coin()) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
+    const coin = Math.round((r.score / CFG.scorePerCoin + stars * 60) * (r.P.coin || 1) * Fac.coin()) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; r.coin = coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
     d.rank.push({ score: r.score, g: r.g.name, s: r.stage.name, c: r.best }); d.rank.sort((a, b) => b.score - a.score); d.rank.length = Math.min(10, d.rank.length); Save.write();
     const nx = r.idx >= 0 && r.win && STAGES[r.idx + 1]; this.show('', 'veil');
-    this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd>${r.mode === 'story' ? `<dt>會心一擊</dt><dd>${r.crits || 0} 次</dd>` : ''}<dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd>+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
+    this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd>${r.mode === 'story' ? `<dt>會心一擊</dt><dd>${r.crits || 0} 次</dd>` : ''}<dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd class="coinrow">+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
   }
 };
 

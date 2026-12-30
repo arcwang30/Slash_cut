@@ -46,7 +46,7 @@ const STORY_EN = [
   },
   { // 3 Lü Bu
     boss: ["Best of men, best of steeds, and the longest hair of all! Who dares touch it?", "It grew three more feet yesterday! I had to squat to get through your door!", "...Not the middle one! That one is my soul!"],
-    after: "...It's chilly. But at last, I can walk out standing up.",
+    after: "...That's me? Handsome. And at last, I can walk out standing up.",
     lines: {
       guanyu: ["Your hair is so long, Red Hare cannot see the road.", "I never bow to a doorway. Cut it, and neither will you."],
       zhaoyun: ["General Lü, your hair arrived first. You came a bit later.", "That must be hard. After this, you'll walk out standing tall."],
@@ -54,7 +54,7 @@ const STORY_EN = [
       yueying: ["Measured! Your hair is taller than you are.", "I'll make the door bigger. First, let's make you smaller."],
       caocao: ["Fine hair! If I can't have it, I'll cut it.", "The door stays. It's the customer I change."],
       xiahou: ["I dare! I could see that hair with my eye shut!", "Then stay squatting! That's the perfect height!"],
-      xuchu: ["I do. I shaved my own head, so what's one more?", "Get a head like mine and you won't need to squat."],
+      xuchu: ["I do. I shaved my own head, so what's one more?", "I'll cut it short and you won't need to squat."],
       zhenji: ["Long is not the same as beautiful. I'll say it only once.", "Bowing as you enter? How polite. Extra points."],
       zhouyu: ["They call me the handsome one, yet this hair defeats me.", "Our door is low but our standards are high. Please sit."],
       sunshang: ["I dare! Best in the world? Messiest in the world!", "Then don't stand up! I can reach just right!"],
@@ -63,7 +63,7 @@ const STORY_EN = [
       xiaoqiao: ["Mr. Lü Bu, your head looks like a giant purple yam!", "Poor thing! I'll cut it so you won't bump your head!"]
     },
     duo: {
-      zhangfei: ["Three-named traitor! Today you get three haircuts!", "I'm only paying for one!", "Then I'll put all three on the same head!", "...Wh-which three?", "Bald, bald, and BALD!"],
+      zhangfei: ["Three-named traitor! Today you get three haircuts!", "I'm only paying for one!", "Then I'll put all three on the same head!", "...Wh-which three?", "Handsome, handsomer, and 'who is THAT?!'"],
       zhangliao: ["Zhang Liao? Didn't you use to work for me?", "Yes. Three years of your hair slapping me in the face.", "Why didn't you say so?!", "I did. You said it was \"the wind of the war god\".", "...Just cut it."]
     }
   },
@@ -91,7 +91,7 @@ const STORY_EN = [
     }
   },
   { // 5 Chen Gong
-    boss: ["Good timing. I haven't slept in three months. My hair hasn't stopped either.", "I gave my lord a hundred plans. He heard none. Each one grew me an inch.", "Go ahead. Mind the brush behind my ear. I have overtime later."],
+    boss: ["Good timing. I haven't slept in three months. My hair hasn't stopped either.", "I gave my lord a hundred plans. He heard none. Each one grew me an inch.", "Go ahead. Mind my glasses. I have overtime later."],
     after: "What a relief... I checked the books. All the oil money goes to a man who keeps looking back.",
     lines: {
       guanyu: ["Late nights ruin hair. Even I stop reading at midnight.", "Good advice grates on the ear. Long hair, on the wind. Allow me."],
@@ -131,7 +131,7 @@ const STORY_EN = [
       xiaoqiao: ["Your curls are so pretty! Like a princess!", "Ten thousand? You'd have to shampoo ten thousand times!"]
     },
     duo: {
-      guanyu: ["Halt! My general Yan Liang entered your shop and never came back!", "He did go back. You did not recognize him.", "Nonsense! Only some bald man came by yesterday...", "That was him.", "...No wonder he said hello."],
+      guanyu: ["Halt! My general Yan Liang entered your shop and never came back!", "He did go back. You did not recognize him.", "Nonsense! Only some handsome man came by yesterday...", "That was him.", "...No wonder he said hello."],
       caocao: ["A-Man! You're the one who cut my bangs when we were kids!", "Benchu, I cut them crooked. It has haunted me ever since.", "Do you know how long they laughed at me?!", "That's why I'm here today. To cut them straight.", "...Really straight this time?"],
       zhenji: ["My former daughter-in-law! Quick, praise my curls!", "Father, you hogged the mirror for six hours a day.", "Beauty takes time!", "So in all that house, only you ever saw your own face.", "...You've all been holding a grudge?"]
     }
@@ -143,13 +143,13 @@ const STORY_EN = [
       guanyu: ["However high the wall, I enter by the front gate.", "A comb cannot get in. My blade can."],
       zhangfei: ["Defend this! One roar and your wall comes down!", "So how do you wash it? ...Oh. That explains the smell!"],
       zhaoyun: ["This wall has eight gates. In by southeast, out by west.", "No problem. I'm used to charging in alone."],
-      yueying: ["Blocks! Is your head made of toy blocks?", "The bricks don't line up. Quicker to knock it down."],
+      yueying: ["A helmet! Is that hair crash-proof?", "The bricks don't line up. Quicker to knock it down."],
       caocao: ["Zixiao, I told you to guard the castle, not become one.", "Do my orders not get in either? Sit."],
       xiahou: ["Family or not, I'm tearing this wall down!", "Can't get in? Then we ram it!"],
       zhangliao: ["Good defense. But I broke a bigger one with 800 men.", "No head is unbeatable. Some just haven't had their turn."],
       xuchu: ["Run into a wall? I'm the best at that!", "My hammer says it can get in."],
-      zhenji: ["It's square... I need to sit down.", "No water? So you've never washed it. Three steps back, please."],
-      sunshang: ["It's so square, I just want to hit it!", "Our doors can't stop me! You think your head will?"],
+      zhenji: ["It's so thick... I need to sit down.", "No water? So you've never washed it. Three steps back, please."],
+      sunshang: ["So round and hard, I just want to hit it!", "Our doors can't stop me! You think your head will?"],
       sunce: ["A siege! My favorite!", "The Little Conqueror never needs a ladder!"],
       ganning: ["First man up the wall? That's always me!", "The harder the wall, the better the loot! Right?"],
       xiaoqiao: ["Can I build a little house on your head?", "Knock, knock! Anybody home?"]
@@ -160,25 +160,25 @@ const STORY_EN = [
     }
   },
   { // 8 Xiahou En
-    boss: ["I carry the Chancellor's sword! See? Even my hair's a sword!", "I just had tiny bangs. Then I put on the oil and whoosh, a sword! Cool, huh?", "Make me look cool! We're taking a photo for the campaign!"],
+    boss: ["I carry the Chancellor's sword! See? Even my hair is all swords!", "I just had tiny bangs. Then I put on the oil and whoosh, swords! Cool, huh?", "Make me look cool! We're taking a photo for the campaign!"],
     after: "So cool! Oh, there's a new guy at work. He always looks back, like he's hiding something.",
     lines: {
-      guanyu: ["A sword belongs at the hip, not on the head.", "Wipe your nose first. Then we may speak of cool."],
+      guanyu: ["A sword belongs at the hip, not on the head.", "Wash your face first. Then we may speak of cool."],
       zhuge: ["Others hold their swords. You wear yours. Clever, but unwise.", "What comes with a whoosh often goes with a whoosh."],
       yueying: ["The tip is off by three degrees. Want me to fix it?", "Whoosh! I love that sound! It's going in my clippers!"],
-      xiahou: ["You're a Xiahou! Stand up straight! Wipe that nose!", "Cool, my foot! You're a disgrace to the family!"],
+      xiahou: ["You're a Xiahou! Stand up straight! Go wash your face!", "Cool, my foot! You're a disgrace to the family!"],
       zhangliao: ["Where's the real sword?", "Cool. But you still forgot the real one."],
-      xuchu: ["You carry the sword. I carry lunch.", "Cool! But your snot's longer than your sword."],
-      zhenji: ["Clean your nose. Then we'll discuss hair.", "A fine sword has an edge. Yours only has split ends."],
-      zhouyu: ["Your nose is dripping half a beat late.", "A drawn sword should ring out. Yours just goes whoosh."],
+      xuchu: ["You carry the sword. I carry lunch.", "Cool! But your hair pokes worse than your sword."],
+      zhenji: ["Wash your face. Then we'll discuss hair.", "A fine sword has an edge. Yours only has split ends."],
+      zhouyu: ["You yawned half a beat late.", "A drawn sword should ring out. Yours just goes whoosh."],
       sunshang: ["My maids carry two swords each, you know.", "All that bragging over ONE sword? Give me a break!"],
       sunce: ["Sword hair! Come on, let's duel, your hair and mine!", "Cool! But it'll be even cooler when I'm done!"],
       ganning: ["A treasure sword? What's it worth? Let me see!", "Swords that grow for free? Now that's a business!"],
-      xiaoqiao: ["Wow! But your nose is runny. Here's my hanky.", "Whoosh! Again! Do the whoosh again!"]
+      xiaoqiao: ["Wow! But you just woke up, right? Here's a towel.", "Whoosh! Again! Do the whoosh again!"]
     },
     duo: {
       zhaoyun: ["You're Zhao Zilong! Are you really charging seven times today?", "This is my sixth. I dropped in to cut your hair on the way.", "I'm just a stop on the way?!", "Oh, and I'll be borrowing the Qinggang Sword too.", "That's the Chancellor's! He'll kill me!"],
-      zhangfei: ["I AM ZHANG FEI OF YAN! WHO DARES GET A SHAVE?!", "Y-you scared me! My snot went back in!", "Ha! One roar on the bridge beats any hair dryer!", "All my hair is standing up...", "Perfect for cutting! Hold still!"],
+      zhangfei: ["I AM ZHANG FEI OF YAN! WHO DARES GET A SHAVE?!", "Y-you scared me! I'm wide awake now!", "Ha! One roar on the bridge beats any hair dryer!", "All my hair is standing up...", "Perfect for cutting! Hold still!"],
       caocao: ["Xiahou En. Where is my sword?", "Reporting, Chancellor! It's on my head!", "I mean the real one.", "...I think I hung the laundry on it.", "Fetch it when we're done. And bring in the laundry."]
     }
   },
@@ -229,7 +229,7 @@ const STORY_EN = [
     }
   },
   { // 11 Xiahou Yuan
-    boss: ["500 li in three days, 1,000 in six! I run fast, but my hair grows faster!", "I never miss at a hundred paces! But lately my bangs block my aim.", "I'll bite the arrow, you cut. Cut it crooked and I'll shoot your sign!"],
+    boss: ["500 li in three days, 1,000 in six! I run fast, but my hair grows faster!", "I never miss at a hundred paces! But lately my bangs block my aim.", "I'll sit still, you cut. Cut it crooked and I'll shoot your sign!"],
     after: "I can see! I'm guarding those oil barrels for Zhongda. He said it's... soy sauce.",
     lines: {
       guanyu: ["Run as fast as you like. Your hair will follow.", "A clear aim needs a clear mind. I shall clear both."],
@@ -242,25 +242,25 @@ const STORY_EN = [
       zhenji: ["So quick on your feet, yet you forgot your comb.", "Bangs that cover the eyes are called curtains."],
       zhouyu: ["Enough fast pieces. Time for something slower.", "Bowstrings need tuning. So does hair. Shall we?"],
       sunshang: ["Fast? My arrows are faster than your legs!", "Just tie it up, silly! ...Never mind, I'll cut it!"],
-      sunce: ["Race me! Loser goes bald!", "If it's in the way, cut it! That's how I live!"],
+      sunce: ["Race me! Loser gets a haircut!", "If it's in the way, cut it! That's how I live!"],
       ganning: ["With the wind behind me, my ship beats you!", "A hundred paces? I can smell money across a river!"],
-      xiaoqiao: ["Mr. Hawk, can you fly?", "You can talk with an arrow in your mouth? Do it again!"]
+      xiaoqiao: ["Mr. Hawk, can you fly?", "A hundred paces? Amazing! Teach me, teach me!"]
     },
     duo: {
-      xiahou: ["Brother Dun! You came to see me!", "Miaocai! That mop hurts my eye, and I've only got one!", "Between the two of us, we've got a full pair of eyes!", "You're just closing yours! Open it!", "I've been aiming so long, it got stuck!"],
+      xiahou: ["Brother Dun! You came to see me!", "Miaocai! That mop hurts my eye, and I've only got one!", "Between the two of us, we've got three good eyes!", "Both of yours are behind your bangs!", "No wonder I keep hitting our own side!"],
       zhangfei: ["Zhang Fei! You married my niece, so call me Uncle!", "...Uncle.", "Good boy! So, do I get a discount today?", "Family pays nothing! I only take hair!", "Wait, how MUCH hair?"]
     }
   },
   { // 12 Sima Yi
-    boss: ["Heh heh... I gave Zhang Jiao the recipe. All the world's hair is in my palm.", "While they fuss over their own hair, nobody will notice... the back of my head.", "Who's there? Who's behind me? Don't look! There's... a bald spot!"],
-    after: "If everyone is bald, nobody can laugh at my bald spot. So this... is world peace.",
+    boss: ["Heh heh... I gave Zhang Jiao the recipe. All the world's hair is in my palm.", "While they fuss over their own hair, nobody will notice... the back of my head.", "Who's there? Who's behind me? Don't look! There's... a cowlick that won't lie flat!"],
+    after: "My cowlick... lies flat? And the world is at peace. So all I ever needed was a good barber.",
     lines: {
       guanyu: ["For the sake of one head, you threw all heads into chaos.", "Stand straight and sit tall, and you need not fear for your back."],
       zhangfei: ["So it was YOU! My arms are killing me from all this shaving!", "Your head? What about it? Turn around, let me see!"],
       zhaoyun: ["Eleven stages, and I've found you at last. Please, sit.", "So all that looking back was never about enemies."],
-      xiahou: ["So you're behind this! Sit down!", "So you're missing a patch! I'm missing an eye and I look great!"],
+      xiahou: ["So you're behind this! Sit down!", "So you've got a cowlick! I'm missing an eye and I look great!"],
       zhangliao: ["Found you. My last customer.", "I saw the back of your head long ago. I just never said."],
-      xuchu: ["I bought your oil for three years! Refund!", "I'm bald all over and I'm real happy."],
+      xuchu: ["I bought your oil for three years! Refund!", "I only got one tuft, and it sticks up too. I'm real happy."],
       zhenji: ["With a heart that dark, no wonder your hair is a wreck.", "Hiding it is the ugliest style of all."],
       zhouyu: ["So you composed this song of chaos.", "Time for the finale. I'll write you a clean ending."],
       sunshang: ["Three broken doors! You're the one who's paying!", "All this over THAT? You should've just said so!"],
@@ -269,8 +269,8 @@ const STORY_EN = [
       xiaoqiao: ["Bad man! You made everybody fight! Say sorry!", "What's wrong with your head? Want me to kiss it better?"]
     },
     duo: {
-      zhuge: ["Kongming. Did you foresee my visit?", "I also foresaw that you have no appointment.", "...Then I'll come another day.", "I have already locked the door.", "You... foresaw my bald spot too?"],
-      caocao: ["Chancellor! I was only researching... hair care.", "Zhongda, I dreamed of three horses at one trough.", "...A perfectly normal dream, surely?", "All three had a bald spot at the back.", "Y-you knew all along?"],
+      zhuge: ["Kongming. Did you foresee my visit?", "I also foresaw that you have no appointment.", "...Then I'll come another day.", "I have already locked the door.", "You... foresaw my cowlick too?"],
+      caocao: ["Chancellor! I was only researching... hair care.", "Zhongda, I dreamed of three horses at one trough.", "...A perfectly normal dream, surely?", "All three had a cowlick at the back.", "Y-you knew all along?"],
       yueying: ["Huang Yueying, I built a copy of your mechanical ox!", "I know. You put its tongue in backward.", "...No wonder it only walks in reverse.", "That's how it got a photo of the back of your head.", "Delete it! Delete it now!"]
     }
   }

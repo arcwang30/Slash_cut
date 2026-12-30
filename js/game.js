@@ -142,7 +142,7 @@ const Game = {
   shorn(q) {
     const r = this.run;
     if (q.boss && q.phase < q.boss.phases) {
-      q.phase++; q.regrow = .7; r.score += 1000; q.say = pick(LINES.boss); q.sayT = 1.5; q.act = null; this.set('regrow'); this.pop('一層剃光!', W / 2, 400 + OY, 46, '#ffd91f'); if (!calm) r.shake = .3; Sound.boom(); return;
+      q.phase++; q.regrow = .7; r.score += 1000; q.say = pick(LINES.boss); q.sayT = 1.5; q.act = null; this.set('regrow'); this.pop('一層剪完!', W / 2, 400 + OY, 46, '#ffd91f'); if (!calm) r.shake = .3; Sound.boom(); return;
     }
     q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; const ok = !q.scar && (q.boss || q.mood === this.moodMax()); r.gain = ok ? CFG.perfectBonus + (q.goal && q.goal.length ? CFG.orderBonus * (r.P.order || 1) : 0) : 0; r.score += r.gain;
     if (q.boss) { r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }

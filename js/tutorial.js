@@ -9,6 +9,7 @@ const LESSONS = [
   { id: 'prank', name: '客人搗亂', text: ['出現「!」就先停手', '等客人停下來再剪'], hair: 'long', miss: '再練一次！' },
   { id: 'musou', name: '發動無雙', text: ['無雙滿了！點左下角的「無雙」', '一口氣把頭髮剪光'], hair: 'bigafro', miss: '要用無雙喔！' }
 ];
+const TUT_FIN = 44;   // 教學專用的「見習生」造型，不在圖鑑裡 (finals.js)
 const TUT_STAGE = { id: 'tut', mode: 'tut', name: '理髮入門', n: LESSONS.length, sec: 99, act: 99, spd: 1, hair: ['afro'], orders: ['fringe'], pranks: ['sway'] };
 const Tut = { must() { const d = Save.d; return !d.tut && !d.tutorial && !Object.keys(d.stars).length; }, on(r = Game.run) { return !!r && r.mode === 'tut'; } };
 
@@ -19,7 +20,7 @@ const Tut = { must() { const d = Save.d; return !d.tut && !d.tutorial && !Object
   };
   Game.start = function (...a) {
     start.apply(this, a); const r = this.run; if (!Tut.on(r)) return;
-    r.queue = LESSONS.map((L, i) => { const q = this.order({ style: L.hair, tufts: this.grow(L.hair, 0), color: HAIR_COLORS[i % HAIR_COLORS.length], skin: SKINS[i % SKINS.length], cape: CAPES[i % CAPES.length], brow: 0, thick: 10, stache: null, face: i % 5, final: i % 5, ...this.pose0() }, L.id === 'order' ? 3 : 1); return Object.assign(q, { les: i, styled: true, nextAct: 99, hair0: copyHair(q.tufts) }); });
+    r.queue = LESSONS.map((L, i) => { const q = this.order({ style: L.hair, tufts: this.grow(L.hair, 0), color: HAIR_COLORS[i % HAIR_COLORS.length], skin: SKINS[i % SKINS.length], cape: CAPES[i % CAPES.length], brow: 0, thick: 10, stache: null, face: i % 5, final: TUT_FIN, ...this.pose0() }, L.id === 'order' ? 3 : 1); return Object.assign(q, { les: i, styled: true, nextAct: 99, hair0: copyHair(q.tufts) }); });
   };
   Game.next = function () {
     const r = this.run; if (!Tut.on(r)) return next.call(this); if (r.done >= LESSONS.length) return this.finish(true);

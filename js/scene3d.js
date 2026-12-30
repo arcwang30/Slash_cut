@@ -129,9 +129,9 @@
       m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
       m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
       const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act(e, t);
-      if (m.hat) m.hat.visible = !q.fin; if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
+      if (m.groom) m.groom(q.fin || 0); else if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
       m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
-      m.head.userData.face({ expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, lookX: o.lx, lookY: o.ly });
+      m.head.userData.face({ expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, done: !!q.fin, lookX: o.lx, lookY: o.ly });
     },
     sync(dt) {
       const r = Game.run, t = Game.t, S = this.shop; this.guests.forEach(m => m.seen = false); S.stripe.offset.y = -t * .35; S.noren.forEach((n, i) => n.rotation.x = Math.sin(t * 1.6 + i * .7) * .13); S.lamps.forEach((l, i) => l.rotation.z = Math.sin(t * 1.3 + i) * .05);
@@ -147,7 +147,7 @@
       } else {
         this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
-          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (q.expr) e = q.expr; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
+          if (!q) return; const m = this.guest(q), s = Game.stroke; let e = q.boss ? 'angry' : 'normal', lx = 0, ly = 0; if (q.act === 'sleep' && q.actT > .55) e = 'sleep'; else if (q.expr) e = q.expr; else if (s && r.state === 'cut' && !q.fake && !(q.sk && q.sk.block)) { const h = Game.headAt(q), dx = s.x - h.x, dy = s.y - h.y; if (Math.hypot(dx, dy) < 165) { e = 'scared'; lx = clamp(dx / 80, -1, 1); ly = clamp(dy / 80, -1, 1); } } if (q.fin) e = q.angry ? 'angry' : q.boss && !BOSS_LOOK[q.boss.look].smile && (r.state !== 'done' || r.st > 1) ? 'cool' : 'happy'; if (q.stun > 0 || q.tell) e = 'scared'; if (q.hurtT > 0) e = 'hurt'; this.pose(q, m, dt, t, { expr: e, lx, ly }); m.visible = !r.cut;
         });
         if (r.cut && !calm) { const k = 1 - r.cut / 1.35; eye.set(lerp(-330, 210, k), 244, 505); look.copy(g.position).add(V(30, -30, 0)); } else if (r.musouT && !calm) { const a = Math.sin(r.musouT * 1.9) * .15; eye.set(Math.sin(a) * this.D, 210, Math.cos(a) * this.D); }
         if (r.shake) { eye.x += rnd(-70, 70) * r.shake; eye.y += rnd(-70, 70) * r.shake; }
@@ -201,8 +201,8 @@
       R.setPixelRatio(1); R.setSize(N, N, false);
       const out = [0, 1].map(after => {
         const s = new T.Scene(), m = makeGuest({ ...p.look, color: after ? p.color : p.color0 }), col = after ? p.color : p.color0; this.lights(s); m.scratch(false); m.stubble.material.color.set(col); m.head.userData.eyes.forEach(e => e.visible = false);
-        (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (after) { m.head.add(makeFinal(p.final, col)); if (m.hat) m.hat.visible = false; }
-        m.head.userData.face({ expr: after ? (p.angry ? 'angry' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0 }); m.rotation.y = after ? -.2 : .2;
+        (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (m.groom) m.groom(after); else if (after) m.head.add(makeFinal(p.final, col));
+        m.head.userData.face({ expr: after ? (p.angry ? 'angry' : p.look.boss && !BOSS_LOOK[p.look.boss.look].smile ? 'cool' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0, done: !!after }); m.rotation.y = after ? -.2 : .2;
         s.add(m); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.free(m); return o;
       }); this.resize(); return out;
     },

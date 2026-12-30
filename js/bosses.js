@@ -1,172 +1,141 @@
-/* 12 位 BOSS 的專屬造型：膚色、臉型、眼睛、鼻子、嘴巴、臉上花紋、髮型與配件。
+/* 12 位 BOSS 的專屬造型：剪前 = 太久沒剪的亂髮，剪後 = 正常帥氣的髮型。設計圖在 design/bosses-before-after.png。
    config.js 的 boss.look 對應這裡的 id。臉部平面圖座標：中心 (0,0)、y 向下、寬約 ±97；3D 零件座標：頭中心為原點、y 向上、臉朝 +z。
-   eye = [寬, 上高, 下高, 眼尾上揚]、ir 瞳孔大小、ex 兩眼距離；head = 臉型 (jaw 越大下巴越尖，wx 臉寬)；colors = 每層頭髮的顏色 */
+   title 剪後髮型的名稱 (要加進 lang.js)；eye = [寬, 上高, 下高, 眼尾上揚]、ir 瞳孔大小；head = 臉型 (jaw 越大下巴越尖，wx 臉寬)
+   before(a) 可以剪的髮束：a(x, y, 半徑, 形狀, 前排?, 角度)；after(S, g, h) 剪好的髮型；beard、hat、paint 的最後一個參數 = 剪好了沒；trim 剪後短鬍的深淺；smile 剪後開懷大笑 */
 const BOSS_LOOK = (() => {
-  const LEFT = [-1, 1], D = Math.PI / 180;
-  const zigzag = (c, x0, x1, n, y, h) => { c.beginPath(); for (let i = 0; i <= n * 2; i++) c.lineTo(lerp(x0, x1, i / n / 2), y(i / n / 2) + (i % 2 ? h : 0)); };
-  // 露齒嘴：w 半寬、y 高度、cv 嘴角上揚 (負 = 往下)、h 張開、n 牙齒數、tooth(i) 指定牙色 (null = 缺牙)、fang 尖牙位置
-  const grin = (c, H, { w, y, cv, h, n, tooth, fang = [] }) => {
-    const P = () => { c.beginPath(); c.moveTo(-w, y); c.quadraticCurveTo(0, y + cv * 2, w, y); c.quadraticCurveTo(w * .8, y + cv + h, 0, y + cv + h); c.quadraticCurveTo(-w * .8, y + cv + h, -w, y); c.closePath(); };
-    P(); c.fillStyle = '#4a0a1c'; c.fill(); c.save(); P(); c.clip(); const z = w * 2 / n; for (let i = 0; i < n; i++) { const k = tooth ? tooth(i) : '#fffdf4'; if (!k) continue; c.fillStyle = k; c.strokeStyle = INK; c.lineWidth = 1.6; const x = -w + i * z, t = y + cv * (1 - ((i + .5) / n * 2 - 1) ** 2) - 6; c.beginPath(); c.roundRect(x + .6, t, z - 1.2, h * .95 + 4, 3); c.fill(); c.stroke(); } c.restore();
-    P(); c.strokeStyle = INK; c.lineWidth = 3.6; c.lineJoin = 'round'; c.stroke(); fang.forEach(([x, d]) => { const t = y + cv * (1 - (x / w) ** 2); c.beginPath(); c.moveTo(x - 5, t); c.lineTo(x + 5, t); c.lineTo(x, t + d); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }); H.line([-w - 4, y + 3, -w - 7, y - 3, -w - 3, y - 8], 2.6, H.dk); H.line([w + 4, y + 3, w + 7, y - 3, w + 3, y - 8], 2.6, H.dk);
+  const LR = [-1, 1], RAD = Math.PI / 180;
+  let C;                                                          // 3D 工具 (chars3d.js 傳進 BossKit)
+  const poly = pts => (c, e, tl) => { c.beginPath(); pts(tl).forEach((p, i) => i ? c.quadraticCurveTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); };
+  const BROW = {
+    sword: poly(t => [[-23, t * .7 + 1], [2, -13, 33, -9 - t * .5], [6, -3, -22, t * .7 + 9]]),
+    thick: poly(t => [[-25, t * .7 - 3], [2, -17, 33, -8 - t * .5], [28, 4, 6, 1], [-8, 4, -24, t * .7 + 12]]),
+    soft: poly(t => [[-22, t * .5 + 1], [2, -12, 28, -2], [4, -5, -21, t * .5 + 7]])
   };
-  const flat = (c, H, ...L) => L.forEach(p => H.line(p, 4, INK));
-  const tri = (c, col, ...p) => { c.beginPath(); p.forEach(q => c.lineTo(q[0], q[1])); c.closePath(); c.fillStyle = col; c.fill(); };
-  const blob = (c, col, x, y, rx, ry, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fillStyle = col; c.fill(); };
-  // 眉毛：在眉心座標畫 (x 往外側為正)
-  const brow = pts => (c, e, tl) => { c.beginPath(); pts(tl).forEach((p, i) => i ? c.quadraticCurveTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); };
-  const FLAME = brow(t => [[-26, t + 7], [-12, -8, 8, -8 - t * .5], [4, -16, 16, -26 - t * .4], [16, -14, 34, -20 - t * .7], [26, 2, 4, 4], [-12, 6, -26, t + 7]]);
+  /* ---- 剪前：自然的長髮與亂髮，只是太久沒剪 ---- */
+  const D0 = (s, d) => s > 0 ? -d * RAD : Math.PI + d * RAD;       // 往外 d 度 (0 = 水平、負 = 往下)
+  const crown = (a, n, R, r, kind, a0 = -165, a1 = -15, lean = .4) => { for (let i = 0; i < n; i++) { const t = (a0 + (a1 - a0) * i / (n - 1)) * RAD; a(Math.cos(t) * R, Math.sin(t) * R * 1.02 - 4, r, kind, 0, t + lean * Math.sign(Math.cos(t) || 1)); } };
+  const sides = (a, L, kind) => L.forEach(([x, y, r, d]) => LR.forEach(s => a(s * x, y, r, kind, 0, D0(s, d))));
+  const fringe = (a, L, kind) => { L.forEach(([x, y, r, deg]) => a(x * 1.08, y - 12, r + 8, kind, 1, deg * RAD)); };
+  /* ---- 剪後：用武將同款的髮束 ---- */
+  const row = (S, a0, a1, n, e0, e1, w, o) => { for (let i = 0; i < n; i++) C.flow(S, a0 + (a1 - a0) * i / (n - 1), e0, typeof e1 === 'function' ? e1(i) : e1, w, typeof o === 'function' ? o(i) : o || {}); };
+  const v3 = (...p) => C.V(...p);
+  const backNeat = (S, y = -.5, w = 25) => row(S, 1.75, 4.53, 10, .85, y, w, { tip: v3(0, -10, 4), lift: 8 });
+  const burns = (S, e = -.2, w = 13) => LR.forEach(s => { C.flow(S, s * 1.27, .55, e, w, { lift: 5, tip: v3(s, -10, 2) }); C.flow(S, s * 1.52, .6, e - .1, w + 3, { lift: 6, tip: v3(s * 2, -8, 0) }); });
+  const part = (S, side, L, w = 21, lift = 14) => L.forEach(([a, b, e]) => C.flow(S, side * a, 1.22, e, w, { sweep: side * (b - a), lift, tip: v3(side * b * 13, -14, 3) }));
+  /* 往後梳：髮際線中間高、鬢角低，髮束往頭頂後方收 */
+  const slick = (S, w = 20, lift = 12, n = 15) => { for (let i = 0; i < n; i++) { const k = i / (n - 1) * 2 - 1, a = k * 1.62; C.flow(S, a, .74 - .5 * k * k, 1.36 - .62 * k * k, w, { sweep: k * .75, lift: lift * (1 - .45 * k * k), root: .55, tip: v3(k * 6, 0, -30) }); } LR.forEach(s => C.flow(S, s * 1.38, .3, -.22, 11, { lift: 4, tip: v3(0, -8, 3) })); };
+  /* 修得很短的鬍子：直接畫在臉上，邊緣乾淨 */
+  const trim = (c, col, k) => { c.save(); c.globalAlpha = k; c.fillStyle = col; c.beginPath(); c.moveTo(-94, 18); c.quadraticCurveTo(-74, 54, -44, 58); c.quadraticCurveTo(-34, 44, -14, 44); c.quadraticCurveTo(0, 50, 14, 44); c.quadraticCurveTo(34, 44, 44, 58); c.quadraticCurveTo(74, 54, 94, 18); c.lineTo(96, 118); c.lineTo(-96, 118); c.closePath(); c.moveTo(-23, 62); c.quadraticCurveTo(0, 88, 30, 60); c.quadraticCurveTo(4, 48, -23, 62); c.closePath(); c.fill('evenodd'); c.restore(); };
+  const upLocks = (S, n, a0, a1, el, H, w, fx = 0, fz = 0) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), a = a0 + (a1 - a0) * u, p = C.onHead(a, el, 99), h = H * (.86 + .14 * Math.sin(i * 2.4)), o = v3(p.x * .22 + fx, h, p.z * .12 + fz); S.lock([p, p.clone().addScaledVector(o, .45).add(v3(0, 4, 5)), p.clone().addScaledVector(o, .85), p.clone().add(o).add(v3(fx * .8, -4, fz * .6))], w, 9, v3(0, 20, 0), { root: .85 }); } };
+  const band = (g, col, y = 34, r = 103, k = 1.7) => { const t = C.torus(r, 6.5, typeof col === 'string' ? C.cm(col, { rim: .2 }) : col, 0, y, 0, 3); t.scale.z = k; t.rotation.x = Math.PI / 2 - .3; g.add(t); };
+  const goatee = (g, z, col, len, w = 7, wild = 0) => { const n = wild ? 7 : 5; for (let i = 0; i < n; i++) { const k = i - (n - 1) / 2; g.add(z.lock([[k * 6, -92, 77 - Math.abs(k) * 2], [k * (7 + wild * 3), -92 - len * .5, 82], [k * (3 + wild * 5), -92 - len + Math.abs(k) * (wild ? 9 : 8), 74]], w, 5, z.hair(col), { root: .9, ink: 2.6 })); } };
+  const stache = (g, z, col, L, w = 6) => LR.forEach(s => g.add(z.lock([[s * 2, -43, 98], [s * L * .45, -44, 97], [s * L * .85, -56, 88], [s * L, -70, 80]], w, 5, z.hair(col), { n: 14, root: .9, ink: 2.4 })));
+  const jawBeard = (g, z, col, len, w) => { for (let i = -4; i <= 4; i++) { const a = i / 4 * 1.25, x = Math.sin(a) * 86, Zz = Math.cos(a) * 80, y = -82 + Math.abs(i) * 13; g.add(z.lock([[x * .96, y, Zz - 5], [x * 1.04, y - len * .5, Zz + 5], [x * 1.0, y - len + Math.abs(i) * len * .1, Zz + 1]], w, 7, z.hair(col), { root: .9, ink: 2.6 })); } };
+
   const L = {
-    /* 1 張角：黃天神髮油推銷員。漩渦眼、長鉤鼻加痣、缺牙大笑、額頭貼符 */
-    zhangjiao: {
-      skin: '#e6c385', cape: '#ffd166', colors: ['#f2b51d', '#ff8c2e'], brow: '#c98a12', head: { jaw: .5, cheek: 2.4, chin: 1.3 }, eye: [24, 25, 20, -2], ir: 17, sclera: '#fff3b8', iris: '#e08a00', swirl: '#7a2f00',
-      brows: brow(t => [[-20, t], [6, -20, 28, 2], [40, 18, 38, 44], [30, 22, 18, 6], [0, -4, -20, t + 7]]),
-      paint(c, H) { LEFT.forEach(s => { H.rg(s * 37, 32, 26, 'rgba(120,70,20,1)', .5, .5); H.line([s * 58, 26, s * 74, 34, s * 78, 50], 2.2, H.dk); H.line([s * 40, 38, s * 58, 48, s * 60, 66], 2.4, H.dk); }); },
-      mouth(c, H, e) { grin(c, H, { w: 42, y: e === 'angry' ? 66 : 56, cv: e === 'angry' ? -9 : 13, h: e === 'happy' ? 30 : 20, n: 8, tooth: i => i === 2 ? null : i === 5 ? '#ffc51f' : '#fff6d8' }); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 20, 90], [0, 2, 110], [0, -20, 130], [0, -44, 122]], 15, 13, m, { root: .7 }), Z.oval(9, 8, 10, m, -13, -30, 100, 3), Z.oval(9, 8, 10, m, 13, -30, 100, 3), Z.ball(5, '#7a3f1c', 10, -8, 118, 2)); const p = new Z.T.Group(); p.add(Z.lock([[0, 4, 0], [3, -20, 8], [-4, -58, 8], [8, -112, 0]], 13, 8, Z.hair('#c98a12'), { root: .8 })); p.position.set(0, -98, 66); g.add(p); Z.talisman(g); }
-    },
-    /* 2 華雄：關西猛將。方臉粗眉、眼上刀疤、寬鼻、絡腮鬍 */
-    huaxiong: {
-      skin: '#d99a68', cape: '#ff8787', colors: ['#a8322a', '#6b2f1c'], brow: '#5a1712', head: { jaw: -.12, cheek: 1.2, chin: .9, wx: 1.04 }, eye: [21, 13, 10, 6], ir: 8.5, ex: 38, sclera: '#fffdf8', iris: '#7a3b1e',
-      brows: FLAME, noBlush: 1,
-      paint(c, H) { H.rg(0, 76, 62, 'rgba(90,30,20,1)', .42, .55); H.line([-60, -34, -46, 2, -44, 36], 5, '#a8503a'); [[-56, -14], [-47, 24]].forEach(([x, y]) => H.line([x - 7, y + 3, x, y, x + 7, y - 4], 2.6, '#a8503a')); LEFT.forEach(s => { H.line([s * 21, 38, s * 36, 46, s * 38, 58], 2.6, H.dk); H.line([s * 20, 27, s * 36, 34, s * 52, 25], 2, H.dk); }); H.line([-5, -34, -8, -26, -5, -19], 2.4, H.dk); H.line([5, -34, 8, -26, 5, -19], 2.4, H.dk); },
-      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 31, y: 56, cv: 9, h: 20, n: 7 }), true; if (e === 'angry') return grin(c, H, { w: 29, y: 64, cv: -5, h: 17, n: 7 }), true; flat(c, H, [-24, 68, 0, 58, 24, 68]); H.line([-9, 77, 0, 79, 9, 77], 2, H.dk); return true; },
-      build(g, Z, m) { g.add(Z.oval(12, 20, 13, m, 0, -10, 92, 0), Z.oval(21, 12, 15, m, 0, -28, 97, 3), Z.oval(4.5, 3, 3, '#6b3320', -8, -36, 109, 0), Z.oval(4.5, 3, 3, '#6b3320', 8, -36, 109, 0)); const h = Z.hair('#6b1f18'); for (let i = -4; i <= 4; i++) { const a = i / 4 * 1.25, x = Math.sin(a) * 88, z = Math.cos(a) * 82, y = -84 + Math.abs(i) * 13; g.add(Z.lock([[x * .95, y, z - 6], [x * 1.08, y - 22, z + 7], [x * 1.05, y - 50 + Math.abs(i) * 5, z + 2]], 15, 8, h, { root: .85, ink: 3 })); } }
-    },
-    /* 3 呂布：鬼神。黑眼白紅瞳、額紋、刀鋒鼻、尖牙冷笑、雉雞翎金冠 */
-    lubu: {
-      skin: '#efc4a2', cape: '#495057', colors: ['#7b2cbf', '#c2185b', '#2b2440', '#7b2cbf', '#c2185b'], brow: '#2a0f45', head: { jaw: .5, cheek: .3, chin: 1.6 }, eye: [27, 15, 10, 11], ir: 10, sclera: '#1b1026', iris: '#ff2d2d', slit: 1, glow: '#ff5a3a',
-      brows: FLAME, noBlush: 1,
-      paint(c, H) { LEFT.forEach(s => { H.rg(s * 42, 0, 34, 'rgba(160,20,60,1)', .6, .7); tri(c, '#c5183d', [s * 56, 18], [s * 90, 34], [s * 60, 27]); tri(c, '#c5183d', [s * 52, 26], [s * 78, 58], [s * 55, 38]); }); tri(c, '#c5183d', [0, -34], [-9, -58], [0, -84], [9, -58]); LEFT.forEach(s => tri(c, '#c5183d', [s * 8, -44], [s * 24, -64], [s * 13, -52])); },
-      mouth(c, H, e) { if (e === 'normal' || e === 'cool') { flat(c, H, [-28, 60, 6, 78, 33, 50]); [[-14, 66], [17, 65]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.lineTo(x, y + 14); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }); return true; } grin(c, H, { w: 36, y: e === 'angry' ? 64 : 56, cv: e === 'angry' ? -4 : 10, h: 24, n: 8, fang: [[-22, 17], [22, 17]] }); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 26, 88], [0, 0, 104], [0, -26, 118], [0, -38, 102]], 9, 11, m, { root: .8 })); },
-      hat(g, Z) { const G = Z.GOLD(); LEFT.forEach(s => { g.add(Z.lock([[s * 34, 92, -30], [s * 74, 210, -46], [s * 142, 286, -40], [s * 208, 262, -20]], 15, 5, Z.stripe('#c5183d', '#ffd35a'), { n: 18, root: .5, ink: 4 }), Z.ball(12, G, s * 34, 94, -28, 3)); }); }
-    },
-    /* 4 袁術：蜂蜜皇帝。圓臉雙下巴、瞇瞇眼、大紅圓鼻、嘟嘴翹鬍子 */
-    yuanshu: {
-      skin: '#f3c79c', cape: '#ffa94d', colors: ['#f0a020', '#e8762a', '#ffd23f'], brow: '#8a4b12', head: { jaw: -.22, cheek: 5, chin: .1, wx: 1.14 }, eye: [17, 8, 9, 3], ir: 7.5, ex: 40, sclera: '#fffdf8', iris: '#6b3a12',
-      brows: brow(() => [[-10, -2], [2, -14, 14, -2], [2, 8, -10, -2]]),
-      paint(c, H) { LEFT.forEach(s => { H.rg(s * 66, 40, 34, 'rgba(255,60,70,1)', .75, .85); H.line([s * 24, 14, s * 40, 26, s * 58, 14], 2.4, H.dk); }); H.line([-44, 88, 0, 104, 44, 88], 3, H.dk); blob(c, '#ffb52b', 50, 74, 8, 11); blob(c, '#fff3c4', 47, 71, 2.4, 3.6); H.line([33, 62, 44, 60, 50, 66], 6, '#ffb52b'); },
-      mouth(c, H, e) { if (e === 'happy') return false; const y = 67; c.lineWidth = 3; c.strokeStyle = INK; c.fillStyle = '#f0607a'; c.beginPath(); c.moveTo(-17, y); c.quadraticCurveTo(-12, y - 14, 0, y - 6); c.quadraticCurveTo(12, y - 14, 17, y); c.quadraticCurveTo(10, y + 15, 0, y + 14); c.quadraticCurveTo(-10, y + 15, -17, y); c.closePath(); c.fill(); c.stroke(); H.line([-11, y + 1, 0, e === 'angry' ? y - 6 : y + 5, 11, y + 1], 2.6, INK); return true; },
-      build(g, Z, m) { g.add(Z.ball(18, Z.cm('#f2705a'), 0, -30, 104, 3), Z.oval(5, 4, 3, '#ffffff', -6, -23, 119, 0)); LEFT.forEach(s => { g.add(Z.lock([[s * 4, -50, 98], [s * 30, -56, 100], [s * 52, -48, 92], [s * 56, -30, 90], [s * 44, -26, 94]], 6, 5, Z.hair('#5a2f0c'), { n: 14, root: .9, ink: 2.6 })); const r = Z.torus(15, 5, Z.GOLD(), s * 116, -52, 0, 3); g.add(r, Z.ball(8, '#2fc48a', s * 116, -72, 2, 3)); }); }
-    },
-    /* 5 陳宮：熬夜軍師。圓眼鏡、厚黑眼圈、細長尖鼻、下垂苦嘴、耳後夾毛筆 */
-    chengong: {
-      skin: '#dccbb8', cape: '#a5b4d0', colors: ['#3d5a80', '#27415f', '#5b7aa6'], brow: '#22334d', head: { jaw: .68, cheek: -.6, chin: 1.7, wx: .92 }, eye: [19, 9, 13, -7], ir: 8, sclera: '#f4eee6', iris: '#5d7391', noBlush: 1,
-      brows: brow(t => [[-24, -12 + t * .4], [0, -14, 26, 8], [0, -6, -24, -6 + t * .4]]),
-      paint(c, H) { LEFT.forEach(s => { H.rg(s * 37, 24, 26, 'rgba(70,50,110,1)', .85, .62); H.line([s * 20, 30, s * 37, 42, s * 54, 28], 2.4, '#6a5a86'); H.line([s * 24, 38, s * 38, 48, s * 50, 36], 1.8, '#6a5a86'); H.line([s * 66, 40, s * 58, 58, s * 60, 72], 2.4, H.dk); }); [0, 1].forEach(i => H.line([-24, -56 - i * 12, 0, -52 - i * 12, 24, -56 - i * 12], 2, H.dk)); },
-      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 20, y: 66, cv: 5, h: 10, n: 6 }), true; flat(c, H, e === 'angry' ? [-20, 78, 0, 58, 20, 78] : [-17, 74, 0, 64, 17, 74]); H.line([-6, 82, 0, 80, 6, 82], 2, H.dk); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 24, 88], [0, -4, 106], [0, -34, 138], [0, -42, 118]], 8, 9, m, { root: .7 })); LEFT.forEach(s => { g.add(Z.torus(28, 3.6, '#20283a', s * 37, -9, 106, 2)); const lens = new Z.T.Mesh(new Z.T.CircleGeometry(27, 28), new Z.T.MeshBasicMaterial({ color: '#cfe8ff', transparent: true, opacity: .2, depthWrite: false })); lens.position.set(s * 37, -9, 106); g.add(lens, Z.limb(Z.V(s * 65, -5, 104), Z.V(s * 92, 0, 20), 2.6, '#20283a')); }); g.add(Z.limb(Z.V(-9, -6, 108), Z.V(9, -6, 108), 3, '#20283a'), Z.limb(Z.V(92, -28, 34), Z.V(116, 60, 18), 5, '#c5283d'), Z.lock([[91, -26, 34], [86, -44, 38], [85, -62, 42]], 8, 8, '#241a3a', { root: 1 })); [-1, 0, 1].forEach(i => g.add(Z.lock([[i * 6, -98, 74], [i * 12, -124, 80], [i * 9, -156 + Math.abs(i) * 16, 74]], 5, 4, Z.hair('#22334d'), { root: .9, ink: 2.4 }))); }
-    },
-    /* 6 袁紹：貴公子。星星眼、長睫毛、翹鼻、金牙、縱捲髮、寶石額冠 */
-    yuanshao: {
-      skin: '#ffe0c4', cape: '#ffd43b', colors: ['#f0c419', '#ffdf6b', '#e0962a'], brow: '#8a6410', head: { jaw: .38, cheek: .8, chin: 2.6 }, eye: [22, 26, 17, 6], ir: 14, sclera: '#ffffff', iris: '#2a8fd8', star: 1, lashes: 1,
-      brows: brow(t => [[-24, t * .5 + 2], [4, -24, 30, -12], [6, -14, -24, t * .5 + 8]]),
-      paint(c, H) { LEFT.forEach(s => H.rg(s * 42, -8, 32, 'rgba(60,140,230,1)', .6, .55)); blob(c, INK, 46, 46, 3.4, 3.4); H.line([0, 88, -2, 94, 0, 100], 3, H.dk); },
-      mouth(c, H, e) { const w = e === 'angry' ? 28 : 31, y = e === 'angry' ? 66 : 57; grin(c, H, { w, y, cv: e === 'angry' ? -5 : 10, h: e === 'happy' ? 24 : 14, n: 6, tooth: i => i % 2 ? '#ffc51f' : '#ffe07a' }); if (e !== 'angry') { c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 2.6 : 12; c.lineTo(27 + Math.sin(a) * r, 58 + Math.cos(a) * r); } c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke(); } return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 24, 88], [0, 2, 102], [0, -16, 126], [0, -10, 130]], 9, 11, m, { root: .7 }), Z.oval(14, 9, 13, m, 0, -24, 108, 3), Z.oval(4, 3, 3, '#7a3b2a', -6, -30, 118, 0), Z.oval(4, 3, 3, '#7a3b2a', 6, -30, 118, 0)); LEFT.forEach(s => g.add(Z.oval(8, 12, 7, '#e83e6b', s * 104, -46, 8, 3))); },
-      hat(g, Z) { const G = Z.GOLD(); g.add(Z.lock([[-84, 40, 52], [-50, 58, 82], [0, 52, 98]], 6, 5, G, { root: 1, ink: 3 }), Z.lock([[84, 40, 52], [50, 58, 82], [0, 52, 98]], 6, 5, G, { root: 1, ink: 3 }), Z.oval(10, 14, 7, '#2a6fe8', 0, 48, 102, 3)); }
-    },
-    /* 7 曹仁：鐵壁。方塊下巴、一字眉、塌鼻貼布、鋼牙 */
-    caoren: {
-      skin: '#c99068', cape: '#74c0fc', colors: ['#31708e', '#4b5563', '#1f8a70'], brow: '#17303d', head: { jaw: -.42, cheek: 1.5, chin: 1, wx: 1.08 }, eye: [20, 8, 7, 2], ir: 7, sclera: '#fffdf8', iris: '#3a6f8f', noBlush: 1, uni: 1,
-      brows(c, e) { const y = e === 'scared' || e === 'hurt' ? -8 : 0; c.beginPath(); c.roundRect(-39, -9 + y, 68, 17, 3); c.fill(); },
-      paint(c, H) { c.fillStyle = H.rgba('#2b3a4a', .42); c.beginPath(); c.moveTo(-92, 34); c.lineTo(-50, 44); c.lineTo(-44, 48); c.lineTo(44, 48); c.lineTo(50, 44); c.lineTo(92, 34); c.lineTo(80, 108); c.lineTo(-80, 108); c.closePath(); c.fill(); H.line([46, 24, 60, 38, 74, 50], 5, '#8a4a34'); H.line([72, 24, 60, 38, 48, 52], 5, '#8a4a34'); },
-      mouth(c, H, e) { const y = 54, h = 28, w = e === 'happy' ? 42 : 36; c.beginPath(); c.roundRect(-w, y, w * 2, h, 5); const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#f4f9ff'); g.addColorStop(.5, '#9fb3c8'); g.addColorStop(1, '#dfe9f4'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.8; c.stroke(); c.lineWidth = 2; c.beginPath(); c.moveTo(-w, y + h / 2); c.lineTo(w, y + h / 2); for (let i = 1; i < 6; i++) { const x = -w + w * 2 * i / 6; c.moveTo(x, y); c.lineTo(x, y + h); } c.stroke(); return true; },
-      build(g, Z, m) { g.add(Z.oval(31, 14, 17, m, 0, -31, 96, 3), Z.oval(19, 15, 17, m, 0, -22, 100, 3), Z.oval(5, 3.4, 3, '#5a2a1c', -11, -40, 110, 0), Z.oval(5, 3.4, 3, '#5a2a1c', 11, -40, 110, 0)); const b = Z.box(44, 14, 8, '#fff0d8', 0, -12, 116, 2.4); b.rotation.x = -.4; g.add(b); LEFT.forEach(s => g.add(Z.cyl(10, 22, Z.STEEL(), s * 106, -34, 6, 3))); }
-    },
-    /* 8 夏侯恩：愛現的年輕跟班。雀斑、臉上貼布、得意的歪嘴笑、一點鼻水 (台詞會提到) */
-    xiahouen: {
-      skin: '#ffd2a6', cape: '#8ce99a', colors: ['#2f9e6e', '#5b8e7d', '#86c232'], brow: '#1c4a36', head: { jaw: .3, cheek: 1, chin: .5 }, eye: [21, 24, 17, 2], ir: 12.5, ex: 37, sclera: '#ffffff', iris: '#3f8f5a',
-      brows: brow(t => [[-20, t * .5 + 1], [4, -20, 27, -7], [5, -10, -20, t * .5 + 8]]),
-      paint(c, H) { LEFT.forEach(s => [[50, 38], [60, 34], [67, 42], [57, 45]].forEach(([x, y]) => blob(c, '#d08a50', s * x, y, 2.2, 1.9))); },
-      mouth(c, H, e) { if (e === 'happy') return false; if (e === 'angry') return grin(c, H, { w: 24, y: 64, cv: -4, h: 13, n: 6 }), true; H.line([-17, 62, 6, 75, 25, 54], 4, INK); H.line([23, 50, 29, 52, 29, 58], 2.4, H.dk); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 14, 90], [0, -4, 100], [0, -20, 113], [0, -29, 102]], 9, 10, m, { root: .6 })); const sn = new Z.T.Mesh(new Z.T.SphereGeometry(1, 16, 12), new Z.T.MeshToonMaterial({ color: '#a8f0d8', transparent: true, opacity: .85 })); sn.scale.set(4, 9, 4); sn.position.set(6, -40, 102); g.add(sn); const pl = Z.box(30, 11, 4, '#f7c98f', -64, -46, 67, 2.2); pl.rotation.set(0, -.7, .4); g.add(pl); }
-    },
-    /* 9 蔡瑁：精明的水軍都督。半瞇眼、長直鼻、兩撇細長鬍、山羊鬍 */
-    caimao: {
-      skin: '#e8b98c', cape: '#66d9e8', colors: ['#1f8fc4', '#1a6fb0', '#26b3a6', '#1f8fc4'], brow: '#134a68', head: { jaw: .46, cheek: .5, chin: 1.5, wx: .98 }, eye: [23, 11, 11, 3], ir: 9, ex: 37, sclera: '#fffdf4', iris: '#2f7f9e', noBlush: 1,
-      brows: brow(t => [[-22, t * .7 + 1], [2, -17, 30, -10], [4, -9, -22, t * .7 + 7]]),
-      paint(c, H) { LEFT.forEach(s => { H.rg(s * 37, 24, 22, 'rgba(110,60,40,1)', .4, .5); H.line([s * 21, 27, s * 37, 34, s * 53, 24], 2.2, H.dk); H.line([s * 27, 44, s * 41, 54, s * 40, 70], 2.4, H.dk); }); H.line([-22, -58, 0, -62, 22, -58], 2, H.dk); },
-      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 26, y: 60, cv: 7, h: 16, n: 7 }), true; if (e === 'angry') return grin(c, H, { w: 23, y: 68, cv: -4, h: 13, n: 6 }), true; H.line([-16, 66, 4, 74, 22, 60], 4, INK); H.line([-4, 78, 4, 80, 11, 77], 2, H.dk); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 24, 88], [0, 0, 103], [0, -24, 119], [0, -35, 103]], 9, 11, m, { root: .75 })); const h = Z.hair('#134a68'); LEFT.forEach(s => g.add(Z.lock([[s * 3, -44, 100], [s * 26, -49, 101], [s * 52, -66, 88], [s * 62, -96, 78], [s * 74, -112, 72]], 5.5, 5, h, { n: 16, root: .9, ink: 2.6 }))); [-1, 0, 1].forEach(i => g.add(Z.lock([[i * 6, -95, 76], [i * 9, -120, 82], [i * 4, -152 + Math.abs(i) * 14, 74]], 7, 5, h, { root: .9, ink: 2.6 }))); }
-    },
-    /* 10 馬超：錦馬超。俊臉劍眉、藍眼、高鼻、臉頰淺疤、銀額當 */
-    machao: {
-      skin: '#f3c49c', cape: '#dee2e6', colors: ['#dfe6ee', '#f2c14e', '#b9c7d8', '#e8a04a'], brow: '#5b6a7c', head: { jaw: .52, cheek: .3, chin: 1.3 }, eye: [25, 19, 13, 8], ir: 12, sclera: '#ffffff', iris: '#2f7fc4', noBlush: 1,
-      brows: FLAME,
-      paint(c, H) { LEFT.forEach(s => H.rg(s * 40, -4, 28, 'rgba(120,40,50,1)', .32, .55)); H.line([44, 36, 56, 44, 72, 46], 4, '#c9785a'); H.line([-4, -33, -7, -26, -4, -20], 2.2, H.dk); H.line([4, -33, 7, -26, 4, -20], 2.2, H.dk); },
-      mouth(c, H, e) { if (e === 'happy') return grin(c, H, { w: 27, y: 57, cv: 8, h: 18, n: 7 }), true; if (e === 'angry') return grin(c, H, { w: 26, y: 66, cv: -6, h: 16, n: 7 }), true; flat(c, H, [-18, 66, 2, 60, 19, 66]); H.line([-7, 74, 1, 76, 9, 74], 2, H.dk); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 26, 88], [0, 2, 102], [0, -22, 116], [0, -32, 101]], 8, 10, m, { root: .8 })); },
-      hat(g, Z) { const st = Z.STEEL(); LEFT.forEach(s => g.add(Z.lock([[s * 86, 38, 50], [s * 50, 52, 84], [0, 48, 99]], 9, 5, st, { root: 1, ink: 3 }))); g.add(Z.plate([[-15, 0], [0, 24], [15, 0], [0, -16]], 6, st, 3)); const p = g.children[g.children.length - 1]; p.position.set(0, 48, 101); g.add(Z.oval(6, 8, 5, '#e8392f', 0, 50, 107, 2)); }
-    },
-    /* 11 夏侯淵：神射鷹眼。一眼瞄準、鷹鉤嘴鼻、嘴裡咬箭、鷹翼髮 */
-    xiahouyuan: {
-      skin: '#d79a63', cape: '#91a7ff', colors: ['#4a4e8f', '#7a4a2a', '#2f6f8f', '#4a4e8f'], brow: '#e9eef8', head: { jaw: .34, cheek: .4, chin: 1.2 }, eye: [27, 25, 17, 11], ir: 15, sclera: '#fff3b0', iris: '#ffb400', wink: 1, noBlush: 1,
-      brows: brow(t => [[-24, t + 6], [2, -20, 40, -30], [30, -12, 36, -10], [16, -4, 22, 2], [0, 0, -24, t + 13]]),
-      paint(c, H) { LEFT.forEach(s => { tri(c, '#fffdf4', [s * 20, 34], [s * 78, 24], [s * 70, 38], [s * 26, 44]); tri(c, '#24285a', [s * 24, 44], [s * 74, 40], [s * 62, 54], [s * 32, 52]); }); },
-      mouth(c, H) { c.beginPath(); c.roundRect(-28, 56, 56, 22, 8); c.fillStyle = '#fffdf4'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3.4; c.stroke(); c.lineWidth = 1.8; c.beginPath(); [-18, -9, 0, 9, 18].forEach(x => { c.moveTo(x, 57); c.lineTo(x, 77); }); c.stroke(); return true; },
-      build(g, Z) { const b = Z.cm('#ffb52b', { spec: .3 }); g.add(Z.nose([[0, 14, 90], [0, -2, 116], [0, -24, 134], [0, -48, 120]], 17, 14, b, { root: .85 }), Z.oval(4, 2.6, 3, INK, -9, -12, 116, 0), Z.oval(4, 2.6, 3, INK, 9, -12, 116, 0)); const a = new Z.T.Group(); a.position.set(0, -68, 96); a.rotation.z = .1; a.add(Z.limb(Z.V(-122, 0, 0), Z.V(112, 0, 0), 4.5, '#a5673f'), Z.spike(11, 30, Z.STEEL(), Z.V(-134, 0, 0), Z.V(-1, 0, 0), 3)); [0, 1].forEach(i => LEFT.forEach(s => { const f = Z.plate([[0, 0], [34, 0], [44, 17], [12, 17]], 3, i ? '#fffdf4' : '#e8392f', 3); f.position.set(78 + i * 22, s * 2, 0); f.scale.set(.8, s * .9, 1); a.add(f); })); g.add(a); }
-    },
-    /* 12 司馬懿：狼顧之相。紫光細眼、第三隻眼、長尖鼻、裂到耳邊的笑、狼耳髮 */
-    simayi: {
-      skin: '#d6c8dc', cape: '#5f4b8b', colors: ['#5f3dc4', '#2b2440', '#364fc7', '#862e9c', '#5f3dc4'], brow: '#2a1650', head: { jaw: .74, cheek: .9, chin: 2.6, wx: .96 }, eye: [29, 10, 7, 12], ir: 8, sclera: '#f6ff9e', iris: '#8a1fd0', slit: 1, noBlush: 1, glow: '#d8ff4a',
-      brows: brow(t => [[-26, t + 6], [6, -8, 36, -28], [10, -2, -24, t + 12]]),
-      paint(c, H) { LEFT.forEach(s => { H.rg(s * 40, 6, 40, 'rgba(90,20,140,1)', .75, .7); H.line([s * 60, 34, s * 52, 52, s * 60, 66], 2.4, '#8a6fa0'); }); c.save(); c.translate(0, -54); c.beginPath(); c.moveTo(0, -20); c.quadraticCurveTo(13, 0, 0, 20); c.quadraticCurveTo(-13, 0, 0, -20); c.fillStyle = '#f6ff9e'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); blob(c, '#8a1fd0', 0, 0, 5, 8); blob(c, INK, 0, 0, 1.8, 7); c.restore(); },
-      mouth(c, H, e) { const k = e === 'angry' ? .72 : 1, Y = u => 40 + (1 - (u * 2 - 1) ** 2) * 32 * k, P = () => { c.beginPath(); for (let i = 0; i <= 20; i++) c.lineTo(-58 + i * 5.8, Y(i / 20)); for (let i = 20; i >= 0; i--) c.lineTo(-58 + i * 5.8, Y(i / 20) + Math.sin(i / 20 * Math.PI) * (e === 'happy' ? 22 : 15)); c.closePath(); }; P(); c.fillStyle = '#3a0a2a'; c.fill(); c.save(); P(); c.clip(); c.fillStyle = '#fffdf4'; c.strokeStyle = INK; c.lineWidth = 1.5; [0, 1].forEach(b => { zigzag(c, -58, 58, 13, u => Y(u) + (b ? Math.sin(u * Math.PI) * (e === 'happy' ? 22 : 15) : 0), b ? -9 : 9); c.lineTo(60, b ? 130 : 0); c.lineTo(-60, b ? 130 : 0); c.closePath(); c.fill(); c.stroke(); }); c.restore(); P(); c.strokeStyle = INK; c.lineWidth = 3.4; c.lineJoin = 'round'; c.stroke(); return true; },
-      build(g, Z, m) { g.add(Z.nose([[0, 28, 86], [0, 0, 104], [0, -30, 126], [0, -46, 110]], 8, 10, m, { root: .7 })); LEFT.forEach(s => g.add(Z.lock([[s * 6, -44, 100], [s * 34, -44, 98], [s * 62, -74, 82], [s * 72, -140, 72], [s * 62, -186, 66]], 5.5, 5, Z.hair('#2a1650'), { n: 18, root: 1, ink: 2.6 }))); g.add(Z.lock([[0, -108, 62], [2, -140, 68], [-5, -190, 60]], 10, 7, Z.hair('#2a1650'), { root: .9, ink: 3 })); }
-    }
+    // 張角：披頭散髮＋大鬍子 → 黃巾半束髮＋短山羊鬍
+    zhangjiao: { title: '黃巾半束髮', cape: '#ffd166', color: '#4b3a34', skin: '#eac49a', iris: '#b8781c', head: { jaw: .42, cheek: .6, chin: 1 }, eye: [23, 14, 11, 4], ir: 10,
+      before(a) { crown(a, 7, 112, 38, 'feather', -160, -20, .35); sides(a, [[116, -22, 34, -48], [128, 34, 34, -62], [132, 90, 32, -72], [122, 142, 28, -80]], 'feather'); fringe(a, [[-50, -74, 28, 112], [0, -84, 28, 98], [48, -74, 28, 66]], 'feather'); a(0, -160, 32, 'feather', 0, -1.2); },
+      after(S, g, h) { g.add(C.cap(h, 1.34, -.45)); slick(S, 20, 9); backNeat(S, -.55, 26); LR.forEach(s => { C.flow(S, s * 1.22, .66, -.42, 12, { tip: v3(s * 2, -30, 10), lift: 7 }); C.flow(S, s * 1.5, .6, -.5, 16, { tip: v3(s * 4, -28, 0) }); }); const t = new C.T.Group(); t.position.set(0, 106, -18); const Q = new C.Sweep(); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU; Q.lock([v3(0, 0, 0), v3(Math.cos(q) * 22, 18, Math.sin(q) * 20), v3(Math.cos(q) * 24, 38, Math.sin(q) * 22), v3(0, 52, 0)], 15, 9, v3(0, 24, 0)); } t.add(C.mesh(Q.geo(), h), C.mesh(new C.T.CylinderGeometry(19, 23, 18, 22), C.cm('#ffc51f'), 0, 2, 0)); g.add(t); },
+      beard(g, z, n) { stache(g, z, '#4b3a34', n ? 34 : 46, n ? 5 : 8); goatee(g, z, '#4b3a34', n ? 36 : 88, n ? 6 : 10, n ? 0 : 1); }, hat(g) { band(g, '#ffc51f', 38, 106); } },
+    // 華雄：往後炸開的長鬃髮 → 俐落背頭＋修齊的短鬍
+    huaxiong: { title: '俐落背頭', cape: '#ff8787', color: '#5b2a20', skin: '#d99a68', iris: '#7a3b1e', head: { jaw: .02, cheek: 1, chin: 1, wx: 1.03 }, eye: [22, 13, 10, 5], ir: 9, brows: BROW.thick, nw: 11,
+      paint(c, H) { H.line([-60, -34, -47, 2, -45, 34], 4.5, '#a8503a'); },
+      before(a) { crown(a, 9, 114, 38, 'flame', -190, 10); crown(a, 6, 160, 34, 'flame', -160, -20); sides(a, [[124, 62, 32, -40], [112, 112, 28, -62]], 'flame'); fringe(a, [[-44, -80, 27, 232], [0, -88, 27, 270], [44, -80, 27, -52]], 'flame'); },
+      after(S, g, h) { g.add(C.cap(h, 1.26, -.48)); slick(S, 22, 20); backNeat(S); },
+      trim: .8, beard(g, z, n) { if (!n) jawBeard(g, z, '#5b2a20', 54, 16); } },
+    // 呂布：狂亂長髮＋雉雞翎 → 瀏海高馬尾＋金冠
+    lubu: { title: '金冠高馬尾', cape: '#495057', color: '#33264f', skin: '#f3c9a6', iris: '#c5283d', head: { jaw: .5, cheek: .3, chin: 1.3 }, eye: [26, 16, 11, 9], ir: 11, brows: BROW.sword,
+      paint(c, H) { LR.forEach(s => H.rg(s * 42, 0, 28, 'rgba(150,20,50,1)', .35, .6)); },
+      before(a) { crown(a, 7, 116, 40, 'flame', -165, -15); crown(a, 4, 166, 36, 'flame', -130, -50); sides(a, [[128, -2, 36, -12], [140, 54, 36, -34], [140, 112, 32, -56]], 'flame'); fringe(a, [[-52, -72, 28, 128], [-8, -84, 28, 112], [44, -78, 28, 44]], 'flame'); },
+      after(S, g, h) { g.add(C.cap(h, 1.36, -.46)); part(S, 1, [[-.1, -.62, .12], [-.12, -.92, -.04], [-.14, -1.18, -.2]], 20, 14); part(S, 1, [[-.06, -.22, .3], [.0, .28, .24], [.06, .62, .08], [.1, .95, -.06], [.12, 1.2, -.24]], 20, 14); LR.forEach(s => C.flow(S, s * 1.46, .7, -.45, 16, { tip: v3(s * 5, -40, 2), lift: 7 })); backNeat(S, -.55, 27); const t = new C.T.Group(); t.position.set(0, 106, -40); const Q = new C.Sweep(); for (let i = 0; i < 9; i++) { const q = (i - 4) * .16; Q.lock([v3(0, 0, 0), v3(30 + q * 24, 38, -10 + q * 30), v3(88 + q * 22, 26, -14 + q * 40), v3(126 + q * 26, -50, -8 + q * 40), v3(118 + q * 44, -150 - i % 3 * 14, q * 40)], 19, 11, v3(40, -40, -10)); } t.add(C.mesh(Q.geo(), h)); g.add(t); },
+      hat(g, z, n) { const G = z.GOLD(); LR.forEach(s => g.add(z.lock([[s * 26, 118, -34], [s * 58, 196, -48], [s * 112, 236, -44], [s * 158, 214, -30]], 10, 4, z.stripe('#c5183d', '#ffd35a'), { n: 18, root: .5, ink: 3 }))); if (n) { const c = new C.T.Group(); c.position.set(0, 104, -26); c.add(z.mesh(new C.T.CylinderGeometry(26, 30, 24, 26), G, 0, 6, 0), z.plate([[-26, -8], [-30, 20], [-12, 14], [0, 40], [12, 14], [30, 20], [26, -8]], 7, G, 3), z.oval(6, 8, 5, z.cm('#e8392f', { spec: .8 }), 0, 8, 34, 2)); c.children[1].position.set(0, 0, 28); g.add(c); } } },
+    // 袁術：蓬到不行的大捲髮 → 紳士旁分油頭＋小鬍子
+    yuanshu: { title: '紳士油頭', cape: '#ffa94d', color: '#8a4f1e', skin: '#f3cda4', iris: '#6b3a12', head: { jaw: .08, cheek: 2, chin: .5, wx: 1.05 }, eye: [21, 14, 11, 1], ir: 10, brows: BROW.soft,
+      before(a) { crown(a, 9, 114, 40, 'wave', -185, 5); crown(a, 7, 168, 38, 'wave', -160, -20); sides(a, [[122, 62, 32, -20]], 'wave'); fringe(a, [[-52, -72, 28, 200], [0, -84, 28, 250], [50, -72, 28, -20]], 'wave'); },
+      after(S, g, h) { g.add(C.cap(h, 1.3, -.46)); slick(S, 20, 9); for (let i = 0; i < 7; i++) C.flow(S, -.5 + i * .16, .78 - i * .02, 1.12 - i * .07, 21, { sweep: .75, lift: 24 - i * 1.6, root: .5, tip: v3(16, -12, -16) }); backNeat(S); },
+      beard(g, z, n) { LR.forEach(s => g.add(z.lock(n ? [[s * 3, -45, 99], [s * 22, -50, 99], [s * 38, -46, 92], [s * 42, -36, 90]] : [[s * 3, -45, 99], [s * 28, -56, 98], [s * 54, -62, 86], [s * 70, -84, 74]], n ? 5 : 8, 5, z.hair('#6b3a14'), { n: 14, root: .9, ink: 2.4 }))); if (!n) goatee(g, z, '#6b3a14', 40, 8, 1); } },
+    // 陳宮：沒整理的長直髮 → 知性中分短髮＋眼鏡
+    chengong: { title: '知性中分', cape: '#a5b4d0', color: '#2c3f5c', skin: '#e9d3bc', iris: '#5d7391', head: { jaw: .54, cheek: 0, chin: 1.1, wx: .97 }, eye: [21, 13, 11, 1], ir: 10, brows: BROW.soft,
+      before(a) { crown(a, 6, 106, 38, 'feather', -155, -25, .5); sides(a, [[106, -30, 34, -66], [114, 24, 34, -78], [118, 78, 32, -82], [116, 130, 30, -86]], 'feather'); fringe(a, [[-62, -56, 29, 100], [-30, -72, 28, 96], [4, -78, 28, 88], [40, -68, 28, 80]], 'feather'); },
+      after(S, g, h) { g.add(C.cap(h, 1.36, -.46)); LR.forEach(s => part(S, s, [[.02, .42, .42], [.03, .72, .26], [.04, .98, .06], [.05, 1.2, -.14]], 21, 15)); LR.forEach(s => C.flow(S, s * 1.46, .7, -.36, 17, { tip: v3(s * 3, -10, 3), lift: 8 })); backNeat(S, -.55, 26); },
+      hat(g, z) { LR.forEach(s => { const r = z.torus(26, 3, '#20283a', s * 37, -8, 107, 2); r.scale.y = .86; g.add(r, z.limb(z.V(s * 63, -4, 104), z.V(s * 92, 0, 20), 2.6, '#20283a')); }); g.add(z.limb(z.V(-11, -4, 110), z.V(11, -4, 110), 3, '#20283a')); } },
+    // 袁紹：過長的金色大波浪 → 貴公子側分短髮
+    yuanshao: { title: '貴公子短髮', cape: '#ffd43b', color: '#d9a520', skin: '#ffe0c4', iris: '#2a8fd8', brow: '#8a6410', head: { jaw: .42, cheek: .4, chin: 1 }, eye: [22, 20, 14, 5], ir: 13, lashes: 1, brows: BROW.soft,
+      before(a) { crown(a, 7, 112, 40, 'wave', -165, -15); a(-30, -168, 36, 'wave', 0, -2); a(34, -170, 36, 'wave', 0, -1.1); sides(a, [[122, 0, 36, -40], [132, 54, 36, -55], [132, 108, 34, -65], [122, 156, 28, -75]], 'wave'); fringe(a, [[-54, -72, 28, 160], [-4, -86, 28, 220], [48, -74, 28, 10]], 'wave'); },
+      after(S, g, h) { g.add(C.cap(h, 1.34, -.45)); part(S, 1, [[-.42, -.78, .34], [-.44, -1.02, .12], [-.46, -1.24, -.1]], 20, 13); part(S, 1, [[-.4, .02, .46], [-.38, .36, .36], [-.36, .7, .22], [-.34, 1, .04], [-.32, 1.24, -.14]], 23, 20); LR.forEach(s => C.flow(S, s * 1.5, .7, -.38, 17, { tip: v3(s * 12, -10, 2), lift: 9 })); backNeat(S, -.6, 27); },
+      hat(g, z) { LR.forEach(s => g.add(z.ball(6, z.GOLD(), s * 100, -44, 4, 2), z.oval(5, 8, 4, '#2a6fe8', s * 100, -58, 4, 2))); } },
+    // 曹仁：又厚又重的安全帽頭 → 清爽平頭
+    caoren: { title: '清爽平頭', cape: '#74c0fc', color: '#2b3a44', skin: '#cf9a70', iris: '#3a6f8f', head: { jaw: -.02, cheek: .8, chin: .9, wx: 1.04 }, eye: [21, 12, 9, 2], ir: 9, brows: BROW.thick, nw: 11,
+      paint(c, H) { H.line([50, 22, 60, 36, 74, 46], 4, '#a8604a'); },
+      before(a) { crown(a, 9, 112, 40, 'puff', -190, 10); crown(a, 5, 150, 36, 'puff', -145, -35); sides(a, [[118, 60, 32, -50]], 'puff'); fringe(a, [[-64, -62, 28, 100], [-22, -74, 28, 95], [22, -74, 28, 85], [64, -62, 28, 80]], 'puff'); },
+      after(S, g, h) { g.add(C.cap(h, 1.3, -.44, 101)); slick(S, 18, 4); upLocks(S, 9, -.72, .72, .74, 32, 17, 0, -4); upLocks(S, 9, -.95, .95, .95, 22, 18, 0, -8); upLocks(S, 7, -1.2, 1.2, 1.2, 12, 20, 0, -8); backNeat(S, -.42, 24); },
+      trim: .3, beard(g, z, n) { if (!n) jawBeard(g, z, '#2b3a44', 30, 17); } },
+    // 夏侯恩：睡醒沒整理的鳥窩頭 → 蓬鬆韓系短髮
+    xiahouen: { title: '蓬鬆韓系短髮', cape: '#8ce99a', color: '#6b4a2e', skin: '#ffd8b0', iris: '#3f8f5a', head: { jaw: .4, cheek: .7, chin: .6 }, eye: [21, 22, 15, 1], ir: 13, brows: BROW.soft, smile: 1,
+      before(a) { [[-118, -26, 200], [-104, -84, 235], [-52, -120, 220], [0, -128, 290], [56, -118, 320], [104, -80, 290], [118, -22, -10], [-116, 34, 150], [118, 36, 40]].forEach(([x, y, d], i) => a(x, y, 38, i % 2 ? 'flame' : 'feather', 0, d * RAD)); a(-36, -176, 32, 'feather', 0, 240 * RAD); a(40, -172, 34, 'flame', 0, 300 * RAD); fringe(a, [[-52, -70, 28, 130], [-4, -82, 28, 60], [46, -72, 28, 100]], 'feather'); },
+      after(S, g, h) { g.add(C.cap(h, 1.38, -.46)); part(S, -1, [[-.5, -.86, .3], [-.5, -1.1, .02], [-.5, -1.3, -.2]], 20, 15); part(S, -1, [[-.45, -.3, .42], [-.4, -.02, .32], [-.36, .3, .38], [-.3, .62, .24], [-.26, .95, .1], [-.2, 1.24, -.16]], 23, 22); burns(S, -.25, 15); backNeat(S, -.55, 27); } },
+    // 蔡瑁：被海風吹亂的長捲髮 → 帥氣狼尾＋細鬍
+    caimao: { title: '帥氣狼尾', cape: '#66d9e8', color: '#1f4a66', skin: '#e8b98c', iris: '#2f7f9e', head: { jaw: .44, cheek: .3, chin: 1.1, wx: .98 }, eye: [23, 12, 11, 4], ir: 10, brows: BROW.sword,
+      before(a) { for (let i = 0; i < 9; i++) { const t = (-195 + i * 26) * RAD; a(Math.cos(t) * 116, Math.sin(t) * 114 - 4, 38, 'wave', 0, t + .7); } for (let i = 0; i < 5; i++) { const t = (-120 + i * 27) * RAD; a(Math.cos(t) * 166, Math.sin(t) * 158, 36, 'wave', 0, t + .8); } sides(a, [[126, 66, 32, -35], [120, 118, 28, -60]], 'wave'); fringe(a, [[-50, -72, 28, 170], [0, -84, 28, 330], [48, -74, 28, 10]], 'wave'); },
+      after(S, g, h) { g.add(C.cap(h, 1.34, -.46)); part(S, -1, [[-.36, -.7, .36], [-.38, -.98, .12], [-.4, -1.22, -.12]], 20, 14); part(S, -1, [[-.32, .1, .5], [-.3, .46, .36], [-.28, .8, .14], [-.26, 1.1, -.08]], 22, 19); LR.forEach(s => { C.flow(S, s * 1.5, .7, -.44, 17, { tip: v3(s * 16, -34, 2), lift: 8 }); C.flow(S, s * 1.75, .6, -.55, 20, { tip: v3(s * 30, -46, -6), lift: 8 }); }); row(S, 1.95, 4.33, 9, .85, -.6, 25, { tip: v3(0, -50, -6), lift: 9 }); },
+      beard(g, z, n) { stache(g, z, '#1f4a66', n ? 34 : 56, n ? 4.5 : 7); goatee(g, z, '#1f4a66', n ? 26 : 66, n ? 5 : 8, n ? 0 : 1); } },
+    // 馬超：銀色長髮獅子頭 → 銀白層次短髮＋額飾
+    machao: { title: '銀白層次短髮', cape: '#dee2e6', color: '#cfd8e4', skin: '#f6cfaa', iris: '#2f7fc4', brow: '#6b7a8c', head: { jaw: .5, cheek: .3, chin: 1.1 }, eye: [24, 19, 13, 6], ir: 12.5, brows: BROW.sword,
+      paint(c, H) { H.line([44, 38, 56, 45, 70, 46], 3.6, '#c9785a'); },
+      before(a) { crown(a, 11, 118, 40, 'feather', -205, 25); crown(a, 4, 160, 36, 'feather', -130, -50); sides(a, [[128, 92, 32, -55], [116, 138, 28, -72]], 'feather'); fringe(a, [[-50, -72, 28, 120], [0, -86, 28, 100], [48, -74, 28, 60]], 'feather'); },
+      after(S, g, h) { g.add(C.cap(h, 1.36, -.46)); [[-.75, -.98, .0], [-.5, -.66, .18], [-.26, -.34, .3], [0, .1, .34], [.28, .46, .22], [.55, .82, .06]].forEach(([p, q, e], i) => C.flow(S, p, 1.2, e, 20, { sweep: q - p, lift: 15, tip: v3(q * 18, -14, 6) })); LR.forEach(s => { C.flow(S, s * 1.22, .7, -.3, 15, { tip: v3(s * 12, -20, 8), lift: 9 }); C.flow(S, s * 1.52, .7, -.4, 18, { tip: v3(s * 26, -14, 0), lift: 10 }); }); row(S, 1.8, 4.48, 10, .85, -.55, 25, i => ({ tip: v3(Math.sin(1.8 + i * .3) * 20, -16 - i % 2 * 12, -6), lift: 11 })); },
+      hat(g, z) { const st = z.STEEL(); LR.forEach(s => g.add(z.lock([[s * 90, 34, 46], [s * 52, 46, 86], [0, 42, 101]], 7, 5, st, { root: 1, ink: 2.6 }))); const p = z.plate([[-13, 0], [0, 22], [13, 0], [0, -15]], 6, st, 3); p.position.set(0, 42, 104); g.add(p, z.oval(5, 7, 5, '#2f7fe8', 0, 44, 110, 2)); } },
+    // 夏侯淵：往後飛的長髮 → 側邊剃短的飛機頭
+    xiahouyuan: { title: '帥氣飛機頭', cape: '#91a7ff', color: '#4a3324', skin: '#dda26c', iris: '#c98a1c', head: { jaw: .28, cheek: .5, chin: 1 }, eye: [23, 15, 11, 7], ir: 10.5, brows: BROW.sword,
+      before(a) { [[-58, -112, 232], [0, -122, 262], [58, -112, 308]].forEach(([x, y, d]) => a(x, y, 40, 'feather', 0, d * RAD)); sides(a, [[106, -68, 36, 34], [120, -14, 34, 14], [126, 42, 32, -8], [122, 94, 28, -32]], 'feather'); a(-30, -176, 34, 'feather', 0, 240 * RAD); a(36, -174, 34, 'feather', 0, 300 * RAD); fringe(a, [[-46, -76, 28, 215], [0, -86, 28, 270], [46, -76, 28, -35]], 'feather'); },
+      after(S, g, h) { g.add(C.cap(h, 1.22, -.5, 101)); upLocks(S, 7, -.62, .62, .72, 52, 21, 0, -16); upLocks(S, 7, -.75, .75, 1.0, 40, 21, 0, -26); upLocks(S, 6, -.9, .9, 1.25, 24, 20, 0, -30); slick(S, 17, 3); backNeat(S, -.45, 22); },
+      beard(g, z, n) { if (!n) { stache(g, z, '#4a3324', 48, 8); jawBeard(g, z, '#4a3324', 30, 13); } else goatee(g, z, '#4a3324', 18, 5); }, hat(g, z) { const e = new C.T.Group(); e.add(z.torus(9, 2.6, z.GOLD(), 0, 0, 0, 2)); e.position.set(-101, -44, 4); g.add(e); } },
+    // 司馬懿：陰沉的雜亂長髮 → 冷酷側分長直髮
+    simayi: { title: '冷酷長直髮', cape: '#5f4b8b', color: '#3b2a63', skin: '#ead9dc', iris: '#8a4fd0', brow: '#2a1d48', head: { jaw: .6, cheek: .2, chin: 1.3, wx: .96 }, eye: [26, 12, 9, 8], ir: 10, brows: BROW.sword,
+      before(a) { crown(a, 6, 108, 38, 'feather', -158, -22, .4); sides(a, [[112, -22, 34, -56], [126, 32, 35, -66], [134, 88, 34, -74], [132, 142, 30, -80]], 'flame'); fringe(a, [[-66, -48, 30, 104], [-38, -66, 30, 98], [-4, -80, 28, 70], [42, -72, 28, 50]], 'feather'); a(-20, -160, 32, 'flame', 0, -1.9); a(34, -156, 32, 'flame', 0, -1.1); },
+      after(S, g, h) { g.add(C.cap(h, 1.36, -.46)); part(S, 1, [[.34, -.1, .34], [.32, -.4, .14], [.3, -.7, -.06], [.28, -1.0, -.24]], 22, 18); part(S, 1, [[.34, .62, .3], [.36, .9, .08], [.38, 1.16, -.14]], 19, 13); LR.forEach(s => { C.flow(S, s * 1.3, .7, -.5, 13, { tip: v3(s * 2, -74, 14), lift: 7 }); C.flow(S, s * 1.52, .7, -.5, 18, { tip: v3(s * 5, -84, 2), lift: 7 }); }); for (let i = 0; i < 11; i++) { const q = 1.75 + i * .278, e = C.onHead(q, -.4, 102); S.lock([C.onHead(q, .85), C.onHead(q, .2, 107), e, e.clone().add(v3(e.x * .1, -70, e.z * .1)), e.clone().add(v3(e.x * .12, -128 - i % 3 * 8, -4))], 27, 10); } },
+      beard(g, z, n) { goatee(g, z, '#2a1d48', n ? 24 : 70, n ? 4.5 : 7, n ? 0 : 1); if (!n) stache(g, z, '#2a1d48', 58, 5); } }
   };
-  /* ================= 髮型：每撮都能剪。kind 的形狀在下面 BossKit.tuft ================= */
-  const HAIR = {
-    zhangjiao(a, arc) { arc(8, 116, -200, 20, 38, 'puff'); LEFT.forEach(s => { a(s * 152, 6, 42, 'wave', 0, s > 0 ? -.2 : Math.PI + .2); a(s * 160, -78, 44, 'wave', 0, s > 0 ? -.55 : Math.PI + .55); a(s * 112, -152, 46, 'wave', 0, s > 0 ? -.95 : Math.PI + .95); a(s * 42, -190, 46, 'wave', 0, s > 0 ? -1.4 : Math.PI + 1.4); a(s * 62, -68, 30, 'puff', 1); }); a(0, -238, 40, 'wave', 0, -1.57); },
-    huaxiong(a, arc) { arc(10, 122, -204, 24, 38, 'quill'); arc(7, 176, -172, -8, 34, 'quill'); [-48, 0, 48].forEach(x => a(x, -78, 28, 'quill', 1, -1.57 + x * .012)); },
-    lubu(a) { a(0, -124, 44, 'flame', 0, -1.57); LEFT.forEach(s => { const A = d => s > 0 ? -d * D : Math.PI + d * D; a(s * 54, -114, 40, 'flame', 0, A(68)); a(s * 102, -74, 40, 'flame', 0, A(42)); a(s * 150, -116, 38, 'flame', 0, A(48)); a(s * 124, -12, 38, 'flame', 0, A(8)); a(s * 138, 46, 34, 'flame', 0, A(-22)); a(s * 124, 100, 30, 'flame', 0, A(-50)); a(s * 46, -76, 28, 'flame', 1, A(118)); }); a(0, -182, 44, 'flame', 0, -1.57); a(0, -238, 40, 'flame', 0, -1.57); },
-    yuanshu(a) { [[-98, 3, 60, 42], [-146, 3, 48, 38], [-190, 2, 52, 36], [-230, 2, 34, 32], [-264, 1, 0, 30]].forEach(([y, n, w, r]) => { for (let i = 0; i < n; i++) a((i - (n - 1) / 2) * w, y, r, 'bun'); }); LEFT.forEach(s => { a(s * 112, -32, 34, 'wave', 0, s > 0 ? -.3 : Math.PI + .3); a(s * 122, 24, 30, 'wave', 0, s > 0 ? .4 : Math.PI - .4); a(s * 46, -70, 27, 'wave', 1, s > 0 ? .5 : Math.PI - .5); }); },
-    chengong(a, arc) { arc(7, 106, -172, -8, 38, 'feather'); LEFT.forEach(s => { [[112, 6, 32], [122, 58, 32], [118, 112, 30]].forEach(([x, y, r]) => a(s * x, y, r, 'feather', 0, 1.57 - s * .12)); a(s * 64, -56, 30, 'feather', 1, 1.57 - s * .7); }); a(16, -80, 28, 'feather', 1, 1.1); a(-22, -84, 28, 'feather', 1, 2.1); a(0, -152, 28, 'feather', 0, -1.9); },
-    yuanshao(a) { [[-46, -96, 40], [6, -110, 44], [58, -104, 42], [-20, -152, 42], [40, -160, 42], [10, -204, 36]].forEach(([x, y, r], i) => a(x, y, r, 'wave', i < 3, -1.1 + x * .004)); LEFT.forEach(s => { [[100, -52, 34], [124, 6, 34], [130, 66, 32], [124, 120, 28]].forEach(([x, y, r], i) => a(s * x, y, r, i ? 'drill' : 'puff', 0, 1.57 - s * .15)); [[172, 30, 30], [172, 84, 28]].forEach(([x, y, r]) => a(s * x, y, r, 'drill', 0, 1.57 - s * .25)); }); },
-    caoren(a) { [-102, -154, -204].forEach((y, j) => [-81, -27, 27, 81].forEach(x => a(x, y, 32, 'block', 0, -1.57))); LEFT.forEach(s => { a(s * 116, -52, 30, 'block'); a(s * 116, 2, 28, 'block'); }); [-50, 0, 50].forEach(x => a(x, -72, 27, 'block', 1)); },
-    xiahouen(a, arc) { arc(8, 108, -188, 8, 36, 'puff'); [-58, -20, 20, 58].forEach(x => a(x, -70, 27, 'feather', 1, 1.57)); a(0, -138, 30, 'bun'); LEFT.forEach(s => a(s * 52, -160, 28, 'flame', 0, s > 0 ? -.15 : Math.PI + .15)); [[-184, 34], [-226, 32], [-264, 26]].forEach(([y, r]) => a(0, y, r, 'feather', 0, -1.57)); },
-    caimao(a) { for (let i = 0; i < 9; i++) { const t = (-198 + i * 27) * D; a(Math.cos(t) * 118, Math.sin(t) * 120 - 6, 40, 'wave', 0, t); } for (let i = 0; i < 6; i++) { const t = (-162 + i * 28) * D; a(Math.cos(t) * 176, Math.sin(t) * 172 - 8, 42, 'wave', 0, t); } [[-58, -70], [0, -80], [58, -70]].forEach(p => a(...p, 28, 'wave', 1, -.4)); [[-130, -190], [0, -236], [134, -186], [196, -76]].forEach(p => a(...p, 25, 'puff', 0, null, '#f2fbff')); },
-    machao(a, arc) { arc(13, 124, -220, 40, 40, 'flame'); arc(9, 182, -205, 25, 38, 'flame', '#ffffff'); LEFT.forEach(s => a(s * 34, -80, 29, 'flame', 1, s > 0 ? .7 : Math.PI - .7)); },
-    xiahouyuan(a) { LEFT.forEach(s => { const A = d => s > 0 ? -d * D : Math.PI + d * D; [[98, -62, 34, 38], [146, -98, 34, 36], [192, -132, 32, 34], [116, -12, 32, 16], [166, -38, 32, 16], [212, -62, 28, 16], [118, 38, 30, -6], [164, 20, 28, -4]].forEach(([x, y, r, d]) => a(s * x, y, r, 'feather', 0, A(d))); a(s * 46, -110, 36, 'feather', 0, A(66)); a(s * 44, -74, 27, 'feather', 1, A(-40)); }); a(0, -122, 38, 'feather', 0, -1.57); a(0, -176, 34, 'feather', 0, -1.57); },
-    simayi(a, arc) { arc(6, 108, -160, -20, 38, 'feather'); LEFT.forEach(s => { a(s * 80, -142, 38, 'flame', 0, s > 0 ? -1.25 : -1.89); a(s * 94, -192, 32, 'flame', 0, s > 0 ? -1.35 : -1.79); [[116, -14, 34], [134, 38, 34], [144, 92, 32], [150, 140, 26]].forEach(([x, y, r]) => a(s * x, y, r, 'flame', 0, s > 0 ? 1.15 : 1.99)); a(s * 52, -72, 29, 'feather', 1, 1.57 - s * .8, s > 0 ? '#f1ecff' : null); }); a(178, 20, 28, 'flame', 0, .7); a(-178, 20, 28, 'flame', 0, 2.44); }
-  };
+  for (const k in L) { // 共用的五官設定
+    const p = L[k]; p.head.jaw += .1; Object.assign(p, { colors: [p.color], brow: p.brow || p.color, brows: p.brows || BROW.sword, sclera: '#fffdf8', noBlush: 1, mouth: () => false }); const own = p.paint;
+    p.paint = (c, H, e, done) => {
+      H.line([-8, 35, -4, 41, 2, 38], 2.6, H.dk); H.line([5, -6, 11, 14, 8, 33], 2, H.dk); if (done && p.trim) trim(c, p.color, p.trim); if (own) own(c, H, done);
+      if (!done) { LR.forEach(s => H.rg(s * 37, 27, 22, 'rgba(70,45,80,1)', .38, .45)); H.rg(0, 78, 58, 'rgba(60,45,60,1)', .3, .5); }   // 剪前：黑眼圈、鬍渣
+    };
+  }
   const make = Art.makeHair; Art.makeHair = function (style) {
-    if (!HAIR[style.slice(5)] || !style.startsWith('boss_')) return make.call(this, style); const H = [];
-    const add = (x, y, r, kind = 'puff', front = 0, a = null, color = null) => { const t = { x, y, r, kind, front: !!front, a: a ?? Math.atan2(y, x), alive: true, pop: 1 }; if (color) t.color = color; H.push(t); };
-    HAIR[style.slice(5)](add, (n, R, a0, a1, r, kind, col) => { for (let i = 0; i < n; i++) { const a = (a0 + (a1 - a0) * i / (n - 1)) * D; add(Math.cos(a) * R, Math.sin(a) * R * 1.04 - 6, r, kind, 0, a, col && i % 2 ? col : null); } }); return H;
+    if (!style.startsWith('boss_') || !L[style.slice(5)]) return make.call(this, style); const H = [];
+    L[style.slice(5)].before((x, y, r, kind, front = 0, a = null) => H.push({ x, y, r, kind, front: !!front, a: a ?? Math.atan2(y, x), alive: true, pop: 1 })); return H;
   };
   STAGES.concat(CHALLENGES).forEach(s => { const b = s.boss; if (!b) return; b.hair = 'boss_' + b.look; b.color = L[b.look].colors[0]; });
   const mk = Game.makeBoss; Game.makeBoss = function () { const q = mk.call(this), K = L[q.boss.look]; return Object.assign(q, { skin: K.skin, cape: K.cape, stache: null, face: 0, brow: 0, thick: 9 }); };
+
+  /* 3D 零件。由 chars3d.js 傳入它的工具 */
+  window.BossKit = Z0 => {
+    const { K, T, V, UP, PI, mesh, Sweep, mat, cm, memo, tex, hairMat, hairTex } = Z0;
+    const M = m => typeof m === 'string' ? cm(m) : m, pts = P => P.map(p => V(...p));
+    const lock = (P, w, th, m, o = {}) => mesh(new Sweep().lock(pts(P), w, th, V(0, o.hy ?? P[0][1] - 10, o.hz ?? -40), { n: 12, seg: 12, ...o }).geo(), M(m), 0, 0, 0, o.ink ?? 3);
+    const Z = { ...K, ...Z0, V, T, lock, hair: hairMat,
+      stripe: (a, b) => memo('bstripe' + a, () => mat({ map: tex(64, 512, (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); c.fillStyle = b; for (let i = 0; i < 9; i++) c.fillRect(0, i * 58 + 14, w, 15); c.fillStyle = INK; for (let i = 0; i < 9; i++) c.fillRect(0, i * 58 + 29, w, 5); }), rim: .2 }))
+    };
+    const G = { // 單位大小的髮束，+y 為生長方向
+      wave: () => new Sweep().lock(pts([[0, -.95, 0], [.32, -.3, .05], [.36, .45, .1], [-.1, .98, .12], [-.72, .78, .14], [-.82, .22, .16], [-.42, .02, .18], [-.2, .34, .2]]), .5, .5, V(0, 0, -5), { n: 26, seg: 12, root: .95, min: .01 }),
+      flame: () => new Sweep().lock(pts([[0, -.85, 0], [.2, -.2, .12], [-.06, .5, .12], [.12, 1.0, .06], [.46, 1.55, 0]]), .66, .5, V(0, 0, -5), { n: 14, seg: 12, root: .85, min: .01 }),
+      feather: () => { const S = new Sweep(); S.lock(pts([[0, -1, 0], [.1, 0, .16], [.02, .9, .12], [-.12, 1.6, 0]]), .56, .26, V(0, 0, -5), { n: 14, seg: 12, root: .5, min: .01 }); S.lock(pts([[-.2, -.8, -.1], [-.42, -.1, .02], [-.46, .5, .02], [-.7, 1.0, -.05]]), .36, .2, V(0, 0, -5), { n: 10, seg: 10, root: .6, min: .01 }); return S; }
+    };
+    return {
+      tuft(t, color) { // 回傳 null = 用一般髮束
+        const k = t.kind; if (!G[k]) return null; const g = new T.Group(), r = t.r0, dir = V(Math.cos(t.a), -Math.sin(t.a), t.front ? .22 : 0).normalize(), m = hairMat(color);
+        const one = (x, y, z, s, d = dir) => { const o = mesh(memo('b_' + k, () => G[k]().geo()), m, x, y, z); const f = r * s * (k === 'wave' ? 1.02 : .92); o.scale.set(f * (k === 'wave' && t.x > 0 ? -1 : 1), f, f); if (k === 'flame' && t.x < 0) o.scale.x *= -1; o.quaternion.setFromUnitVectors(UP, d); if (Math.abs(d.y + 1) < .02) o.quaternion.setFromAxisAngle(V(0, 0, 1), PI); return o; };
+        g.add(one(0, 0, 0, 1)); if (!t.front) g.add(one(-t.x * .2, t.y * .16, -56, 1.02, V(dir.x, dir.y, -.35).normalize())); return g;
+      },
+      build(q, G0, head) { // 剪前 (cutB) 與剪後 (cutA) 的鬍子、配件、髮型都先做好，剪完時切換，才不會卡頓
+        const L = q.boss && BOSS_LOOK[q.boss.look]; if (!L) return; C = Z0;
+        G0.cuts = [0, 1].map(n => { const g = new T.Group(); if (n && q.fake) return g; if (L.beard) L.beard(g, Z, n); if (L.hat) L.hat(g, Z, n); if (n) { const h = hairMat(L.color), S = new Sweep(); L.after(S, g, h); g.add(mesh(S.geo(), h)); } g.traverse(o => o.raycast = () => {}); g.visible = !n; head.add(g); return g; });
+        G0.groom = k => { const [b, a] = G0.cuts; b.visible = !k; a.visible = !!k; G0.stubble.visible = !k; if (k) a.scale.setScalar(k < 1 ? .8 + .26 * Math.min(1, k * 1.35) : 1); }; // k = 0 還沒剪完；0～1 新髮型彈出來；1 = 完成
+      }
+    };
+  };
   return L;
 })();
-
-/* 3D 零件。由 chars3d.js 傳入它的工具 */
-window.BossKit = Z0 => {
-  const { K, T, V, UP, PI, mesh, Sweep, mat, cm, memo, tex, hairMat, hairTex } = Z0;
-  const M = m => typeof m === 'string' ? cm(m) : m, pts = P => P.map(p => V(...p));
-  const lock = (P, w, th, m, o = {}) => mesh(new Sweep().lock(pts(P), w, th, V(0, o.hy ?? P[0][1] - 10, o.hz ?? -40), { n: 12, seg: 12, ...o }).geo(), M(m), 0, 0, 0, o.ink ?? 3);
-  const Z = { ...K, ...Z0, V, T, lock, hair: hairMat,
-    nose: (P, w, th, m, o = {}) => { const S = new Sweep(), cv = new T.CatmullRomCurve3(pts(P)), R = []; for (let i = 0; i <= 14; i++) { const u = i / 14, c = cv.getPoint(u), t = cv.getTangent(u), s = V(1, 0, 0), f = s.clone().cross(t).normalize(), e = u < .7 ? (o.root ?? .7) + (1 - (o.root ?? .7)) * u / .7 : Math.sqrt(Math.max(0, 1 - ((u - .7) / .3) ** 2)); R.push({ c, s, f, rx: Math.max(.2, w * e), rz: Math.max(.2, th * e), v: u }); } return mesh(S.strip(R, 18).geo(), m, 0, 0, 0, 3); },
-    fang: (P, r) => { const m = lock(P, r, r, cm('#fffbe8', { spec: .3 }), { root: 1 }); return m; },
-    stripe: (a, b) => memo('bstripe' + a, () => mat({ map: tex(64, 512, (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); c.fillStyle = b; for (let i = 0; i < 9; i++) c.fillRect(0, i * 58 + 14, w, 15); c.fillStyle = INK; for (let i = 0; i < 9; i++) c.fillRect(0, i * 58 + 29, w, 5); }), rim: .2 })),
-    talisman: g => { const f = K.paint(128, 256, c => { c.fillStyle = '#ffe14a'; c.fillRect(0, 0, 128, 256); c.strokeStyle = '#d42a1a'; c.lineWidth = 9; c.strokeRect(10, 10, 108, 236); Art.text(c, '黃', 64, 74, 72, { lw: 0, fill: '#d42a1a' }); Art.text(c, '髮', 64, 164, 72, { lw: 0, fill: '#d42a1a' }); }), p = mesh(new T.BoxGeometry(44, 78, 2), new T.MeshBasicMaterial({ map: f }), 0, 66, 99, 3); p.rotation.x = -.42; g.add(p); }
-  };
-  const quillMat = col => memo('quill' + col, () => mat({ map: tex(64, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, Art.shade(col, -.35)); g.addColorStop(.45, col); g.addColorStop(.6, col); g.addColorStop(.72, '#fff1cf'); g.addColorStop(1, '#fffdf4'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), rim: .2 }));
-  const G = { // 單位大小的髮束，+y 為生長方向
-    wave: () => new Sweep().lock(pts([[0, -.95, 0], [.32, -.3, .05], [.36, .45, .1], [-.1, .98, .12], [-.72, .78, .14], [-.82, .22, .16], [-.42, .02, .18], [-.2, .34, .2]]), .5, .5, V(0, 0, -5), { n: 26, seg: 12, root: .95, min: .01 }),
-    flame: () => new Sweep().lock(pts([[0, -.85, 0], [.2, -.2, .12], [-.06, .5, .12], [.12, 1.0, .06], [.46, 1.55, 0]]), .66, .5, V(0, 0, -5), { n: 14, seg: 12, root: .85, min: .01 }),
-    feather: () => { const S = new Sweep(); S.lock(pts([[0, -1, 0], [.1, 0, .16], [.02, .9, .12], [-.12, 1.6, 0]]), .56, .26, V(0, 0, -5), { n: 14, seg: 12, root: .5, min: .01 }); S.lock(pts([[-.2, -.8, -.1], [-.42, -.1, .02], [-.46, .5, .02], [-.7, 1.0, -.05]]), .36, .2, V(0, 0, -5), { n: 10, seg: 10, root: .6, min: .01 }); return S; },
-    drill: () => { const R = []; for (let i = 0; i <= 34; i++) { const u = i / 34, k = u < .1 ? u / .1 : Math.pow(1 - (u - .1) / .9, .62); R.push({ c: V(Math.sin(u * TAU * 3) * .1, -.95 + u * 2.45, Math.cos(u * TAU * 3) * .1), s: V(1, 0, 0), f: V(0, 0, 1), rx: Math.max(.01, .74 * k), rz: Math.max(.01, .74 * k), v: u, r: a => 1 + .17 * Math.sin(a - u * TAU * 3.2) }); } return new Sweep().strip(R, 24); },
-    quill: () => { const S = new Sweep(); [[0, 0, 1], [-.42, -.1, .86], [.42, .06, .84], [-.2, .45, .74], [.22, -.42, .74]].forEach(([x, z, k]) => S.lock(pts([[x * .5, -.8, z * .5], [x, .2, z], [x * 1.5, 1.75 * k, z * 1.4]]), .27, .27, V(0, 0, -5), { n: 10, seg: 8, root: .9, min: .01 })); return S; }
-  };
-  return {
-    tuft(t, color) { // 回傳 null = 用一般髮束
-      const k = t.kind; if (!G[k] && k !== 'bun' && k !== 'block') return null; const g = new T.Group(), r = t.r0, dir = V(Math.cos(t.a), -Math.sin(t.a), t.front ? .22 : 0).normalize(), m = k === 'quill' ? quillMat(color) : hairMat(color);
-      const one = (x, y, z, s, d = dir) => { let o; if (k === 'bun') { o = mesh(memo('b_bun', () => new T.SphereGeometry(1, 30, 18)), m, x, y, z); o.scale.set(r * s * 1.12, r * s * .8, r * s * 1.05); } else if (k === 'block') { o = mesh(memo('b_block', () => new T.BoxGeometry(1.7, 1.62, 1.5)), m, x, y, z); o.scale.setScalar(r * s); } else { o = mesh(memo('b_' + k, () => G[k]().geo()), m, x, y, z); const f = r * s * (k === 'wave' ? 1.02 : .92); o.scale.set(f * (k === 'wave' && t.x > 0 ? -1 : 1), f, f); if (k === 'flame' && t.x < 0) o.scale.x *= -1; o.quaternion.setFromUnitVectors(UP, d); if (Math.abs(d.y + 1) < .02) o.quaternion.setFromAxisAngle(V(0, 0, 1), PI); } return o; };
-      g.add(one(0, 0, 0, 1)); if (!t.front) g.add(one(-t.x * .2, t.y * .16, -56, 1.02, V(dir.x, dir.y, -.35).normalize())); return g;
-    },
-    build(q, G0, head) { const L = q.boss && BOSS_LOOK[q.boss.look]; if (!L) return; const g = new T.Group(), hat = G0.hat = new T.Group(); L.build(g, Z, cm(q.skin, { rim: .14 })); if (L.hat) L.hat(hat, Z); [g, hat].forEach(x => { x.traverse(o => o.raycast = () => {}); head.add(x); }); }
-  };
-};

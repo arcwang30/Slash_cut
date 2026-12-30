@@ -205,3 +205,8 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .lessons{margin:14px 0 0;padding:0;list-style:none;counter-reset:l;display:grid;gap:13px}.lessons li{counter-increment:l;display:grid;grid-template-columns:46px 1fr;column-gap:14px;align-items:center}
 .lessons li::before{content:counter(l);grid-row:1/3;width:46px;height:46px;border:5px solid var(--ink);border-radius:50%;background:var(--yellow);font:900 24px/36px var(--display);text-align:center;box-sizing:border-box}.lessons b{font-size:25px;font-weight:900}.lessons span{font-size:20px}
 .tutgift{margin:0;text-align:center;font-weight:900;font-size:24px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+/* 獎勵廣告 */
+.adbtn{background:#2f9e4f}.adbtn:before{content:"▶";margin-right:8px;font-size:.8em}
+.panel .two{display:flex;gap:12px}.panel .two .btn{flex:1;min-width:0;padding:13px 4px;font-size:19px}
+.adbar{height:24px;border:5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}.adbar i{display:block;height:100%;width:0;background:#2f9e4f}
+.modal.ad{background:rgba(29,20,51,.92)}.adtell{color:#b3201a;font-weight:700}.adtell:empty{display:none}

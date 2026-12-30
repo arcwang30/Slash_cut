@@ -17,6 +17,7 @@
 | `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，揮剪動作看 `SLASH` |
 | `js/bake.js` | 把不會各自活動的零件合併成少數網格，降低手機的繪製負擔與發熱 |
 | `js/chars-more.js` | 九位新武將的髮型、工具、裙裝與配件。新增武將先看這裡 |
+| `js/ads.js` | 看廣告復活、看廣告多拿金幣。目前是測試廣告，正式廣告接在 `Ads.provider` |
 | `js/finals.js` | 剪完後的爆笑造型 (3D)。新增圖鑑髮型看這裡和 `config.js` 的 `STYLES` |
 | `js/scene3d.js` | 3D 場景、鏡頭、命中判定、模型鑑賞、畫面更新 |
 | `js/game.js` | 核心玩法、輸入、士兵搗亂、BOSS、HUD |
@@ -35,7 +36,7 @@
 | `js/story-ja.js`、`js/story-en.js` | 劇情的日文與英文，結構同 `story.js`，改台詞時三份要一起改 |
 | `js/drama.js` | 店內 3D 小劇場：鏡頭、對話框、略過與重看 |
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
-| `js/bosses.js` | 12 位 BOSS 的專屬造型：五官、臉型、花紋、髮型、配件。改造型看 `BOSS_LOOK` |
+| `js/bosses.js` | 12 位 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
 | `js/pushcue.js` | 剪完後的提示：合格印章、星星、箭頭與滑動手勢 |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |

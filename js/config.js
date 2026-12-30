@@ -82,6 +82,7 @@ const GENERALS = [
 ];
 
 /* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone' 就會使用 */
+const ADS = { reviveHp: 2, reviveTime: 20, testSec: 5 };   // 看廣告復活後至少有幾條命、幾秒；testSec = 測試廣告的長度 (ads.js)
 const TUTORIAL = { gold: 500 };   // 第一次完成新手教學的獎勵；課程內容在 tutorial.js
 const SKILL = {
   first: 1.8, every: [6.5, 9],   // 登場或換層後幾秒出第一招、之後每幾秒一次
@@ -173,7 +174,7 @@ const STAGES = [
 const CHALLENGES = [
   { id: 'rush',  name: '千人斬快剪', goal: '1 分鐘內完成 20 位士兵理髮', lose: '時間內未達 20 位',
     mode: 'count', n: 20, sec: 60, act: 5, spd: 1.2, hair: ['ronin', 'pomp', 'afro'], orders: ['all'], pranks: ['sway', 'scratch', 'sleep'] },
-  { id: 'demon', name: '限時魔王賽', goal: '70 秒內剃光呂布的 5 層鬥氣髮', lose: '時間到仍未剃光',
+  { id: 'demon', name: '限時魔王賽', goal: '70 秒內剪完呂布的 5 層鬥氣髮', lose: '時間到仍未剪完',
     mode: 'boss', n: 0, sec: 70, act: 3, spd: 1.8, hair: ['spiky'], pranks: ['sway', 'scratch', 'sleep'], boss: { name: '呂布', look: 'lubu', phases: 5, skill: 'halberd' } }
 ];
 
