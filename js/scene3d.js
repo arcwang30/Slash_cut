@@ -109,7 +109,7 @@
     lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.setScalar(TOUCH ? 1024 : 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
     repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}); },
-    resize() { this.r.setPixelRatio(eco() ? Math.min(1, Game.k) : Math.min(Game.k, TOUCH ? 1.5 : 2) * [1, .82, .67, .67][this.low]); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
+    resize() { this.r.setPixelRatio(lite() ? Math.min(1, Game.k) * (eco() ? 1 : [1, .86, .74, .62][this.low]) : Math.min(Game.k, TOUCH ? 1.5 : 2) * [1, .82, .67, .67][this.low]); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !lite() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
     general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; const wr = Decor.wearFor(g); if (m && m.wk !== wr.key && !(typeof Movie !== 'undefined' && Movie.scene)) { this.bones(m, false); this.scene.remove(m); this.free(m); delete this.gens[g.id]; m = null; } if (!m) { m = this.gens[g.id] = makeGeneral(g, Decor.toolFor(g), wr).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.equip(Decor.toolFor(g)); m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
@@ -139,7 +139,7 @@
       const vw = this.viewer; S.stage.visible = !vw; if (!vw) for (const k in this.gens) this.bones(this.gens[k], false);
       if (typeof Drama !== "undefined" && Drama.on) { g = this.general(Drama.g); Drama.stage(this, g, dt, t, eye, look); }
       else if (!r && vw) {
-        vw.t += dt; if (!vw.drag) vw.yaw += dt * .35; g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 177, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
+        vw.t += dt; vw.idle = vw.drag ? 0 : vw.idle + dt; if (vw.idle > 10) vw.yaw += dt * .35 * Math.min(1, vw.idle - 10); /* 10 秒沒操作才開始轉 */ g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 177, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
         g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -112; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
       } else if (!r) {
         g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: Math.floor(t / 2.4) % 2 ? -1 : 1, expr: this.tour ? 'happy' : 'angry' });
@@ -156,7 +156,7 @@
       this.swingHalberd(r && !r.cut && r.q && r.q.sk && r.q.sk.k === 'halberd' ? r.q.sk : null, t);
       // 道具
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { const n = this.spare.findIndex(x => x.k === i.k); m = n < 0 ? bake(makeItem(i.k)) : this.spare.splice(n, 1)[0]; m.k = i.k; m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); this.spare.push(m); } });
-      this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
+      if (perf()) this.debris.slice(0, -12).forEach(d => d.life = Math.min(d.life, .3)); this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
       this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); this.free(m); this.guests.delete(q); } });
       this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); const e = this.screen(m.armB.el.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 48 * p.k, ex: e.x, ey: e.y, er: 27 * p.k }; } }
     },
@@ -167,7 +167,7 @@
     },
     demoCut(q, t) {
       const n = Math.floor(t / 2.4), u = t % 2.4 - .17; if (calm) return; q.rot = u > 0 ? Math.sin(u * 26) * .07 * Math.exp(-u * 5) * (n % 2 ? 1 : -1) : 0; if (u < 0 || u > .5 || this.demoN === n) return; this.demoN = n;
-      const m = this.guest(q), d = n % 2 ? -1 : 1, low = eco() || this.low > 1, L = q.tufts.filter(f => !f.front).sort(() => Math.random() - .5).slice(0, low ? 4 : 8); m.updateMatrixWorld(true);
+      const m = this.guest(q), d = n % 2 ? -1 : 1, low = lite() || this.low > 1, L = q.tufts.filter(f => !f.front).sort(() => Math.random() - .5).slice(0, low ? 4 : 8); m.updateMatrixWorld(true);
       L.forEach(f => { const x = makeTuft({ ...f, r: f.r * rnd(.42, .68) }, q.color); x.position.copy(m.head.localToWorld(V(f.x * 1.08, -f.y * 1.05, f.z + 34))); x.scale.setScalar(m.scale.x); this.scene.add(x); Decor.tint(x); this.debris.push({ m: x, v: V(d * rnd(60, 330) + f.x * 1.6, rnd(240, 620), rnd(120, 480)), w: V(rnd(-8, 8), rnd(-8, 8), rnd(-8, 8)), life: rnd(1.1, 1.5) }); });
       this.demoBits = { t, d, col: q.color, L: [...Array(low ? 10 : 22)].map(() => [rnd(-120, 120), rnd(-150, -30), d * rnd(-60, 340), rnd(-420, 20), rnd(0, 6), rnd(-9, 9)]) }; this.demoBits.fx = this.demoBits.L.map(() => Decor.dress({ vr: 0 }));
     },
@@ -207,7 +207,7 @@
       }); this.resize(); return out;
     },
     pace(dt) { // 連續 50 幀跟不上就降一級畫質：解析度 → 解析度＋關陰影 → 每秒 30 幀
-      if (this.low > 2) return; this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 50) return; const slow = this.ps / this.pn > .0215; this.pn = this.ps = 0; if (slow) { this.low++; this.resize(); }
+      if (this.low > 2) return; this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 50) return; const slow = this.ps / this.pn > (perf() ? .0185 : .0215); this.pn = this.ps = 0; if (slow) { this.low++; this.resize(); }
     },
     snap(key, build, box) { // 選單用的立繪：由同一個 3D 模型算圖
       if (this.snaps[key]) return this.snaps[key]; const old = Object.keys(this.snaps); if (old.length > (TOUCH ? 24 : 60)) delete this.snaps[old[0]]; const N = TOUCH ? 512 : 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); const m = build(); this.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
@@ -224,12 +224,13 @@
 
   /* ---------- 模型鑑賞 ---------- */
   UI.viewer = id => {
-    const v = G3.viewer = G3.viewer || { yaw: -.35, act: "idle", t: 0, skel: false }; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id), S = "style=\"font-size:20px;padding:9px 12px;flex:1\"";
+    const v = G3.viewer = G3.viewer || { yaw: 0, act: "idle", t: 0, skel: false }; v.idle = 0; if (id && v.id && id !== v.id) v.yaw = 0; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id), S = "style=\"font-size:20px;padding:9px 12px;flex:1\"";
     UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div class="strip">${GENERALS.map(x => `<button class="btn ${x.id === v.id ? "" : "yellow"}" data-go="viewer:${x.id}">${x.name}</button>`).join("")}</div><div style="display:flex;gap:10px">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" ${S} data-go="act:${k}">${n}</button>`).join("")}<button class="btn yellow" ${S} aria-pressed="${v.skel}" data-go="skel">${v.skel ? "關骨架" : "看骨架"}</button></div>`, "veil");
     const on = $("#menu .strip .btn:not(.yellow)"); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.clientWidth / 2 + on.offsetWidth / 2;
     const s = document.getElementById("spin"); s.onpointerdown = e => { v.drag = { x: e.clientX, y: v.yaw }; s.setPointerCapture(e.pointerId); }; s.onpointermove = e => { if (v.drag) v.yaw = v.drag.y + (e.clientX - v.drag.x) * .012; }; s.onpointerup = s.onpointercancel = () => v.drag = null;
   };
   { const { title } = UI; UI.title = function () { G3.demo = G3.demoBits = null; (G3.debris || []).forEach(d => d.life = 0); title.call(this); }; } // 每次進標題都換髮型
+  ['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(n => addEventListener(n, () => { if (G3.viewer) G3.viewer.idle = 0; }, { capture: true, passive: true }));
   UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); }; UI.skel = () => { G3.viewer.skel = !G3.viewer.skel; UI.viewer(); };
   UI.leave = () => { for (const k in G3.gens) G3.bones(G3.gens[k], false); G3.viewer = null; UI.hub(); };
   const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"viewer\">3D 模型鑑賞</button>"); } };

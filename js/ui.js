@@ -1,7 +1,7 @@
 /* 選單流程：標題 → 所屬國 → 武將 → 軍寮(主選單) → 關卡 → 任務 → 遊戲 → 結算。存檔在本機瀏覽器。 */
 const Save = {
   key: 'ranjian-save-v1',
-  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false, album: {}, albumNew: [], pranks: {}, fac: { chair: 0, lamp: 0, sign: 0 }, deco: { own: [], tool: "", fx: "", cape: "", chair: "", head: "", back: "", suit: "", frame: "", title: "" }, opt: { lang: "", bgm: 4, sfx: 4, eco: false } },
+  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false, album: {}, albumNew: [], pranks: {}, fac: { chair: 0, lamp: 0, sign: 0 }, deco: { own: [], tool: "", fx: "", cape: "", chair: "", head: "", back: "", suit: "", frame: "", title: "" }, opt: { lang: "", bgm: 4, sfx: 4, eco: false, gfx: "quality" } },
   load() { const o = this.d.opt; try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} this.d.opt = { ...o, ...this.d.opt }; },
   write() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };

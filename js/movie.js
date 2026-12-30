@@ -42,7 +42,7 @@ const Movie = (() => {
     cry(id) { const k = id + 'attack', had = Voice.cache[k]; if (!had && !this.takes[k]) return; if (!had) Voice.cache[k] = [this.takes[k]]; Voice.say(gen(id), 'attack', 0); if (!had) delete Voice.cache[k]; },
     cues: [[.5, m => { Sound.cut(24); Sound.hiss(7200, .3, .4, 2400); m.burst(W / 2, H * .44, 34); }], ...CAST.map((a, i) => [1.06 + i, m => { Sound.swish(); m.cry(a.id); }]), [7, () => Sound.swish()], [8.2, m => { Sound.swish(); Sound.hiss(6200, .3, .5, 1200); m.cry('guanyu'); }], [8.34, m => { Sound.boom(); m.snow(); }], [9, m => { Sound.boom(); Sound.cut(30); m.burst(W / 2, 220 + OY, 40); }]],
     burst(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rnd(200, 900); this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, L: rnd(.25, .7), life: 1 }); } },
-    snow() { for (let i = 0, n = eco() ? 34 : 70; i < n; i++) this.curls.push({ x: rnd(-20, W + 20), y: rnd(-900, 60), vy: rnd(420, 760), s: rnd(.5, 1.5), a: rnd(0, 6), w: rnd(-3, 3), p: rnd(0, 6), c: HAIR_COLORS[i % HAIR_COLORS.length] }); },
+    snow() { for (let i = 0, n = lite() ? 34 : 70; i < n; i++) this.curls.push({ x: rnd(-20, W + 20), y: rnd(-900, 60), vy: rnd(420, 760), s: rnd(.5, 1.5), a: rnd(0, 6), w: rnd(-3, 3), p: rnd(0, 6), c: HAIR_COLORS[i % HAIR_COLORS.length] }); },
 
     /* ---------- 3D：鏡頭與動作 ---------- */
     shot(t, dt) {

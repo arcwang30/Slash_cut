@@ -112,7 +112,7 @@ window.Decor3D = Z => {
     rainbow(c, b) { c.fillStyle = FX.rainbow.hair[b.hue % 6]; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? 5.5 : 12; c.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } c.closePath(); c.stroke(); c.fill(); },
     ingot(c, b) { c.rotate(Math.sin(b.rot) * .4 - b.rot); c.fillStyle = "#ffc51f"; c.strokeStyle = "#7a4300"; c.lineWidth = 3; c.lineJoin = "round"; c.beginPath(); c.ellipse(0, -3, 9, 9, 0, Math.PI, 0); c.fillStyle = "#ffe680"; c.stroke(); c.fill(); c.beginPath(); c.moveTo(-20, -9); c.quadraticCurveTo(-12, -1, 0, -1); c.quadraticCurveTo(12, -1, 20, -9); c.quadraticCurveTo(19, 5, 11, 12); c.lineTo(-11, 12); c.quadraticCurveTo(-19, 5, -20, -9); c.closePath(); c.fillStyle = "#ffc51f"; c.stroke(); c.fill(); c.fillStyle = "#fff3b0"; c.fillRect(-9, 3, 12, 3); }
   };
-  const count = () => eco() || window.G3 && G3.low > 1 ? 0 : 1;
+  const count = () => lite() || window.G3 && G3.low > 1 ? 0 : 1;
   Object.assign(Decor, {
     bit(c, b) { drawBit[b.fx](c, b, Math.min(1, b.life * 1.6)); },
     dress(b) { const k = this.on('fx'); if (k) { b.fx = k; b.hue = Math.random() * 12 | 0; if (k === 'ingot') b.vr *= .4; } return b; },

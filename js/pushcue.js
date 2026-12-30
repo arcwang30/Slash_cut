@@ -5,7 +5,7 @@
   Game.shorn = function (q) {
     shorn.call(this, q); const r = this.run; if (r.state !== 'done' || r.musouT) return;
     [784, 988, 1175, 1568].forEach((f, i) => Sound.tone(f, .22, 'triangle', .16, f, .1 + i * .07)); r.cueN = 0;
-    r.stars = [...Array(eco() ? 12 : 26)].map((_, i) => { const a = i / (eco() ? 12 : 26) * TAU + rnd(-.1, .1), v = rnd(260, 620); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: rnd(9, 20), w: rnd(-6, 6), L: rnd(.6, 1.05), col: STAR[i % STAR.length] }; });
+    r.stars = [...Array(lite() ? 12 : 26)].map((_, i) => { const a = i / (lite() ? 12 : 26) * TAU + rnd(-.1, .1), v = rnd(260, 620); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: rnd(9, 20), w: rnd(-6, 6), L: rnd(.6, 1.05), col: STAR[i % STAR.length] }; });
   };
   Game.pushCue = function (c, r, q) {
     const t = calm ? .3 : this.t, st = r.st, h = this.headAt(q), bad = q.angry, u = clamp((st - .3) / .22, 0, 1), late = clamp((st - 1.8) / 1.2, 0, 1), beat = Math.sin(t * (7 + late * 5)), main = bad ? '#ff6b5e' : '#ffd91f';

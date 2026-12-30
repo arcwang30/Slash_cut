@@ -7,7 +7,7 @@ const GRAIN = [[1, 0], [-1, 0], [0, -1], [0, 1]];
 
 {
   const { soldier, move, cutTuft, update, overlay, musouStart, finish } = Game, seen = k => (Save.d.tex || (Save.d.tex = {}))[k] || 0, learn = k => { Save.d.tex[k] = seen(k) + 1; Save.write(); };
-  const spark = (r, x, y, L, n) => { for (let i = 0; i < (eco() ? n >> 1 : n); i++) r.bits.push({ x, y, color: pick(L), vx: rnd(-420, 420), vy: rnd(-420, 120), rot: 0, vr: 8, life: rnd(.25, .5) }); };
+  const spark = (r, x, y, L, n) => { for (let i = 0; i < (lite() ? n >> 1 : n); i++) r.bits.push({ x, y, color: pick(L), vx: rnd(-420, 420), vy: rnd(-420, 120), rot: 0, vr: 8, life: rnd(.25, .5) }); };
 
   /* ---------- 髮質 ---------- */
   Game.soldier = function () {

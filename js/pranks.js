@@ -27,7 +27,7 @@ Object.assign(Game, {
     if (T < S.at) { q.nod = -.42 * u; q.expr = 'sleep'; return [Math.sin(T * 40) * 3 * u, -22 * u, 0]; }
     if (!p.done) {
       p.done = true; this.pop('哈啾!!', W / 2, 400 + OY, 78, '#5ce1ff', false, 1); Sound.hiss(3200, .35, .6, 500); Sound.tone(420, .2, 'triangle', .14, 160); if (!calm) r.shake = Math.max(r.shake, .3);
-      for (let i = 0; i < (eco() ? 8 : 18); i++) r.bits.push({ x: h.x + rnd(-30, 30), y: h.y + 60, color: i % 3 ? '#d8f6ff' : '#fff', vx: rnd(-520, 520), vy: rnd(-200, 420), rot: rnd(0, 6), vr: 8, life: .6 });
+      for (let i = 0; i < (lite() ? 8 : 18); i++) r.bits.push({ x: h.x + rnd(-30, 30), y: h.y + 60, color: i % 3 ? '#d8f6ff' : '#fff', vx: rnd(-520, 520), vy: rnd(-200, 420), rot: rnd(0, 6), vr: 8, life: .6 });
       const s = this.stroke; if (s && !s.dead && !this.safe() && Math.hypot(s.x - h.x, s.y - h.y) < S.near) { this.pop('手滑了!', W / 2, 500 + OY, 44, '#ff9f43'); this.hurt(s.x, s.y, s); return [0, 40, 0]; }
       const L = q.tufts.filter(t => t.alive && !t.keep).sort(() => Math.random() - .5).slice(0, S.blow); for (const t of L) if (r.state === 'cut') this.cutTuft(q, t, null);
     }

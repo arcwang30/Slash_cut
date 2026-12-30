@@ -45,7 +45,7 @@
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |
 | `js/lang.js` | 中、日、英文字表。新增文字時加一列 [中文, 日文, 英文] |
-| `js/options.js` | 設定（語言、音量、省電）與 CREDIT 名單 |
+| `js/options.js` | 設定（語言、音量、畫質／效能、省電）與 CREDIT 名單 |
 | `js/portrait.js` | 手機固定直式：鎖定方向，橫放時暫停並提示轉直 |
 | `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 

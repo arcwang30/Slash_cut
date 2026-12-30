@@ -27,8 +27,8 @@ const Game = {
       if (e.code === 'Escape') UI.pause();
     });
     let last = performance.now(), due = last, was = false;
-    const loop = now => { // 最高 60fps (120Hz 螢幕也一樣)、省電 30fps；暫停或被選單蓋住時每秒只更新 4 次
-      requestAnimationFrame(loop); if (Portrait.blocked) return; const m = document.getElementById("menu"), still = !!(this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className)), gap = still ? 250 : eco() || G3.low > 2 ? 1000 / 30 : 1000 / 60;
+    const loop = now => { // 最高 60fps (120Hz 螢幕也一樣)、省電 30fps、效能模式不降 fps；暫停或被選單蓋住時每秒只更新 4 次
+      requestAnimationFrame(loop); if (Portrait.blocked) return; const m = document.getElementById("menu"), still = !!(this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className)), gap = still ? 250 : eco() || G3.low > 2 && !perf() ? 1000 / 30 : 1000 / 60;
       if (was && !still) due = now; was = still; if (now < due - 2) return; due = Math.max(due + gap, now + gap * .5);
       const dt = Math.min(gap > 20 ? .05 : .04, (now - last) / 1000); last = now; this.frame(dt);
     };
@@ -39,7 +39,7 @@ const Game = {
     H = Math.round(clamp(W * vh / vw, 960, 1170)); OY = (H - 960) / 2;
     const s = Math.min(vw / W, vh / H), st = document.getElementById('stage');
     st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.transform = `translate(-50%,-50%) scale(${s})`;
-    this.k = Math.min(eco() ? 1.25 : TOUCH ? 1.75 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k;
+    this.k = Math.min(lite() ? 1.25 : TOUCH ? 1.75 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k;
   },
 
   /* ---------- 開局 ---------- */
@@ -135,7 +135,7 @@ const Game = {
     r.score += pts; if (s) { s.n++; s.pts = (s.pts || 0) + pts; }
     if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); } }
     const w = this.toWorld(q, t.x, t.y);
-    for (let i = 0; i < (eco() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
+    for (let i = 0; i < (lite() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
     Sound.cut(r.combo); if (Math.random() < .22) this.pop(pick(['ザクッ', 'シャキン', '喀嚓!', '唰!']), w.x + rnd(-30, 30), w.y - 30, 32, '#fff');
     if (this.left() === 0) this.shorn(q);
   },
@@ -167,7 +167,7 @@ const Game = {
   useItem(it) {
     const r = this.run; it.gone = true; let k = it.k; if (k === 'box') k = pick(['bomb', 'clock', 'bolt', 'heart']);
     this.pop(ITEMS[k].text, clamp(it.x, 110, 430), it.y, 46, k === 'bomb' ? '#ff3b30' : '#8dff9a', k === 'bomb');
-    if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (eco() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
+    if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (lite() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
     if (k === 'clock') r.time += 8; if (k === 'bolt') r.bolt = CFG.boltTime; if (k === 'heart') r.hp = Math.min(CFG.hpMax, r.hp + 1); Sound.item();
   },
   musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || !['cut', 'done', 'enter'].includes(r.state)) return; if (this.stroke) this.endSlice(this.stroke); r.cut = 1.35; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
