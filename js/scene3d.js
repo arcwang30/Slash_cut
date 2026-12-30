@@ -219,8 +219,8 @@
   /* 軍寮的武將：按住左右滑動即時旋轉。模型在開頁後先建好，離開軍寮或換人就釋放 */
   G3.hero = {
     m: null, id: '',
-    open(g) { const wr = Decor.wearFor(g), k = Decor.toolFor(g), id = g.id + k + wr.key; if (this.id === id) return; this.close(); const m = this.m = makeGeneral(g, k, wr), s = this.s = new T.Scene(), c = this.c = new T.OrthographicCamera(-280, 280, 250, -310, 1, 3000); this.id = id; m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); G3.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0); },
-    draw(v, yaw) { const R = G3.r, N = TOUCH ? 512 : 640, x = v.getContext('2d'); if (R.domElement.width !== N || R.domElement.height !== N) { R.setPixelRatio(1); R.setSize(N, N, false); } this.m.rotation.y = yaw; R.render(this.s, this.c); x.clearRect(-400, -400, 1200, 1200); x.drawImage(R.domElement, -280, -250, 560, 560); },
+    open(g) { const wr = Decor.wearFor(g), k = Decor.toolFor(g), id = g.id + k + wr.key; if (this.id === id) return; this.close(); const f = this.f = Art.fitGeneral(g), m = this.m = makeGeneral(g, k, wr), s = this.s = new T.Scene(), c = this.c = new T.OrthographicCamera(-160 / f.z, 160 / f.z, f.y / f.z, (f.y - 320) / f.z, 1, 3000); this.id = id; m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); G3.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0); },
+    draw(v, yaw) { const R = G3.r, N = TOUCH ? 512 : 640, x = v.getContext('2d'); if (R.domElement.width !== N || R.domElement.height !== N) { R.setPixelRatio(1); R.setSize(N, N, false); } this.m.rotation.y = yaw; R.render(this.s, this.c); const f = this.f, S = 320 / f.z; x.clearRect(-400, -400, 1200, 1200); x.drawImage(R.domElement, -S / 2, -f.y / f.z, S, S); },
     close() { if (!this.m) return; G3.free(this.m); this.m = this.s = null; this.id = ''; G3.resize(); }
   };
   { const { show, hide } = UI; UI.show = function (h, c) { G3.hero.close(); show.call(this, h, c); }; UI.hide = function () { G3.hero.close(); hide.call(this); }; }
@@ -228,7 +228,13 @@
   const boot = Game.boot, resize = Game.resize;
   Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
   Game.resize = function () { resize.call(this); G3.resize(); };
-  Art.drawGeneral = (c, g, o = {}) => { const e = o.expr || 'cool', k = Decor.toolFor(g), wr = Decor.wearFor(g); c.drawImage(G3.snap('g' + g.id + e + k + wr.key, () => { const m = makeGeneral(g, k, wr); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-280, 280, 250, -310]), -280, -250, 560, 560); };
+  const generalPic = (g, e = 'cool') => { const k = Decor.toolFor(g), wr = Decor.wearFor(g); return G3.snap('g' + g.id + e + k + wr.key, () => { const m = makeGeneral(g, k, wr); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-280, 280, 250, -310]); };
+  Art.drawGeneral = (c, g, o = {}) => c.drawImage(generalPic(g, o.expr), -280, -250, 560, 560);
+  /* 軍寮古鏡的取景：量出頭頂 (含帽子、髮髻、頭飾) 的高度，讓頭部盡量填滿圓框又不被切到。z 是縮放、y 是臉的位置 (320 為圓框直徑) */
+  const FITS = {}; Art.fitGeneral = g => {
+    const key = g.id + Decor.toolFor(g) + Decor.wearFor(g).key; if (FITS[key]) return FITS[key]; const o = document.createElement('canvas'); o.width = o.height = 112; const c = o.getContext('2d', { willReadFrequently: true }); c.drawImage(generalPic(g), 0, 0, 112, 112);
+    const d = c.getImageData(42, 0, 28, 112).data; let i = 3; while (i < d.length && d[i] < 90) i += 4; const top = 250 - Math.floor((i >> 2) / 28) * 5, z = clamp(134 / top, .74, .84); return FITS[key] = { z, y: Math.max(142, 16 + top * z) };
+  };
   Art.drawItem = (c, k) => c.drawImage(G3.snap('i' + k, () => { const m = makeItem(k); m.rotation.set(.15, -.5, 0); return m; }, [-50, 50, 55, -45]), -46, -50, 92, 92);
 
   /* ---------- 模型鑑賞 ---------- */
