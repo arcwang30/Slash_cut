@@ -48,7 +48,6 @@ const Drama = {
   }
 };
 { const frame = Game.frame; Game.frame = function (dt) { if (Drama.on) return Drama.frame(dt); frame.call(this, dt); };
-  const push = Game.push; Game.push = function (d) { const r = this.run, q = r && r.q; push.call(this, d); if (r && r.bossDown && q && q.boss) r.bossQ = q; };
   const { play, result, brief } = UI;
   Object.assign(UI, {
     talk() { Drama.tap(); }, hush() { Drama.close(); },

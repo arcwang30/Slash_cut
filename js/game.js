@@ -145,14 +145,17 @@ const Game = {
       q.phase++; q.regrow = .7; r.score += 1000; q.say = pick(LINES.boss); q.sayT = 1.5; q.act = null; this.set('regrow'); this.pop('一層剪完!', W / 2, 400 + OY, 46, '#ffd91f'); if (!calm) r.shake = .3; Sound.boom(); return;
     }
     q.fin = .01; q.act = null; q.say = pick(LINES.happy); q.sayT = 9; const ok = !q.scar && (q.boss || q.mood === this.moodMax()); r.gain = ok ? CFG.perfectBonus + (q.goal && q.goal.length ? CFG.orderBonus * (r.P.order || 1) : 0) : 0; r.score += r.gain;
-    if (q.boss) { r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }
+    if (q.boss) { r.items = r.items.filter(i => i.k !== 'bomb'); r.itemT = 9; r.score += 5000; if (!calm) r.shake = .5; Sound.boom(); }
     this.set('done'); this.pop(ok ? 'PERFECT!' : 'OK!', W / 2, 372 + OY, ok ? 62 : 80, ok ? '#ffd91f' : '#5ce1ff'); Sound.ok();
   },
+  bossEnd() { // BOSS 剪完不必推走：秀一下新髮型就直接過關，BOSS 留在椅子上
+    const r = this.run; r.bossDown = true; r.bossQ = r.q; r.musouT = 0; r.score += CFG.pushBonus; if (r.hint) { r.hint = false; Save.d.tutorial = true; Save.write(); } this.finish(true);
+  },
   push(d) {
-    const r = this.run; if (!r || r.paused || r.cut || r.state !== 'done') return;
+    const r = this.run; if (!r || r.paused || r.cut || r.state !== 'done' || r.q.boss) return;
     if (this.stroke) this.endSlice(this.stroke); if (r.teach) { r.teach = false; Save.d.orderSeen = true; Save.write(); }
     const q = r.q; q.out = d; q.outT = 0; r.leaving.push(q); r.q = null; r.score += CFG.pushBonus; r.gauge = Math.min(100, r.gauge + (r.musouT ? 0 : 3));
-    if (q.boss) r.bossDown = true; else r.done++;
+    r.done++;
     this.pop('NEXT!', W / 2 + d * 90, 470 + OY, 58, '#ff7ab0'); Sound.push(); this.swing(d); this.stroke = null;
     if (r.hint) { r.hint = false; Save.d.tutorial = true; Save.write(); }
     this.next();
@@ -170,7 +173,7 @@ const Game = {
     if (k === 'bomb') { if (this.safe()) { r.score += 300; } else { r.hp--; r.hits++; r.combo = 0; r.invul = CFG.hurtInvul + (r.P.guard || 0); } if (!calm) r.shake = .5; Sound.boom(); for (let i = 0; i < (lite() ? 8 : 16); i++) r.bits.push({ x: it.x, y: it.y, color: pick(['#ffc51f', '#ff6b4a', '#3a3357']), vx: rnd(-420, 420), vy: rnd(-420, 200), rot: 0, vr: 6, life: .7, big: 1 }); if (r.hp <= 0) this.finish(false, 'hp'); return; }
     if (k === 'clock') r.time += 8; if (k === 'bolt') r.bolt = CFG.boltTime; if (k === 'heart') r.hp = Math.min(CFG.hpMax, r.hp + 1); Sound.item();
   },
-  musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || !['cut', 'done', 'enter'].includes(r.state)) return; if (this.stroke) this.endSlice(this.stroke); r.cut = 1.35; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
+  musou() { const r = this.run; if (!this.live() || r.gauge < 100 || r.musouT || r.state === 'done' && r.q.boss || !['cut', 'done', 'enter'].includes(r.state)) return; if (this.stroke) this.endSlice(this.stroke); r.cut = 1.35; this.stroke = null; Sound.musou(); Voice.say(r.g, "musou"); },
   finish(win, why) {
     const r = this.run; if (r.over) return; r.over = true; r.win = win; r.why = why; r.endT = 0; this.stroke = null; Sound.stopBgm();
     if (win) { r.score += Math.ceil(r.time) * 50; Sound.win(); } else Sound.lose();
@@ -190,16 +193,16 @@ const Game = {
     const q = r.q;
     if (r.state === 'intro') { if (r.st > 1.5) this.next(); return; }
     if (r.state === 'bossin') { q.slide = clamp((r.st - .9) * 2.5, 0, 1); if (r.st > 1.8) this.set('cut'); return; }
-    r.time -= dt; if (r.time <= 0) { r.time = 0; return this.finish(false, 'time'); }
+    const crown = r.state === 'done' && q.boss; if (!crown) r.time -= dt; if (r.time <= 0) { r.time = 0; return this.finish(false, 'time'); }
     if (r.combo && (r.comboT -= dt) <= 0) r.combo = 0;
     if (r.state === 'enter') { q.slide = 1 - (1 - clamp(r.st / .3, 0, 1)) ** 3; if (r.st > .3) { q.slide = 1; this.set('cut'); } }
     if (r.state === 'regrow') { if (r.st > .45 && this.left() === 0) { q.tufts = this.grow(q.boss.hair, r.P.heavy ? .5 : 1); const C = BOSS_LOOK[q.boss.look].colors; q.color = C[(q.phase - 1) % C.length]; } q.tufts.forEach(t => t.pop = clamp((r.st - .45) * 3, 0, 1)); if (r.st > .85) { q.tufts.forEach(t => t.pop = 1); this.set('cut'); } }
     this.behave(q, dt);
     if (r.musouT) {
       r.musouT = Math.max(0, r.musouT - dt); r.gauge = 100 * r.musouT / r.musouMax; this.musouTick(r, dt);
-      if (r.state === 'done' && r.st > .28) this.push(Math.random() < .5 ? -1 : 1);
+      if (r.state === 'done' && !crown && r.st > .28) this.push(Math.random() < .5 ? -1 : 1);
     }
-    if (r.over) return;
+    if (r.over) return; if (crown && r.st > 1) return this.bossEnd();
     r.slashes = (r.slashes || []).filter(s => (s.life -= dt) > 0);
     if ((r.itemT -= dt) <= 0 && r.state !== 'regrow') { r.itemT = rnd(...CFG.itemEvery) * (r.P.items || 1); if (!r.hint) this.spawnItem(); }
     r.items.forEach(i => { i.x += i.vx * dt; i.a += dt; i.y = i.y0 + Math.sin(i.a * 2.6) * 46; }); r.items = r.items.filter(i => !i.gone && i.x > -60 && i.x < W + 60);

@@ -1,5 +1,5 @@
 /* 剪完一位客人後的提示：完成瞬間爆出星星與光圈、訂單蓋章，接著用箭頭、手勢與字幕提醒玩家把客人推走。
-   頭的後方有旋轉的光芒 (3D，不會蓋住臉)。等越久提示越強烈。無雙中會自動推走，不顯示。 */
+   頭的後方有旋轉的光芒 (3D，不會蓋住臉)。等越久提示越強烈。無雙中會自動推走，不顯示。BOSS 剪完直接過關，只有星星和光芒。 */
 { const { shorn, orderCard } = Game, STAR = ['#ffd91f', '#ffffff', '#5ce1ff', '#ff7ab0', '#8dff9a'];
   const star = (c, x, y, r, a, col) => { c.beginPath(); for (let i = 0; i < 8; i++) { const k = a + i * Math.PI / 4, d = i % 2 ? r * .36 : r; c.lineTo(x + Math.cos(k) * d, y + Math.sin(k) * d); } c.closePath(); Art.ink(c, col, 4); };
   Game.shorn = function (q) {
@@ -15,7 +15,7 @@
       (r.stars || []).forEach(s => { const k = st / s.L; if (k >= 1) return; const e = 1 - (1 - k) ** 2; star(c, h.x + s.vx * e * .55, h.y + s.vy * e * .55 + 260 * k * k, s.r * (1 - k * k), s.w * k, s.col); });
       for (let i = 0; i < 6; i++) { const k = (t * .9 + i / 6) % 1, a = i * 2.4 + Math.floor(t * .9 + i / 6), z = Math.sin(k * Math.PI); star(c, h.x + Math.cos(a) * 150, h.y - 40 + Math.sin(a) * 120, 15 * z, 0, '#fff7c2'); } // 頭邊持續閃亮
     }
-    if (u <= 0) return; c.save(); c.globalAlpha = u;
+    if (u <= 0 || q.boss) return; c.save(); c.globalAlpha = u; // BOSS 剪完會直接過關，不必推
     // 2. 左右兩側發光，箭頭往外流動
     [-1, 1].forEach(s => {
       const x0 = s < 0 ? 0 : W, g = c.createRadialGradient(0, 0, 10, 0, 0, 150), a = .5 + beat * .18 + late * .15; g.addColorStop(0, bad ? `rgba(255,70,60,${a})` : `rgba(255,200,20,${a})`); g.addColorStop(1, 'rgba(255,200,20,0)'); c.save(); c.translate(x0, 500 + OY); c.scale(1, 2.1); c.fillStyle = g; c.fillRect(-150, -150, 300, 300); c.restore();
@@ -46,11 +46,11 @@ if (window.G3) {
     g.front = add(beams(12, .085, [[0, 'rgba(255,255,255,1)'], [.55, 'rgba(255,248,190,.95)'], [1, 'rgba(255,230,90,0)']]), 660, 3); return g;
   };
   G3.sync = function (dt) {
-    sync.call(this, dt); const r = Game.run, q = r && r.q, on = !!q && r.state === 'done' && !q.angry && !r.musouT && !r.cut && !r.over && !(typeof Drama !== 'undefined' && Drama.on); let h = this.halo;
+    sync.call(this, dt); const r = Game.run, q = r && r.q, on = !!q && r.state === 'done' && !q.angry && !r.musouT && !r.cut && (!r.over || r.win) && !(typeof Drama !== 'undefined' && Drama.on); let h = this.halo;
     if (!on && !(h && h.visible)) return; if (!h) { h = this.halo = build(); h.k = h.out = 0; this.scene.add(h); }
     if (on) { const m = this.guests.get(q); if (!m) return; if (h.q !== q) { h.q = q; h.k = 0; } h.out = 0; h.k = Math.min(1, h.k + dt * (calm ? 99 : 4)); m.head.getWorldPosition(h.position); h.position.z -= 95 * m.scale.x; h.s = m.scale.x * (q.boss ? .76 : .94); } // BOSS 坐得高，縮小一點才不會蓋到武將的臉
     else { h.out += dt * 4.5; if (!r || r.cut || r.over || h.out >= 1) { h.visible = false; h.q = null; return; } }
-    const t = calm ? 0 : Game.t, late = on ? clamp((r.st - 1.8) / 1.2, 0, 1) : 0, u = h.k, pop = u < 1 ? 1 + Math.sin(u * Math.PI) * .22 : 1, beat = calm ? 0 : Math.sin(t * (5 + late * 4)) * (.035 + late * .035), a = u * (1 - h.out);
+    const t = calm ? 0 : Game.t, late = on && !q.boss ? clamp((r.st - 1.8) / 1.2, 0, 1) : 0, u = h.k, pop = u < 1 ? 1 + Math.sin(u * Math.PI) * .22 : 1, beat = calm ? 0 : Math.sin(t * (5 + late * 4)) * (.035 + late * .035), a = u * (1 - h.out);
     h.visible = true; h.scale.setScalar(h.s * (u * pop + beat) * (1 + late * .1 + h.out * .7) + .001); h.quaternion.copy(this.cam.quaternion); h.back.rotation.z = -t * .35; h.front.rotation.z = t * (.55 + late * .5);
     h.glow.material.opacity = a; h.back.material.opacity = a * .8; h.front.material.opacity = a * (.85 + beat * 2); h.updateMatrixWorld(true);
   };

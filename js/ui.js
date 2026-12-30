@@ -33,19 +33,21 @@ const UI = {
 
   hub() {
     Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id;
-    this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="左右滑動換武將"></section>
+    this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="按住左右滑動可旋轉武將"></section>
     <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="achieve">成就</button><button class="btn blue" data-go="roster">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
-  /* 軍寮的武將頭像：左右滑動或點箭頭換人。已招募的立刻出戰，還沒招募的可以先看、直接招募 */
+  /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人。已招募的立刻出戰，還沒招募的可以先看、直接招募 */
   hero(d) {
     const h = $('#menu .hero'), S = Save.d, g = gen(this.peek), n = NATIONS[g.nation], own = S.owned.includes(g.id), i = GENERALS.indexOf(g); if (!h) return; h.style.setProperty('--n', n.color); h.className = 'hero' + (own ? '' : ' lockd');
     h.innerHTML = `<canvas data-gen="${g.id}" data-zoom=".6" aria-hidden="true"></canvas><div class="say">${g.cry}</div><button class="turn l" data-go="turn:-1" aria-label="上一位武將">◀</button><button class="turn r" data-go="turn:1" aria-label="下一位武將">▶</button><span class="count" data-raw>${i + 1} / ${GENERALS.length}</span><div class="plate"><b>${g.name}</b><span>${g.tool}</span>${own ? '' : `<button class="btn yellow hire" data-go="heroHire" ${S.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`}</div>`;
     this.paint(h); const v = h.querySelector('canvas'); if (d && !calm) v.animate([{ transform: `translateX(calc(-50% + ${d * 320}px))`, opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 200, easing: 'ease-out' });
     clearTimeout(this.pre); this.pre = setTimeout(() => [1, -1].forEach((k, j) => setTimeout(() => { if (h.isConnected && !Game.run) Art.drawGeneral(document.createElement('canvas').getContext('2d'), GENERALS[(i + k + GENERALS.length) % GENERALS.length]); }, j * 160)), 260); // 先畫好左右兩位，滑動才不會頓
-    let s = null; h.onpointerdown = e => { s = { x: e.clientX, id: e.pointerId, on: false }; }; const w = () => 540 / $('#stage').getBoundingClientRect().width;
-    h.onpointermove = e => { if (!s || s.id !== e.pointerId) return; const x = (e.clientX - s.x) * w(); if (!s.on && Math.abs(x) > 10) { s.on = true; h.setPointerCapture(e.pointerId); } if (s.on) h.querySelector('canvas').style.transform = `translateX(calc(-50% + ${x}px))`; };
-    h.onpointerup = e => { if (!s) return; const x = (e.clientX - s.x) * w(), on = s.on; s = null; if (on && Math.abs(x) > 60) this.turn(x < 0 ? 1 : -1); else h.querySelector('canvas').style.transform = ''; }; h.onpointercancel = () => { s = null; h.querySelector('canvas').style.transform = ''; };
+    let s = null, yaw = -.32, job = 0; const w = () => 540 / $('#stage').getBoundingClientRect().width; clearTimeout(this.heroT); this.heroT = setTimeout(() => { if (h.isConnected && v.isConnected && !Game.run) G3.hero.open(g); }, 700); // 停下來後先建好模型，一滑就能轉
+    const spin = () => { job = 0; if (!v.isConnected) return; G3.hero.open(g); G3.hero.draw(v, yaw); };
+    h.onpointerdown = e => { if (s || e.target.closest('button')) return; s = { x: e.clientX, y: yaw, id: e.pointerId, on: false }; };
+    h.onpointermove = e => { if (!s || s.id !== e.pointerId) return; const x = (e.clientX - s.x) * w(); if (!s.on && Math.abs(x) > 6) { s.on = true; h.setPointerCapture(e.pointerId); } if (s.on) { yaw = s.y + x * .012; if (!job) job = requestAnimationFrame(spin); } };
+    h.onpointerup = h.onpointercancel = e => { if (s && s.id === e.pointerId) s = null; };
   },
   turn(d) { d = +d; const L = GENERALS, g = L[(L.findIndex(x => x.id === this.peek) + d + L.length) % L.length]; this.peek = g.id; if (Save.d.owned.includes(g.id)) { Save.d.general = g.id; Save.d.nation = g.nation; Save.write(); } this.hero(d); },
   heroHire() { const d = Save.d, id = this.peek; if (d.coins < CFG.unlockCost || d.owned.includes(id)) return; d.coins -= CFG.unlockCost; d.owned.push(id); d.general = id; d.nation = gen(id).nation; Save.write(); Sound.item(); this.hub(); },

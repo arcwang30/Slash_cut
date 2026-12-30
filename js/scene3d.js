@@ -158,7 +158,7 @@
       const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { const n = this.spare.findIndex(x => x.k === i.k); m = n < 0 ? bake(makeItem(i.k)) : this.spare.splice(n, 1)[0]; m.k = i.k; m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); this.spare.push(m); } });
       if (perf()) this.debris.slice(0, -12).forEach(d => d.life = Math.min(d.life, .3)); this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
       this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); this.free(m); this.guests.delete(q); } });
-      this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); const e = this.screen(m.armB.el.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 48 * p.k, ex: e.x, ey: e.y, er: 27 * p.k }; } }
+      this.scene.updateMatrixWorld(); const v = V(0, 0, 0); const gm = r && r.q && this.guests.get(r.q); if (gm) { const m = gm; m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); const e = this.screen(m.armB.el.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 48 * p.k, ex: e.x, ey: e.y, er: 27 * p.k }; } }
     },
     /* ---------- 標題畫面的剪髮表演：每刀噴出碎髮，但客人的頭髮不會變少 ---------- */
     newDemo() { // 每次進標題都換一位客人；太高的髮型會擋住武將的臉，不用
@@ -216,6 +216,15 @@
   };
 
   /* ---------- 接到玩法 ---------- */
+  /* 軍寮的武將：按住左右滑動即時旋轉。模型在開頁後先建好，離開軍寮或換人就釋放 */
+  G3.hero = {
+    m: null, id: '',
+    open(g) { const wr = Decor.wearFor(g), k = Decor.toolFor(g), id = g.id + k + wr.key; if (this.id === id) return; this.close(); const m = this.m = makeGeneral(g, k, wr), s = this.s = new T.Scene(), c = this.c = new T.OrthographicCamera(-280, 280, 250, -310, 1, 3000); this.id = id; m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); G3.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0); },
+    draw(v, yaw) { const R = G3.r, N = TOUCH ? 512 : 640, x = v.getContext('2d'); if (R.domElement.width !== N || R.domElement.height !== N) { R.setPixelRatio(1); R.setSize(N, N, false); } this.m.rotation.y = yaw; R.render(this.s, this.c); x.clearRect(-400, -400, 1200, 1200); x.drawImage(R.domElement, -280, -250, 560, 560); },
+    close() { if (!this.m) return; G3.free(this.m); this.m = this.s = null; this.id = ''; G3.resize(); }
+  };
+  { const { show, hide } = UI; UI.show = function (h, c) { G3.hero.close(); show.call(this, h, c); }; UI.hide = function () { G3.hero.close(); hide.call(this); }; }
+
   const boot = Game.boot, resize = Game.resize;
   Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
   Game.resize = function () { resize.call(this); G3.resize(); };
