@@ -21,7 +21,7 @@ const Drama = {
   write(n) { const s = this.L[this.i].text, p = $('.talk p'), r = document.createElement('span'); r.style.visibility = 'hidden'; r.textContent = s.slice(n); p.replaceChildren(s.slice(0, n), r); this.shown = n; }, // 還沒出現的字先佔位，換行才不會跳動
   step() {
     const s = this.L[++this.i]; if (!s) return this.close(); this.n = 0; this.nt = 0; const box = $('.talk'), n = $('.talk b');
-    n.textContent = Lang.tr(s.who === 'b' ? this.boss : this.g.name); box.className = 'talk ' + s.who + (s.face === 'angry' ? ' loud' : '') + (Lang.i === 2 ? ' en' : ''); box.style.setProperty('--n', s.who === 'b' ? '#5b2a86' : NATIONS[this.g.nation].color); this.write(0); $('.drama .taparea').setAttribute('aria-label', `${n.textContent}：${s.text}`);
+    n.textContent = Lang.tr(s.who === 'b' ? this.boss : this.g.name); box.className = 'talk ' + s.who + (s.face === 'angry' ? ' loud' : '') + (Lang.i === 2 ? ' en' : ''); box.style.setProperty('--n', s.who === 'b' ? '#7d0a14' : NATIONS[this.g.nation].color); this.write(0); $('.drama .taparea').setAttribute('aria-label', `${n.textContent}：${s.text}`);
     if (s.face === 'angry') Sound.taiko(.35); if (calm) this.n = s.text.length;
   },
   tap() { if (!this.on || this.t < .25) return; const s = this.L[this.i]; if (this.n < s.text.length) this.n = s.text.length; else this.step(); },

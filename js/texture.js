@@ -63,7 +63,7 @@ const GRAIN = [[1, 0], [-1, 0], [0, -1], [0, 1]];
 
   /* ---------- 畫面 ---------- */
   Game.texBadge = function (c, q) { // 訂單卡下方的髮質標示
-    const S = TEXTURES[q.tex], t = this.t; c.save(); c.translate(454, 312 + OY); c.beginPath(); c.roundRect(-74, -23, 148, 46, 16); Art.ink(c, S.color, 6); Art.text(c, S.name, 20, 1, 25, { lw: 0, fill: INK }); c.translate(-48, 0); c.lineCap = 'round';
+    const S = TEXTURES[q.tex], t = this.t; c.save(); c.translate(454, 312 + OY); Art.slab(c, -84, -23, 160, 46, S.color); Art.it(c, S.name, 16, 1, 25, { lw: 0, fill: INK }); c.translate(-48, 0); c.lineCap = 'round';
     if (q.tex === 'curl') { c.beginPath(); for (let i = 0; i < 26; i++) { const a = i * .42 + t * 3, R = 2 + i * .46; c.lineTo(Math.cos(a) * R, Math.sin(a) * R); } Art.ink(c, null, 4.5); }
     if (q.tex === 'oil') { c.beginPath(); c.moveTo(0, -15); c.quadraticCurveTo(13, 2, 8, 9); c.quadraticCurveTo(0, 17, -8, 9); c.quadraticCurveTo(-13, 2, 0, -15); Art.ink(c, '#fff', 4); }
     if (q.tex === 'wire') { c.rotate(Math.atan2(q.grain[1], q.grain[0])); Art.poly(c, [[-15, -5], [0, -5], [0, -13], [15, 0], [0, 13], [0, 5], [-15, 5]]); Art.ink(c, '#fff', 4); } c.restore();
@@ -83,7 +83,7 @@ const GRAIN = [[1, 0], [-1, 0], [0, -1], [0, 1]];
     if (q.tex === 'wire') { const h = this.headAt(q), [gx, gy] = q.grain, a = Math.atan2(gy, gx); [0, 1, 2].forEach(i => { const u = (t * .9 + i / 3) % 1; c.save(); c.globalAlpha = Math.sin(u * Math.PI) * .95; c.translate(W / 2 + gx * (u - .5) * 300 - (gy ? 176 : 0), (gy ? h.y : h.y - 186) + gy * (u - .5) * 260); c.rotate(a); c.scale(1.4, 1.4); Art.poly(c, [[-24, -11], [4, -11], [4, -27], [32, 0], [4, 27], [4, 11], [-24, 11]]); Art.ink(c, '#ffd91f', 6); c.restore(); }); }
     if (q.tex && r.texTip === q.tex && !r.teach) this.tipBar(c, TEXTURES[q.tex].tip, '#8a4b12');
   };
-  Game.tipBar = function (c, s, col) { c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, col, 6); Art.text(c, s, 318, H - 92, 27, { lw: 0 }); c.restore(); };
+  Game.tipBar = function (c, s, col) { Art.tip(c, s, col); };
 
   const brief = UI.brief; UI.brief = function (k) { brief.call(this, k); const n = this.stage(k).mode ? null : newTex(+k), d = $('#menu .scroll dl'); if (n && d) d.insertAdjacentHTML('beforeend', `<dt>新髮質</dt><dd><b>${TEXTURES[n].name}</b><br>${TEXTURES[n].tip}</dd>`); };
 }

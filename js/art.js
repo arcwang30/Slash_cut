@@ -24,7 +24,13 @@ const Art = {
     c.fillStyle = o.fill || '#fff'; c.fillText(s, 0, 0); c.restore();
   },
 
+  /* ---------- 斜切色塊與提示條 (赤焰戰旗風格) ---------- */
+  slab(c, x, y, w, h, col, o = {}) { const k = h * .18, P = [[x + k, y], [x + w, y], [x + w - k, y + h], [x, y + h]]; if (o.shadow !== 0) { this.poly(c, P.map(p => [p[0] + 6, p[1] + 6])); c.fillStyle = 'rgba(0,0,0,.5)'; c.fill(); } this.poly(c, P); c.fillStyle = col; c.fill(); if (o.bar) { this.poly(c, [[x + k, y], [x + k + 10, y], [x + 10, y + h], [x, y + h]]); c.fillStyle = o.bar; c.fill(); } },
+  it(c, s, x, y, size, o = {}) { c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.transform(1, 0, -.18, 1, 0, 0); this.text(c, s, 0, 0, size, { ...o, rot: 0 }); c.restore(); },
+  tip(c, s, col) { const v = Lang.tr(s); c.save(); this.slab(c, 142, H - 126, 384, 64, col, { bar: '#ffd21f' }); c.font = fontOf(28); this.it(c, s, 338, H - 93, Math.min(28, 28 * 340 / c.measureText(v).width), { lw: 0 }); c.restore(); },
+
   /* ---------- 頭髮 ---------- */
+
   makeHair(style) {
     const H = [];
     const add = (x, y, r, kind = 'puff', front = false, a = null) => H.push({ x, y, r, kind, front, a: a ?? Math.atan2(y, x), alive: true, pop: 1 });
@@ -75,7 +81,7 @@ const Art = {
     c.save(); c.translate(x, y); c.rotate(.5); c.scale(s, s); c.globalAlpha = on ? 1 : .35;
     [-1, 1].forEach(k => { c.save(); c.translate(0, -50); c.rotate(k * .3);
       c.beginPath(); c.moveTo(-11, 14); c.lineTo(-13 * k - 1, -120); c.quadraticCurveTo(6 * k, -150, 12 * k, -110); c.lineTo(11, 14); c.closePath(); this.ink(c, k < 0 ? "#cfdbe8" : "#f4f9ff", 6);
-      this.ell(c, -k * 22, 48, 24, 30, k * .3); c.lineWidth = 22; c.strokeStyle = INK; c.stroke(); c.lineWidth = 11; c.strokeStyle = on ? "#ff4d6d" : "#8a84a0"; c.stroke(); c.restore(); });
+      this.ell(c, -k * 22, 48, 24, 30, k * .3); c.lineWidth = 22; c.strokeStyle = INK; c.stroke(); c.lineWidth = 11; c.strokeStyle = on ? "#ffd21f" : "#8a6a70"; c.stroke(); c.restore(); });
     this.ell(c, 0, -50, 10, 10); this.ink(c, "#ffc51f", 5); c.restore();
   },
   miniFace(c, x, y, s, q) { c.save(); c.translate(x, y); c.scale(s, s); this.drawHair(c, q.tufts, q.color, false); this.headPath(c); this.ink(c, q.skin, 16); this.drawHair(c, q.tufts, q.color, true); [-1, 1].forEach(k => { this.ell(c, k * 34, 16, 12, 16); this.ink(c, INK, 0); }); c.restore(); },
@@ -83,7 +89,7 @@ const Art = {
     const size = o.size || 24; c.save(); c.font = fontOf(size); const w = c.measureText(s).width / 2 + 24, h = size / 2 + 17;
     x = Math.max(w + 8, Math.min(532 - w, x)); c.translate(x, y); const k = o.scale ?? 1; c.scale(k, k);
     if (o.burst) { c.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, r = i % 2 ? 1.05 : 1.42; c.lineTo(Math.cos(a) * w * r, Math.sin(a) * h * 1.25 * r); } c.closePath(); this.ink(c, o.fill || '#ffd91f', 6); }
-    else { c.beginPath(); c.roundRect(-w, -h, w * 2, h * 2, h); this.ink(c, '#fff', 11); const tx = o.tail ?? -w * .4; this.poly(c, [[tx - 12, -h + 4], [tx + 14, -h + 4], [tx - 8, -h - 22]]); this.ink(c, '#fff', 5); c.beginPath(); c.roundRect(-w + 3, -h + 3, w * 2 - 6, h * 2 - 6, h - 3); c.fillStyle = '#fff'; c.fill(); }
+    else { const tx = o.tail ?? -w * .4, box = e => this.poly(c, [[-w + 9 - e, -h - e], [w + e * 1.3, -h - e], [w - 9 + e, h + e], [-w - e * 1.3, h + e]]), tail = e => this.poly(c, [[tx - 13 - e, -h + 4], [tx + 15 + e, -h + 4], [tx - 9, -h - 23 - e * 1.6]]); c.fillStyle = '#120a0d'; box(6); c.fill(); tail(6); c.fill(); c.fillStyle = '#fff'; box(0); c.fill(); tail(0); c.fill(); this.poly(c, [[-w + 9, -h], [-w + 17, -h], [-w + 8, h], [-w, h]]); c.fillStyle = '#ff3a22'; c.fill(); }
     c.fillStyle = o.color || INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 0, 1); c.restore();
   },
   rays(c, x, y, R, n, col, rot = 0) { c.fillStyle = col; for (let i = 0; i < n; i++) { const a = rot + i / n * TAU; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); c.lineTo(x + Math.cos(a + Math.PI / n) * R, y + Math.sin(a + Math.PI / n) * R); c.fill(); } },

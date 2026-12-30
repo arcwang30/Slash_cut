@@ -29,7 +29,7 @@ const STR = [
   // 道具
   ['生命剪刀', 'ライフ鋏', 'Life Scissors'], ['開場生命 +1', '開始時ライフ+1', 'Start with +1 life'], ['延時沙漏', '延長の砂時計', 'Hourglass'], ['關卡時間 +{0} 秒', '制限時間 +{0}秒', 'Stage time +{0} sec'], ['雷神髮油', '雷神ヘアオイル', 'Thunder Oil'], ['開場 {0} 秒無敵', '開始から{0}秒無敵', 'Invincible for the first {0} sec'], ['無雙丸', '無双丸', 'Musou Pill'], ['開場無雙值全滿', '無双ゲージ満タンで開始', 'Start with a full Musou gauge'],
   // 國家、武將
-  ['蜀', '蜀', 'Shu'], ['魏', '魏', 'Wei'], ['吳', '呉', 'Wu'], ['仁義剃頭，童叟無欺', '仁義の散髪、老若問わず', 'Honest cuts for young and old'], ['寧可我剃天下人', '我、天下の人を剃らん', 'I shall shave the whole world'], ['江東美髮，火速完工', '江東の美髪、即仕上げ', 'Fine Jiangdong style, done fast'],
+  ['全部', 'すべて', 'All'], ['看 3D 模型', '3Dモデルを見る', 'View 3D model'], ['蜀', '蜀', 'Shu'], ['魏', '魏', 'Wei'], ['吳', '呉', 'Wu'], ['仁義剃頭，童叟無欺', '仁義の散髪、老若問わず', 'Honest cuts for young and old'], ['寧可我剃天下人', '我、天下の人を剃らん', 'I shall shave the whole world'], ['江東美髮，火速完工', '江東の美髪、即仕上げ', 'Fine Jiangdong style, done fast'],
   ['關羽', '関羽', 'Guan Yu'], ['張飛', '張飛', 'Zhang Fei'], ['曹操', '曹操', 'Cao Cao'], ['夏侯惇', '夏侯惇', 'Xiahou Dun'], ['周瑜', '周瑜', 'Zhou Yu'], ['孫尚香', '孫尚香', 'Sun Shangxiang'],
   ['青龍偃月剃刀', '青龍偃月剃刀', 'Green Dragon Razor'], ['丈八蛇矛剪', '丈八蛇矛鋏', 'Serpent Shears'], ['倚天電推剪', '倚天バリカン', 'Heaven Clipper'], ['麒麟牙剃刀', '麒麟牙剃刀', 'Kirin Fang Razor'], ['古錠雙刃剪', '古錠双刃鋏', 'Twin-Blade Shears'], ['日月乾坤推', '日月乾坤バリカン', 'Sun-Moon Clipper'],
   ['刀刃判定更寬', '刃の当たり判定が広い', 'Wider blade'], ['無雙值累積 +{0}', '無双ゲージ蓄積 +{0}', 'Musou gain +{0}'], ['關卡金幣 +{0}', 'ステージの金 +{0}', 'Stage gold +{0}'], ['生命剪刀 +1', 'ライフ +1', 'Life +1'], ['COMBO 維持時間 +{0} 秒', 'COMBO維持時間 +{0}秒', 'Combo lasts +{0} sec'],

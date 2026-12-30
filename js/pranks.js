@@ -53,7 +53,7 @@ Object.assign(Game, {
   pk_spin(q, T) { const r = this.run; if (!q.pk.said) { q.pk.said = 1; q.say = pick(PRANKS_SAY.spin); q.sayT = 1.6; Sound.push(); Sound.tone(260, .4, 'triangle', .1, 520); } if (r.combo) r.comboT = Math.max(r.comboT, 1); q.spin = q.side * Math.PI; return [0, 0, 0]; },
   flowArrows(c, dx, dy, L) { const t = this.t, a = Math.atan2(dy, dx); [0, 1, 2].forEach(i => { const u = (t * 1.5 + i / 3) % 1; L.forEach(([x, y]) => { c.save(); c.globalAlpha = Math.sin(u * Math.PI); c.translate(x + dx * (u - .5) * 240, y + dy * (u - .5) * 240); c.rotate(a); Art.poly(c, [[-26, -17], [6, -17], [6, -40], [46, 0], [6, 40], [6, 17], [-26, 17]]); Art.ink(c, '#5ce1ff', 7); c.restore(); }); }); },
 
-  drawPrankTip(c, k) { c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#0c7a6b', 6); Art.text(c, PRANKS[k].tip, 318, H - 92, 27, { lw: 0 }); },
+  drawPrankTip(c, k) { Art.tip(c, PRANKS[k].tip, '#120a0d'); },
   drawPrank(c, r, q) {
     const T = q.actT - .55, t = this.t; if (T <= 0) return;
     if (q.act === 'phone' && q.phoneS) { const k = 1 + Math.sin(t * 9) * .08; Art.ell(c, q.phoneS.x, q.phoneS.y, 66 * k, 66 * k); c.setLineDash([14, 10]); c.strokeStyle = '#5ce1ff'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); Art.text(c, '點!', q.phoneS.x, q.phoneS.y - 88, 34, { fill: '#5ce1ff' }); }

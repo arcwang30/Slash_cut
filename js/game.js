@@ -232,49 +232,50 @@ const Game = {
   },
   hairBar(c, r) {
     const q = r.q; if (q.slide < 1 || q.fakes || r.state === 'done') return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
-    c.beginPath(); c.roundRect(x, y, w, 24, 12); Art.ink(c, '#fff', 7); if (k > 0) { c.beginPath(); c.roundRect(x, y, Math.max(24, w * k), 24, 12); c.fillStyle = q.boss ? '#b14cff' : '#ffc51f'; c.fill(); } c.beginPath(); c.roundRect(x, y, w, 24, 12); Art.ink(c, null, 6);
-    Art.text(c, '髮量', x - 34, y + 12, 24);
-    if (q.boss) for (let i = 0; i < q.boss.phases; i++) { Art.ell(c, x + w + 24 + i * 24, y + 12, 9, 9); Art.ink(c, i < q.phase - (r.state === 'done' ? 0 : 1) ? '#fff' : '#b14cff', 5); }
+    Art.slab(c, x - 5, y - 4, w + 10, 30, '#120a0d'); if (k > 0) Art.slab(c, x, y, Math.max(8, w * k), 22, q.boss ? '#ff3a22' : '#ffd21f', { shadow: 0 });
+    Art.it(c, '髮量', x - 34, y + 12, 25);
+    if (q.boss) for (let i = 0; i < q.boss.phases; i++) { const on = i >= q.phase - (r.state === 'done' ? 0 : 1); Art.slab(c, x + w + 14 + i * 22, y - 4, 20, 30, '#120a0d', { shadow: 0 }); Art.slab(c, x + w + 18 + i * 22, y, 13, 22, on ? '#ff3a22' : '#7d6a71', { shadow: 0 }); }
   },
   orderCard(c, r) { // 訂單：完成後的樣子 + 名稱 + 滿意度
-    const q = r.q, z = r.state === 'enter' ? .6 + clamp(r.st / .3, 0, 1) * .5 : 1 + Math.max(0, .1 - r.st * .4) * (r.state === 'cut' ? 1 : 0), top = Math.min(-112, ...q.goal.map(t => t.y - t.r * (t.kind === 'spike' ? 1.5 : 1.1))), s = 66 / (106 - top);
-    c.save(); c.translate(454, 208 + OY); c.scale(z, z); c.beginPath(); c.roundRect(-74, -74, 148, 148, 18); Art.ink(c, '#fffdf4', 7);
-    Art.miniFace(c, 0, -62 - top * s, s, { tufts: q.goal, color: q.color, skin: q.skin });
-    Art.text(c, ORDERS[q.order].name, 0, 24, 24, { lw: 0, fill: INK });
+    const q = r.q, z = r.state === 'enter' ? .6 + clamp(r.st / .3, 0, 1) * .5 : 1 + Math.max(0, .1 - r.st * .4) * (r.state === 'cut' ? 1 : 0), top = Math.min(-112, ...q.goal.map(t => t.y - t.r * (t.kind === 'spike' ? 1.5 : 1.1))), s = 63 / (106 - top);
+    c.save(); c.translate(454, 208 + OY); c.scale(z, z); Art.slab(c, -82, -74, 164, 150, '#120a0d'); Art.poly(c, [[-55, -74], [82, -74], [80, -64], [-57, -64]]); c.fillStyle = '#ff3a22'; c.fill();
+    Art.slab(c, -68, -61, 140, 70, '#f6f1ea', { shadow: 0 }); Art.miniFace(c, 0, -60 - top * s, s, { tufts: q.goal, color: q.color, skin: q.skin });
+    { const v = Lang.tr(ORDERS[q.order].name); c.font = fontOf(26); Art.it(c, ORDERS[q.order].name, -2, 25, Math.min(26, 26 * 128 / c.measureText(v).width), { lw: 0 }); }
     for (let i = 0, n = this.moodMax(); i < n; i++) { const on = i < q.mood, x = (i - (n - 1) / 2) * (n > 3 ? 31 : 34); Art.ell(c, x, 53, 12, 12); Art.ink(c, on ? '#ffd91f' : '#cfc8dc', 4); c.beginPath(); on ? c.arc(x, 53, 6, .3, Math.PI - .3) : c.arc(x, 61, 6, Math.PI + .4, -.4); Art.ink(c, null, 3); }
     c.restore();
   },
   keepClips(c, q) { // 要留的頭髮夾上黃色髮夾
     q.tufts.forEach(t => { if (!t.keep || !t.alive || t.sx == null) return; const k = clamp(t.sr / 34, .7, 1.2); c.save(); c.translate(t.sx, t.sy); c.rotate(-.5 + q.rot); c.scale(k, k); c.beginPath(); c.roundRect(-20, -9, 40, 18, 9); Art.ink(c, '#ffd91f', 5); c.beginPath(); c.moveTo(-10, 0); c.lineTo(11, 0); Art.ink(c, null, 4); c.restore(); });
   },
-  drawTeach(c) { c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, '夾著黃色髮夾的頭髮要留下！', 318, H - 92, 27, { lw: 0 }); c.restore(); },
+  drawTeach(c) { Art.tip(c, '夾著黃色髮夾的頭髮要留下！', '#120a0d'); },
   drawHint(c, r) {
     const k = (this.t * .8) % 1; if (!r.q || r.state === 'enter') return; const done = r.state === 'done'; if (done) return; // 剪完的提示在 pushcue.js
-    const x = done ? lerp(400, 150, k) : lerp(150, 390, k), y = (done ? 560 : 435 - Math.sin(k * 3) * 50) + OY;
-    c.save(); c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#2b3a8c', 6); Art.text(c, done ? '往左或往右劃，把客人推走！' : '劃掉頭髮，別碰到臉！', 318, H - 92, done ? 27 : 30, { lw: 0 });
-    if (!done) { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
+    const x = lerp(150, 390, k), y = 435 - Math.sin(k * 3) * 50 + OY;
+    Art.tip(c, '劃掉頭髮，別碰到臉！', '#120a0d'); c.save();
+    { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
     c.globalAlpha = Math.sin(k * Math.PI); Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 44, 62, 56, 20); Art.ink(c, '#fff', 6); c.restore();
   },
-  drawHud(c, r) {
-    // 上方: 積分 / 時間 / 生命
-    Art.text(c, 'SCORE', 18, 24, 20, { align: 'left', fill: '#ffd91f' }); Art.text(c, r.score.toLocaleString('en-US'), 18, 56, 34, { align: 'left' });
-    Art.text(c, r.mode === 'count' ? `完成 ${r.done}/${r.stage.n}` : r.mode === 'boss' ? '限時魔王' : `剩餘 ${this.remaining()} 人`, 18, 96, 26, { align: 'left', fill: '#ffb3c6' });
-    const low = r.time < 10 && !r.over; c.save(); c.translate(W / 2, 56); c.rotate(-.05); c.beginPath(); c.roundRect(-54, -40, 108, 80, 22); Art.ink(c, low ? '#ff3b30' : '#fff', 7); Art.text(c, Math.ceil(r.time) + '', 0, -4, 46, { lw: 0, fill: low ? '#fff' : INK, scale: low ? 1 + Math.sin(this.t * 12) * .08 : 1 }); Art.text(c, 'SEC', 0, 27, 16, { lw: 0, fill: low ? '#fff' : INK }); c.restore();
-    const n = Math.max(r.hp0, r.hp); c.beginPath(); c.roundRect(528 - n * 30 - 12, 10, n * 30 + 12, 50, 16); Art.ink(c, "#2b3a8c", 6); for (let i = 0; i < n; i++) Art.scissorIcon(c, 504 - i * 30, 40, .21, i < r.hp);
-    if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2; c.save(); c.translate(92, 236 + OY); c.rotate(-.12); c.scale(z, z); Art.text(c, r.combo + '', -8, 0, 68, { fill: r.combo >= 30 ? '#ff7ab0' : '#5ce1ff' }); Art.text(c, 'COMBO', 0, 48, 24, { fill: '#ffd91f' }); c.restore(); }
-    if (r.bolt) { Art.text(c, '無敵 ' + r.bolt.toFixed(1), W / 2, 122, 30, { fill: '#ffd91f' }); }
-    // 下方: 無雙 / 來客
-    const y = H - 92, full = r.gauge >= 100, x = 104, w = 414;
-    c.beginPath(); c.rect(-10, H - 50, W + 20, 70); Art.ink(c, '#2b3a8c', 6);
-    c.beginPath(); c.roundRect(x - 20, y - 14, w + 20, 32, 14); Art.ink(c, '#fff', 7); c.save(); c.beginPath(); c.roundRect(x - 20, y - 14, w + 20, 32, 14); c.clip(); c.fillStyle = full ? (Math.sin(this.t * 14) > 0 ? '#ffd91f' : '#ff2f7d') : '#ff2f7d'; c.fillRect(x - 20, y - 14, (w + 20) * r.gauge / 100, 32); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x - 20, y - 10, w + 20, 8); c.restore(); c.beginPath(); c.roundRect(x - 20, y - 14, w + 20, 32, 14); Art.ink(c, null, 7);
-    if (full && !r.musouT) Art.text(c, '點左邊發動無雙!', 316, y + 2, 26);
-    Art.text(c, '來客', 122, H - 23, 24, { align: 'left', fill: '#ffd91f', lw: 0 });
+  drawHud(c, r) { // 斜切的紅黑色塊：左上積分、中間時間、右上生命；下方無雙量表與來客
+    const S = (P, f) => { Art.poly(c, P); c.fillStyle = f; c.fill(); }, low = r.time < 10 && !r.over, fitIt = (s, x, y, z, w, o) => { c.font = fontOf(z); Art.it(c, s, x, y, Math.min(z, z * w / c.measureText(Lang.tr(s)).width), o); };
+    S([[-20, -20], [214, -20], [178, 118], [-20, 118]], '#120a0d'); S([[-20, -20], [208, -20], [174, 108], [-20, 108]], '#d3141f'); S([[330, -20], [W + 20, -20], [W + 20, 66], [352, 66]], '#120a0d'); S([[330, -20], [W + 20, -20], [W + 20, 58], [350, 58]], '#d3141f');
+    S([[186, -20], [358, -20], [332, 116], [212, 116]], low ? '#ff3a22' : '#120a0d'); S([[214, 108], [334, 108], [332, 116], [212, 116]], '#ffd21f');
+    fitIt(r.score.toLocaleString('en-US'), 16, 34, 40, 158, { align: 'left', lw: 0 }); fitIt(r.mode === 'count' ? `完成 ${r.done}/${r.stage.n}` : r.mode === 'boss' ? '限時魔王' : `剩餘 ${this.remaining()} 人`, 16, 80, 25, 148, { align: 'left', fill: '#ffd21f', lw: 0 });
+    Art.it(c, Math.ceil(r.time) + '', W / 2 + 2, 56, r.time >= 100 ? 58 : 70, { lw: 0, scale: low ? 1 + Math.sin(this.t * 12) * .08 : 1 });
+    const n = Math.max(r.hp0, r.hp), g = Math.min(34, 160 / n); for (let i = 0; i < n; i++) Art.scissorIcon(c, 502 - i * g, 36, .21, i < r.hp);
+    if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2, s = r.combo + ''; c.save(); c.translate(92, 236 + OY); c.rotate(-.1); c.scale(z, z); Art.slab(c, -66, 32, 132, 36, '#d3141f', { shadow: 0 }); Art.it(c, 'COMBO', 0, 51, 24, { lw: 0 }); Art.it(c, s, -8, 0, s.length > 2 ? 60 : 80, { fill: r.combo >= 30 ? '#ff8a2a' : '#ffd21f', stroke: '#120a0d', lw: 18 }); c.restore(); }
+    if (r.bolt) Art.it(c, '無敵 ' + r.bolt.toFixed(1), W / 2, 140, 30, { fill: '#ffd21f' });
+    // 下方：無雙／來客
+    const y = H - 108, full = r.gauge >= 100, x = 146, w = 376, k = r.gauge / 100; c.fillStyle = '#120a0d'; c.fillRect(-20, H - 48, W + 40, 90); c.fillStyle = '#ff3a22'; c.fillRect(-20, H - 48, W + 40, 5);
+    Art.slab(c, x - 6, y - 6, w + 12, 44, '#120a0d'); Art.slab(c, x - 1, y - 1, w + 2, 34, '#fff', { shadow: 0 }); Art.slab(c, x + 4, y + 4, w - 8, 24, '#2a171d', { shadow: 0 });
+    if (k > 0) { c.save(); Art.poly(c, [[x + 8, y + 4], [x + w - 4, y + 4], [x + w - 8, y + 28], [x + 4, y + 28]]); c.clip(); const f = full && Math.sin(this.t * 14) > 0; c.fillStyle = f ? '#ffd21f' : '#ff3a22'; c.fillRect(x, y, 8 + (w - 12) * k, 34); if (!f) for (let i = 1; i * 34 < w * k; i++) S([[x + i * 34 + 6, y], [x + i * 34 + 12, y], [x + i * 34 + 6, y + 34], [x + i * 34, y + 34]], '#ffd21f'); c.restore(); }
+    if (full && !r.musouT) fitIt('點左邊發動無雙!', x + w / 2, y + 17, 26, 330);
+    Art.it(c, '來客', 22, H - 20, 25, { align: 'left', fill: '#ffd21f', lw: 0 });
     if (r.q && r.q.order && !r.q.out && r.state !== 'intro') this.orderCard(c, r);
-    if (r.mode !== 'boss') { const m = r.mode === 'count' ? 6 : clamp(r.stage.n - r.done - 1, 0, 6); for (let i = 0; i < m; i++) Art.miniFace(c, 212 + i * 52, H - 20, .16, r.queue[i]); if (r.mode === 'story' && !r.boss && m < 6) Art.text(c, 'BOSS', 226 + m * 52 + 14, H - 23, 24, { fill: '#ff7ab0', lw: 0 }); }
-    if (r.boss) Art.text(c, "BOSS " + r.stage.boss.name, 188, H - 23, 24, { align: "left", fill: "#ff7ab0", lw: 0 });
+    if (r.mode !== 'boss') { const m = r.mode === 'count' ? 6 : clamp(r.stage.n - r.done - 1, 0, 6); for (let i = 0; i < m; i++) Art.miniFace(c, 122 + i * 56, H - 17, .16, r.queue[i]); if (r.mode === 'story' && !r.boss && m < 6) Art.it(c, 'BOSS', 138 + m * 56 + 14, H - 20, 24, { fill: '#ff6a55', lw: 0 }); }
+    if (r.boss) Art.it(c, "BOSS " + r.stage.boss.name, 100, H - 20, 25, { align: "left", lw: 0 });
     const b = document.getElementById('musou'); if (b.classList.contains('ready') !== full) { b.classList.toggle('ready', full); b.disabled = !full; }
   },
   banner(c, a, b, col, k) { // 斜切字幕
-    const x = k < .15 ? (1 - k / .15) * 600 : k > .85 ? -(k - .85) / .15 * 600 : 0; c.save(); c.translate(W / 2, 450 + OY); c.rotate(-.1); Art.poly(c, [[-400, -88], [400, -88], [400, 88], [-400, 88]]); c.globalAlpha = Math.min(1, k * 8, (1 - k) * 8); Art.ink(c, col, 9); Art.halftone(c, -400, -84, 800, 168, 'rgba(255,255,255,.16)'); Art.text(c, a, x, -48, 32, { fill: '#ffd91f' }); Art.text(c, b, -x, 22, 86); c.restore();
+    const x = k < .15 ? (1 - k / .15) * 600 : k > .85 ? -(k - .85) / .15 * 600 : 0; c.save(); c.translate(W / 2, 450 + OY); c.rotate(-.1); Art.poly(c, [[-400, -88], [400, -88], [400, 88], [-400, 88]]); c.globalAlpha = Math.min(1, k * 8, (1 - k) * 8); c.fillStyle = col; c.fill(); [[-104, 10, '#ffd21f'], [92, 14, '#ff3a22']].forEach(([y, h, f]) => { c.fillStyle = f; c.fillRect(-420, y, 840, h); }); Art.poly(c, [[60, -88], [170, -88], [110, 88], [0, 88]]); c.fillStyle = 'rgba(255,58,34,.45)'; c.fill(); Art.it(c, a, x, -48, 34, { fill: '#ffd21f' }); { const v = Lang.tr(b); c.font = fontOf(90); Art.it(c, b, -x, 24, Math.min(90, 90 * 480 / c.measureText(v).width)); } c.restore();
   }
 };

@@ -70,7 +70,7 @@
       if (!r.musouT) return; const k = r.g.mu.k;
       if (k === 'beat') { const at = r.musouMax - r.musouT, b = r.beats.find(b => !b.done); Art.ell(c, W / 2, 430 + OY, 46, 46); c.save(); c.globalAlpha = .88; Art.ink(c, '#ff2f7d', 7); c.restore(); Art.text(c, '♪', W / 2, 428 + OY, 46); if (b) { const u = clamp((b.t - at) / .5, 0, 1); Art.ell(c, W / 2, 430 + OY, 46 + u * 110, 46 + u * 110); c.strokeStyle = INK; c.lineWidth = 14; c.stroke(); c.strokeStyle = '#ffd91f'; c.lineWidth = 7; c.stroke(); } }
       if (k === 'shots') r.shots.forEach(s => { const u = Math.min(1, s.t / MUSOU.shots.fly); Art.scissorIcon(c, lerp(410, s.to.sx, u), lerp(350 + OY, s.to.sy, u), .42, true); });
-      if (r.musouN <= 2 && r.g.mu.tip) { c.beginPath(); c.roundRect(112, H - 124, 412, 62, 20); Art.ink(c, '#ff2f7d', 6); Art.text(c, r.g.mu.tip, 318, H - 92, 27, { lw: 0 }); }
+      if (r.musouN <= 2 && r.g.mu.tip) Art.tip(c, r.g.mu.tip, '#d3141f');
     }
   });
 
