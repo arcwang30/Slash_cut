@@ -23,12 +23,12 @@
     const m = new T.Mesh(geo, typeof mat === 'string' ? toon(mat) : mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
     if (ink) { const o = new T.Mesh(smooth(geo), inkMat(ink)); o.raycast = () => {}; m.add(o); } return m;
   };
-  const SPH = new T.SphereGeometry(1, 28, 20), CONE = new T.ConeGeometry(1, 1, 14), CYL = new T.CylinderGeometry(1, 1, 1, 24);
-  const ball = (r, mat, x, y, z, ink) => { const m = mesh(SPH, mat, x, y, z, ink); m.scale.setScalar(r); return m; };
-  const oval = (rx, ry, rz, mat, x, y, z, ink) => { const m = mesh(SPH, mat, x, y, z, ink); m.scale.set(rx, ry, rz); return m; };
+  const SPH = new T.SphereGeometry(1, 28, 20), SPS = new T.SphereGeometry(1, 14, 10), sph = r => r > 1.5 && r < 13 ? SPS : SPH, CONE = new T.ConeGeometry(1, 1, 14), CYL = new T.CylinderGeometry(1, 1, 1, 24);
+  const ball = (r, mat, x, y, z, ink) => { const m = mesh(sph(r), mat, x, y, z, ink); m.scale.setScalar(r); return m; }; // 小零件用面數少的球
+  const oval = (rx, ry, rz, mat, x, y, z, ink) => { const m = mesh(sph(Math.max(rx, ry, rz)), mat, x, y, z, ink); m.scale.set(rx, ry, rz); return m; };
   const cyl = (r, h, mat, x, y, z, ink) => { const m = mesh(CYL, mat, x, y, z, ink); m.scale.set(r, h, r); return m; };
   const box = (w, h, d, mat, x, y, z, ink) => mesh(new T.BoxGeometry(w, h, d), mat, x, y, z, ink);
-  const torus = (r, t, mat, x, y, z, ink) => mesh(new T.TorusGeometry(r, t, 12, 28), mat, x, y, z, ink);
+  const torus = (r, t, mat, x, y, z, ink) => mesh(new T.TorusGeometry(r, t, r < 40 ? 8 : 12, r > 1 && r < 20 ? 18 : 28), mat, x, y, z, ink);
   const spike = (r, h, mat, p, dir, ink) => { const m = mesh(CONE, mat, p.x, p.y, p.z, ink); m.scale.set(r, h, r); m.quaternion.setFromUnitVectors(UP, dir.clone().normalize()); return m; };
   const limb = (a, b, r, mat) => { const g = new T.Group(), d = b.clone().sub(a), m = mesh(CYL, mat); m.scale.set(r, d.length(), r); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.clone().normalize()); g.add(m, ball(r, mat, a.x, a.y, a.z), ball(r, mat, b.x, b.y, b.z)); return g; };
   const plate = (pts, depth, mat, ink) => { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return slab(s, depth, mat, ink); };
@@ -39,8 +39,8 @@
   const lathe = (pts, mat, ink) => mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36), mat, 0, 0, 0, ink);
 
   /* ---------- 角色模組 (js/chars3d.js) ---------- */
-  const { makeGeneral, makeGuest, makeTuft, shared } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
-  const kit = { makeGeneral, T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint };
+  const { makeGeneral, makeGuest, makeTuft, shared, bake } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
+  const kit = { bake, makeGeneral, T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint };
   const makeFinal = (k, col) => {
     const g = new T.Group(); g.position.y = 98;
     if (k === 0) { const s = new T.Shape(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 8 : 34; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const m = slab(s, 5, new T.MeshBasicMaterial({ color: '#ffffff' }), 3); m.position.set(42, -10, 66); g.add(m); }
@@ -91,7 +91,7 @@
     // 暖簾、燈籠
     S.noren = [...'亂剪斬無雙'].map((ch, i) => { const g = new T.Group(); g.position.set((i - 2) * 112, 436, -290); const p = mesh(new T.PlaneGeometry(104, 104, 1, 4), S.cloth, 0, -52, 0, 0); const l = new T.Mesh(new T.PlaneGeometry(72, 72), new T.MeshBasicMaterial({ transparent: true, map: paint(128, 128, c => Art.text(c, ch, 64, 68, 92, { lw: 0, fill: '#fff6df' })) })); l.position.set(0, -54, 1.5); g.add(p, l); S.add(g); return g; });
     S.lamps = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * 236, 420, -80); g.add(cyl(2, 90, INK, 0, -30, 0, 0), oval(38, 48, 38, new T.MeshToonMaterial({ color: '#e8392f', emissive: '#7a1410', gradientMap: ramp }), 0, -112, 0), cyl(20, 12, INK, 0, -66, 0), cyl(20, 12, INK, 0, -158, 0)); S.add(g); return g; });
-    S.traverse(o => { if (o.isMesh) o.castShadow = false; }); rg.receiveShadow = true; return S;
+    S.traverse(o => { if (o.isMesh) o.castShadow = false; }); rg.receiveShadow = true; return bake(S, [...S.noren, ...S.lamps, sg]);
   };
 
   /* ---------- 主控 ---------- */
@@ -99,15 +99,16 @@
     kit,
     init(cv) {
       const el = document.createElement('canvas'); el.id = 'gl'; el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; cv.before(el);
-      const R = this.r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.setClearColor(0, 0);
-      this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(FOV, W / H, 60, 5000); this.lights(this.scene, true); this.shop = makeShop(); this.scene.add(this.shop);
-      this.guests = new Map(); this.debris = []; this.items = new Map(); this.gens = {}; this.snaps = {}; this.kick = 0; this.orbit = 0; this.look = V(0, 0, 0); this.eye = V(0, 170, 1400); this.ray = new T.Raycaster(); this.pal(0); this.repaint();
+      const R = this.r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true }); R.shadowMap.enabled = true; R.shadowMap.type = TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0);
+      el.addEventListener('webglcontextlost', () => { if (Game.run && !Game.run.over) UI.pause(); }); // 手機把顯示記憶體收走時先暫停，three.js 會自己接回來
+      this.scene = new T.Scene(); this.scene.autoUpdate = false; this.cam = new T.PerspectiveCamera(FOV, W / H, 60, 5000); this.lights(this.scene, true); this.shop = makeShop(); this.scene.add(this.shop);
+      this.guests = new Map(); this.debris = []; this.items = new Map(); this.spare = []; this.low = 0; this.gens = {}; this.snaps = {}; this.kick = 0; this.orbit = 0; this.look = V(0, 0, 0); this.eye = V(0, 170, 1400); this.ray = new T.Raycaster(); this.pal(0); this.repaint();
     },
-    lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
+    lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.setScalar(TOUCH ? 1024 : 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
     repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}); },
-    resize() { this.r.setPixelRatio(this.low || eco() ? Math.min(1, Game.k) : Game.k); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
-    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g); m.scale.setScalar(.84); this.scene.add(m); } m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 4 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 4).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 4 位，手機記憶體才夠
+    resize() { this.r.setPixelRatio(eco() ? Math.min(1, Game.k) : Math.min(Game.k, TOUCH ? 1.5 : 2) * [1, .82, .67, .67][this.low]); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
+    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
       if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
@@ -115,6 +116,9 @@
     },
     screen(v) { const p = v.clone().project(this.cam); return { x: (p.x + 1) * W / 2, y: (1 - p.y) * H / 2, k: this.D / Math.max(200, this.eye.distanceTo(v)) }; },
     aim(x, y) { this.ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, this.cam); return this.ray; },
+    onSkin(m, x, y) { // 螢幕上的點落在頭的哪裡 (頭部座標)：用橢球算，不必逐面檢查
+      const r = this.aim(x, y).ray, o = m.head.worldToLocal(r.origin.clone()), d = m.head.worldToLocal(r.origin.clone().add(r.direction)).sub(o), R = V(97, 104, 95), a = o.clone().divide(R), b = d.clone().divide(R), A = b.dot(b), B = a.dot(b), q = B * B - A * (a.dot(a) - 1); return q < 0 ? null : o.addScaledVector(d, (-B - Math.sqrt(q)) / A);
+    },
     at(x, y, z) { const r = this.aim(x, y).ray; return r.origin.clone().addScaledVector(r.direction, (z - r.origin.z) / r.direction.z); },
 
     pose(q, m, dt, t, o = {}) { // 把玩法狀態套到 3D 客人
@@ -149,7 +153,7 @@
       const f = r && r.cut ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 9); if (!this.ready) { this.ready = 1; this.eye.copy(eye); this.look.copy(look); } this.eye.lerp(eye, f); this.look.lerp(look, f); this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateMatrixWorld();
       this.swingHalberd(r && !r.cut && r.q && r.q.sk && r.q.sk.k === 'halberd' ? r.q.sk : null, t);
       // 道具
-      const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { m = makeItem(i.k); m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); } });
+      const live = new Set(r ? r.items : []); live.forEach(i => { let m = this.items.get(i); if (!m) { const n = this.spare.findIndex(x => x.k === i.k); m = n < 0 ? bake(makeItem(i.k)) : this.spare.splice(n, 1)[0]; m.k = i.k; m.scale.setScalar(1.15); this.items.set(i, m); this.scene.add(m); } m.position.copy(this.at(i.x, i.y || i.y0, 190)); m.rotation.y = i.k === 'bomb' || i.k === 'box' ? i.a * 1.6 : Math.sin(i.a * 2) * .8; }); this.items.forEach((m, i) => { if (!live.has(i)) { this.scene.remove(m); this.items.delete(i); this.spare.push(m); } });
       this.debris = this.debris.filter(d => { d.life -= dt; d.v.y -= 1500 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -368 && d.v.y < 0) { d.m.position.y = -368; d.v.multiplyScalar(.45); d.v.y *= -1; } if (d.life < .3) d.m.scale.multiplyScalar(.86); if (d.life <= 0) this.scene.remove(d.m); return d.life > 0; });
       this.guests.forEach((m, q) => { if (!m.seen) { this.scene.remove(m); this.free(m); this.guests.delete(q); } });
       this.scene.updateMatrixWorld(); const v = V(0, 0, 0); if (r && r.q) { const m = this.guests.get(r.q); m.tufts.forEach((x, f) => { const p = this.screen(x.getWorldPosition(v)); f.sx = p.x; f.sy = p.y; f.sr = f.r * p.k * m.scale.x; }); if (m.hand.visible) { const p = this.screen(m.hand.getWorldPosition(v)); const e = this.screen(m.armB.el.getWorldPosition(v)); r.q.handS = { x: p.x, y: p.y, r: 48 * p.k, ex: e.x, ey: e.y, er: 27 * p.k }; } }
@@ -159,7 +163,7 @@
       if (g.dbg) g.dbg.forEach(d => d.visible = !!on);
     },
     swingHalberd(s, t) { // 呂布的畫戟：舉起蓄力 → 橫掃；被彈開就旋轉飛走
-      let m = this.halberd; if (!s) { if (m) m.visible = false; return; } if (!m) { m = this.halberd = makeHalberd(); this.scene.add(m); } m.visible = true;
+      let m = this.halberd; if (!s) { if (m) m.visible = false; return; } if (!m) { m = this.halberd = bake(makeHalberd()); this.scene.add(m); } m.visible = true;
       const d = s.d, k = clamp((s.t - s.warn + .16) / .3, 0, 1), w = Math.min(1, s.t / .3); if (s.parry) { const u = s.t - s.parry; m.position.set(-d * (120 + u * 900), 40 + u * 700, 230); m.rotation.set(0, 0, d * (.5 + u * 16)); return; }
       m.position.set(-d * lerp(330, 150, w) + d * k * 560 + (k ? 0 : Math.sin(t * 60) * 3), -95, 200); m.rotation.set(-.1, 0, d * lerp(lerp(0, .2, w), -1.1, k)); m.scale.x = d;
     },
@@ -172,7 +176,8 @@
       }, [-180, 180, 235, -125]);
       const o = document.createElement('canvas'); o.width = o.height = 480; o.getContext('2d').drawImage(big, 0, 0, 480, 480); return this.snaps[key] = o;
     },
-    free(m) { m.head.userData.tex.dispose(); m.traverse(o => { if (o.geometry && ![SPH, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); },
+    draw() { this.r.shadowMap.needsUpdate = this.odd = !this.odd; this.r.render(this.scene, this.cam); }, // 影子隔一幀算一次，看不出差別
+    free(m) { m.head.userData.tex.dispose(); m.head.userData.own.forEach(x => x.dispose()); m.traverse(o => { if (o.geometry && ![SPH, SPS, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); },
     shoot(p) { // 照片用：同一位客人剪髮前、後各拍一張，取景相同才好對比 (資料見 photo.js)
       const N = 720, R = this.r, top = Math.max(235, ...p.before.map(t => t.r * (t.kind === 'spike' ? 1.6 : 1.1) - t.y + 16)), wide = Math.max(...p.before.map(t => Math.abs(t.x) + t.r * 1.2)), S = Math.max(370, top + 135, wide * 2.05), c = new T.OrthographicCamera(-S / 2, S / 2, top, top - S, 1, 3000); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
       R.setPixelRatio(1); R.setSize(N, N, false);
@@ -183,12 +188,11 @@
         s.add(m); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.free(m); return o;
       }); this.resize(); return out;
     },
-    pace(dt) { // 連續 90 幀偏慢就降一級畫質：解析度 → 陰影
-      this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 90) return; const slow = this.ps / this.pn > .027; this.pn = this.ps = 0; if (!slow || this.low > 1) return; this.low = (this.low || 0) + 1;
-      this.resize();
+    pace(dt) { // 連續 50 幀跟不上就降一級畫質：解析度 → 解析度＋關陰影 → 每秒 30 幀
+      if (this.low > 2) return; this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 50) return; const slow = this.ps / this.pn > .0215; this.pn = this.ps = 0; if (slow) { this.low++; this.resize(); }
     },
     snap(key, build, box) { // 選單用的立繪：由同一個 3D 模型算圖
-      if (this.snaps[key]) return this.snaps[key]; const N = 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); const m = build(); this.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
+      if (this.snaps[key]) return this.snaps[key]; const old = Object.keys(this.snaps); if (old.length > (TOUCH ? 24 : 60)) delete this.snaps[old[0]]; const N = TOUCH ? 512 : 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); const m = build(); this.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
       const R = this.r; R.setPixelRatio(1); R.setSize(N, N, false); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); if (m.head) this.free(m); this.resize(); return this.snaps[key] = o;
     }
   };
@@ -222,12 +226,12 @@
     for (const t of q.tufts) { if (t.sx == null) continue; const d = Math.hypot(x - t.sx, y - t.sy); if (d < t.sr + rad) s.touch = true;
       if (t.keep && t.alive) { if (d < t.sr * .85 + R) on = true; if (d < t.sr * .45 + 4 && !r.bolt && !r.musouT) { s.hair.add(t); this.wrong(q, t, s); if (r.state !== 'cut') return; } continue; } // 要留的頭髮：劃到中心才算剪錯
       if (t.alive) { if (d < t.sr * .85 + R) { if (!s.hair.has(t) && !this.resist(q, t, s)) { s.hair.add(t); t.hp = (t.hp || 1) - (r.musouT ? 2 : 1); if (t.hp > 0) this.nick(q, t); else this.cutTuft(q, t, s); } on = true; if (r.state !== 'cut') return; } } else if (s.hair.has(t) && d < t.sr + R) on = true; }
-    if (on || this.safe()) return; const hit = G3.aim(x, y).intersectObject(m.head.userData.skin, false)[0]; if (!hit) return; const p = m.head.worldToLocal(hit.point.clone());
+    if (on || this.safe()) return; const p = G3.onSkin(m, x, y); if (!p) return;
     if (p.z > 0 && ((p.x - FACE.x) / FACE.rx) ** 2 + ((-p.y - FACE.y) / FACE.ry) ** 2 < 1) this.hurt(x, y, s);
   };
   Game.frame = function (dt) {
     const c = this.c, r = this.run; if (!(r && r.paused)) this.t += dt; if (r && !r.paused) this.update(dt);
-    const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.r.render(G3.scene, G3.cam); if (!eco()) G3.pace(dt); }
+    const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.draw(); if (!eco()) G3.pace(dt); }
     c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer && !G3.tour) this.logo(c); c.restore();
   };
   // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文用「乱剪無双」，圖還沒載入時先畫簡單的字
@@ -253,7 +257,7 @@
     r.pops.forEach(p => { const k = 1 - p.life / p.L, z = k < .16 ? 1.7 - k / .16 * .7 : 1; c.globalAlpha = Math.min(1, p.life * 4); if (p.burst) Art.bubble(c, p.s, p.x, p.y, { burst: 1, size: p.size * .7, scale: z, color: '#c5183d' }); else Art.text(c, p.s, p.x, p.y - k * 26, p.size, { fill: p.fill, rot: p.rot, scale: z }); c.globalAlpha = 1; });
     this.drawHud(c, r); if (r.hint) this.drawHint(c, r); else if (r.teach && r.state === 'cut') this.drawTeach(c);
     const k0 = this.stroke; if (k0 && !k0.dead && k0.n >= 3) Art.text(c, k0.n + ' ×' + this.multOf(k0.n), clamp(k0.x, 70, W - 70), Math.max(150, k0.y - 74), 38, { fill: '#5ce1ff' });
-    if (r.state === 'intro') this.banner(c, r.idx < 0 ? '挑戰任務' : '第 ' + (r.idx + 1) + ' 關', r.stage.name, '#2b3a8c', r.st / 1.5); if (r.state === 'bossin') this.banner(c, 'BOSS 上門', q.boss.name, '#c5183d', r.st / 1.8);
+    if (r.state === 'intro') this.banner(c, r.mode === 'tut' ? '新手教學' : r.idx < 0 ? '挑戰任務' : '第 ' + (r.idx + 1) + ' 關', r.stage.name, '#2b3a8c', r.st / 1.5); if (r.state === 'bossin') this.banner(c, 'BOSS 上門', q.boss.name, '#c5183d', r.st / 1.8);
     if (r.cut) { const k = 1 - r.cut / 1.35, h = 150 + OY; c.fillStyle = INK; c.fillRect(0, 0, W, h * Math.min(1, k * 8)); c.fillRect(0, H - h * Math.min(1, k * 8), W, h); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + rnd(-.08, .08); Art.poly(c, [[W / 2 + Math.cos(a) * 330, H / 2 + Math.sin(a) * 330], [W / 2 + Math.cos(a - .03) * 900, H / 2 + Math.sin(a - .03) * 900], [W / 2 + Math.cos(a + .03) * 900, H / 2 + Math.sin(a + .03) * 900]]); c.fillStyle = 'rgba(255,255,255,.55)'; c.fill(); } if (Lang.i === 2) Art.text(c, r.g.mu.name, W / 2, H - 120 - OY * .7, 40, { fill: '#5ce1ff' }); [...r.g.mu.name].forEach((s, i) => { if (k > .12 + i * .09) Art.text(c, s, 90 + i * 120, H - 206 - OY * .7, 112, { fill: i < 2 ? '#ffd91f' : '#fff', lw: 20, rot: i % 2 ? .08 : -.08 }); }); Art.bubble(c, r.g.cry, 270, 200 + OY, { size: 30 }); }
   };
 })();

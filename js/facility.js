@@ -47,6 +47,7 @@ if (window.G3) {
       if (N > 1) { const rod = cyl(9, 600, GOLD, 0, 442, -284); rod.rotation.z = Math.PI / 2; D.add(rod, box(566, 9, 5, GOLD, 0, 334, -286, 2)); }
       if (N > 2) { D.add(torus(206, 9, GOLD, 0, 190, -418)); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, m = ball(11, i % 2 ? '#ffffff' : '#e8392f', Math.cos(a) * 206, 190 + Math.sin(a) * 206, -410, 3); D.add(m); } }
     }
+    G3.kit.bake(D, S.lamps);
   };
   /* 升級頁的鏡頭：物件要落在畫面上半部，下半部是選單 */
   const TOUR = { chair: [0, 40, 1120, -330], lamp: [0, 120, 1180, 90], sign: [0, 170, 1120, 20] };

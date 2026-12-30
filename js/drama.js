@@ -44,7 +44,7 @@ const Drama = {
     this.t += dt; this.nt += dt; const s = this.L[this.i], was = Math.floor(this.n); if (this.t > (calm ? 0 : .7)) this.n = Math.min(s.text.length, this.n + dt * (Lang.i === 2 ? 60 : 30)); const n = Math.floor(this.n);
     if (n > was) { this.write(n); if (n % 3 === 1 && n < s.text.length) Sound.tone((s.who === 'b' ? 150 : VOICES[this.g.id] && this.g.id.match(/yueying|zhenji|sunshang|xiaoqiao/) ? 430 : 230) + n % 5 * 12, .05, 'triangle', .07); } else if (this.shown < n) this.write(n);
     $('.talk').classList.toggle('full', n >= s.text.length); $('.talk').classList.toggle('wait', this.t < (calm ? 0 : .7));
-    Game.t += dt; G3.sync(dt); G3.r.render(G3.scene, G3.cam); if (!eco()) G3.pace(dt); const c = Game.c; c.setTransform(Game.k, 0, 0, Game.k, 0, 0); c.clearRect(0, 0, W, H);
+    Game.t += dt; G3.sync(dt); G3.draw(); if (!eco()) G3.pace(dt); const c = Game.c; c.setTransform(Game.k, 0, 0, Game.k, 0, 0); c.clearRect(0, 0, W, H);
   }
 };
 { const frame = Game.frame; Game.frame = function (dt) { if (Drama.on) return Drama.frame(dt); frame.call(this, dt); };

@@ -26,10 +26,11 @@ const Game = {
       if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); this.push(e.code === 'ArrowLeft' ? -1 : 1); }
       if (e.code === 'Escape') UI.pause();
     });
-    let last = performance.now();
-    const loop = now => { // 省電模式：最高 30fps；暫停或被選單蓋住時每秒只畫 4 次
-      requestAnimationFrame(loop); const m = document.getElementById("menu"), still = this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className); if (eco() && now - last < (still ? 250 : 1000 / 30) - 3) return;
-      const dt = Math.min(eco() ? .05 : .04, (now - last) / 1000); last = now; this.frame(dt);
+    let last = performance.now(), due = last, was = false;
+    const loop = now => { // 最高 60fps (120Hz 螢幕也一樣)、省電 30fps；暫停或被選單蓋住時每秒只更新 4 次
+      requestAnimationFrame(loop); const m = document.getElementById("menu"), still = !!(this.run && this.run.paused || !m.hidden && !/title|veil/.test(m.className)), gap = still ? 250 : eco() || G3.low > 2 ? 1000 / 30 : 1000 / 60;
+      if (was && !still) due = now; was = still; if (now < due - 2) return; due = Math.max(due + gap, now + gap * .5);
+      const dt = Math.min(gap > 20 ? .05 : .04, (now - last) / 1000); last = now; this.frame(dt);
     };
     requestAnimationFrame(loop);
   },
@@ -38,7 +39,7 @@ const Game = {
     H = Math.round(clamp(W * vh / vw, 960, 1170)); OY = (H - 960) / 2;
     const s = Math.min(vw / W, vh / H), st = document.getElementById('stage');
     st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.transform = `translate(-50%,-50%) scale(${s})`;
-    this.k = Math.min(eco() ? 1.25 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k;
+    this.k = Math.min(eco() ? 1.25 : TOUCH ? 1.75 : 2, Math.max(1, s * (devicePixelRatio || 1))); this.cv.width = W * this.k; this.cv.height = H * this.k;
   },
 
   /* ---------- 開局 ---------- */

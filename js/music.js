@@ -8,7 +8,7 @@ const Music = {
   load(id) { return this.raw[id] || (this.raw[id] = fetch(TRACKS[id].url).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { console.warn('music', id, e); this.raw[id] = null; })); },
   async decode(id) {
     if (this.buf[id]) return this.buf[id]; const d = await this.load(id); if (!d || !Sound.ac) return; const b = await new Promise(ok => Sound.ac.decodeAudioData(d.slice(0), ok, () => ok(null))); if (!b) return;
-    const keep = Object.keys(this.buf); if (keep.length > 2) delete this.buf[keep.find(k => k !== this.id)]; return this.buf[id] = b; // 解開的音樂很佔記憶體，只留最近幾首
+    const keep = Object.keys(this.buf); if (keep.length > 1) delete this.buf[keep.find(k => k !== this.id)]; return this.buf[id] = b; // 解開的音樂很佔記憶體，只留兩首
   },
   start(id, resume) { this.want = true; return this.play(id, resume); },
   async play(id, resume) { // 同一首已在播就不重來；resume = 從暫停的地方接下去

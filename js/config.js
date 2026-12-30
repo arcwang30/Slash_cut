@@ -53,7 +53,7 @@ const GENERALS = [
     skin: '#f3c9a0', hair: '#2a2440', look: { hat: 'crown', beard: 'goatee', eyes: 'slim' }, cry: '天下頭髮，盡歸於孤。',
     mu: { k: 'vacuum', time: 5, name: '天下歸心', desc: '把頭髮吸光，每撮多 1 金' } },
   { id: 'xiahou',   nation: 'wei', name: '夏侯惇', weapon: 'razor',    tool: '麒麟牙剃刀',   perk: { hp: 1 },      perkText: '生命剪刀 +1',
-    skin: '#e9b48a', hair: '#3a2f5c', look: { hat: 'spikes', beard: 'stache', eyes: 'patch' }, cry: '一隻眼，也剪得齊！',
+    skin: '#e9b48a', hair: '#3a2f5c', look: { hat: 'wolf', beard: 'stache', eyes: 'patch' }, cry: '一隻眼，也剪得齊！',
     mu: { k: 'frenzy', time: 5, name: '獨眼狂斬', desc: '四面亂斬，並補回 1 點生命' } },
   { id: 'zhangliao', nation: 'wei', name: '張遼',  weapon: 'hook',     tool: '雙鉤剃刀',     perk: { hush: .7 },   perkText: '客人搗亂時間 -30%',
     skin: '#e2b48e', hair: '#39404f', cloth: { color: '#46599c', dark: '#202a52' }, look: { hat: 'slick', beard: 'sharp', eyes: 'slim' }, cry: '別動。',
@@ -82,6 +82,7 @@ const GENERALS = [
 ];
 
 /* BOSS 招式 (boss.js)。在 BOSS 資料加 skill: 'thunder' | 'halberd' | 'clone' 就會使用 */
+const TUTORIAL = { gold: 500 };   // 第一次完成新手教學的獎勵；課程內容在 tutorial.js
 const SKILL = {
   first: 1.8, every: [6.5, 9],   // 登場或換層後幾秒出第一招、之後每幾秒一次
   stun: 2.4, bonus: 1500,        // 破解後的暈眩秒數與加分
