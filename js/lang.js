@@ -84,6 +84,17 @@ const STR = [
   ['要用無雙喔！', '無双を使おう！', 'Use your Musou!'],
   ['剪錯了，再來！', '切り間違い、もう一度！', 'Wrong tuft. Try again!'],
 
+  // 裝飾道具
+  ['關卡道具', '消費アイテム', 'Stage Items'], ['裝飾道具', '着せ替え', 'Cosmetics'], ['理髮工具', '散髪道具', 'Tools'], ['刀光飛髮', '斬撃エフェクト', 'Slash FX'], ['圍布椅子', 'ケープ・椅子', 'Cape & Chair'],
+  ['使用中', '使用中', 'In use'], ['已擁有', '所持', 'Owned'], ['使用', '使う', 'Use'], ['換回原本的', '元に戻す', 'Use default'], ['購買 {0} 金', '{0}金で買う', 'Buy: {0} gold'], ['只改變外觀，不影響能力', '見た目だけが変わります', 'Looks only. No effect on power.'],
+  ['雞毛撢子', '羽根はたき', 'Feather Duster'], ['大蔥', '長ネギ', 'Leek'], ['鹹魚', '塩漬け魚', 'Salted Fish'], ['黃金剪', '黄金バサミ', 'Gold Shears'], ['青龍剪', '青龍バサミ', 'Dragon Shears'],
+  ['水墨刀法', '水墨斬り', 'Ink Wash'], ['櫻花亂舞', '桜吹雪', 'Sakura Storm'], ['火焰刀', '炎の刃', 'Flame Blade'], ['彩虹斬', '虹色斬り', 'Rainbow Cut'], ['金元寶', '金元宝', 'Gold Ingots'],
+  ['西瓜圍布', 'スイカ柄', 'Melon Cape'], ['虎皮圍布', 'トラ柄', 'Tiger Cape'], ['龍紋圍布', '龍の錦', 'Dragon Silk'], ['馬桶椅', 'トイレ椅子', 'Toilet Throne'], ['熊貓椅', 'パンダ椅子', 'Panda Chair'],
+  ['媽媽看到都會害怕的神兵', '母ちゃん愛用、最強の武器', "Every mother's ultimate weapon"], ['剪完頭髮還能煮湯', '散髪のあとは、鍋の具に', 'Cut hair first, make soup later'], ['翻身的那一天，就是剪髮的那一天', '切れ味よりも、塩味が自慢', 'Not very sharp, but very salty'], ['每一刀都閃到睜不開眼', 'ひと振りごとに、まぶしすぎる', 'Every cut is blinding'], ['兩把偃月刀合成的傳說之剪', '二振りの偃月刀から生まれた伝説のハサミ', 'Legendary shears forged from two glaives'],
+  ['刀光如潑墨，飛髮成墨點', '斬撃は筆のごとく、髪は墨のしずくに', 'Brushstroke slashes and drops of ink'], ['頭髮化成花瓣飄落', '髪が花びらになって舞い散る', 'Hair falls as cherry petals'], ['剪得太快，頭髮都著火了', '速すぎて、髪に火がついた', 'So fast the hair catches fire'], ['七彩刀光配上滿天星星', '七色の斬撃と満天の星', 'Seven colors and a sky full of stars'], ['飛髮變成元寶，可惜不能花', '髪が元宝に。残念ながら使えません', 'Hair turns into ingots. Sadly, not real ones.'],
+  ['看起來好涼快', '見た目がとっても涼しい', 'Looks so refreshing'], ['坐下的都是老大', '座れば誰でも親分', 'Everyone looks like a boss'], ['皇帝級的理髮體驗', '皇帝気分で散髪を', 'A haircut fit for an emperor'], ['坐久了腳會麻', '長く座ると足がしびれる', 'Your legs may go numb'], ['被大熊貓抱著剪頭髮', '大きなパンダに抱かれて散髪', 'A haircut in a big panda hug'],
+  // 直式鎖定
+  ['請把手機轉直', 'スマホを縦にしてください', 'Please rotate your phone'], ['這款遊戲只能用直式遊玩', 'このゲームは縦画面専用です', 'This game is played upright only'],
   // 獎勵廣告
   ['測試廣告', 'テスト広告', 'TEST AD'], ['廣告播放中', '広告を再生中', 'Ad playing'], ['正式版會在這裡播放廣告影片。', '正式版ではここに広告動画が流れます。', 'A real video ad will play here in the final version.'], ['剩餘 {0} 秒', '残り {0} 秒', '{0} sec left'], ['播放完畢！', '再生完了！', 'Finished!'], ['領取獎勵', '報酬を受け取る', 'Claim reward'], ['關閉（沒有獎勵）', '閉じる（報酬なし）', 'Close (no reward)'],
   ['廣告沒有看完，所以沒有獎勵。', '最後まで見ていないため、報酬はありません。', 'You closed the ad early, so there is no reward.'], ['現在沒有廣告可以播放，請稍後再試。', '再生できる広告がありません。後でもう一度お試しください。', 'No ad is available right now. Please try again later.'], ['沒看完，再試一次', '途中終了、もう一度', 'Not finished, retry'], ['現在沒有廣告', '広告がありません', 'No ad available'], ['已領取！', '受取済み！', 'Claimed!'],

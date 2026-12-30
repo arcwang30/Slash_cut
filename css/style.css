@@ -210,3 +210,18 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 .panel .two{display:flex;gap:12px}.panel .two .btn{flex:1;min-width:0;padding:13px 4px;font-size:19px}
 .adbar{height:24px;border:5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}.adbar i{display:block;height:100%;width:0;background:#2f9e4f}
 .modal.ad{background:rgba(29,20,51,.92)}.adtell{color:#b3201a;font-weight:700}.adtell:empty{display:none}
+/* 手機橫放時的提示 (portrait.js) */
+#rotate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;gap:40px;padding:20px;background:var(--blue);color:#fff;touch-action:none}
+#rotate b{font:900 30px/1.3 var(--display);color:var(--yellow)}
+#rotate p{font-size:18px}
+#rotate i{flex:none;width:62px;height:108px;border:6px solid #fff;border-radius:14px;background:linear-gradient(#fff,#fff) 50% 92%/18px 4px no-repeat,var(--red);animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(-90deg)}60%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#rotate i{animation:none}}
+/* 裝飾道具 */
+.shoptabs{display:flex;gap:12px}.shoptabs .btn{flex:1;padding:11px 4px}
+.deco .tabs{margin-bottom:6px}.deco .tabs .btn{font-size:19px}.deco .picks{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.picks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:74px;padding:5px 2px;border:4px solid var(--ink);border-radius:13px;background:#fff;line-height:1.15}
+.picks b{font-size:17px;font-weight:900;overflow-wrap:anywhere}.picks small{font-size:14px;font-weight:700;color:#5b4d75}
+.picks button.on small{color:#c5183d}.picks button[aria-pressed=true]{background:var(--yellow);box-shadow:0 0 0 3px var(--ink)}
+:lang(en) .picks b{font-size:14px}:lang(ja) .picks b{font-size:15px}
+.deco .btn.big{font-size:30px;padding:11px 20px}.deco .only{text-align:center;font-size:16px;font-weight:700;color:#5b4d75;margin-top:4px}

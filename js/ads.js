@@ -13,7 +13,7 @@ const Ads = {
       const el = document.createElement('div'); el.className = 'modal ad'; el.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><small>測試廣告</small><h2>廣告播放中</h2><p>正式版會在這裡播放廣告影片。</p><div class="adbar"><i></i></div><p class="adleft" role="status"></p><button class="btn blue">關閉（沒有獎勵）</button></div>`;
       $('#menu').append(el); const b = el.querySelector('button'), T = ADS.testSec; let left = T, last = performance.now();
       const show = () => { el.querySelector('i').style.width = (1 - left / T) * 100 + '%'; el.querySelector('.adleft').textContent = left > 0 ? `剩餘 ${Math.ceil(left)} 秒` : '播放完畢！'; };
-      const id = setInterval(() => { const n = performance.now(); if (!document.hidden) left = Math.max(0, left - Math.min(.5, (n - last) / 1000)); last = n; show(); if (!left) { clearInterval(id); b.textContent = '領取獎勵'; b.className = 'btn'; } }, 100);
+      const id = setInterval(() => { const n = performance.now(); if (!document.hidden && !Portrait.blocked) left = Math.max(0, left - Math.min(.5, (n - last) / 1000)); last = n; show(); if (!left) { clearInterval(id); b.textContent = '領取獎勵'; b.className = 'btn'; } }, 100);
       b.onclick = () => { clearInterval(id); el.remove(); ok(left > 0 ? 'skip' : 'done'); }; show(); b.focus({ preventScroll: true });
     });
   }

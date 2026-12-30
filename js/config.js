@@ -256,3 +256,22 @@ const LINES = {
   wrong: ['那撮要留啊！', '剪錯了啦！', '我的造型！'],
   boss:  ['氣力再生！！', '頭髮多得是！', '就這點本事？', '還有一層！']
 };
+
+/* 裝飾道具：只改外觀。slot = tool 理髮工具 / fx 刀光飛髮 / cape 圍布 / chair 椅子；造型在 decor.js */
+const DECOR = {
+  duster:  { slot: 'tool',  name: '雞毛撢子',   cost: 500,  desc: '媽媽看到都會害怕的神兵' },
+  onion:   { slot: 'tool',  name: '大蔥',       cost: 800,  desc: '剪完頭髮還能煮湯' },
+  fish:    { slot: 'tool',  name: '鹹魚',       cost: 1200, desc: '翻身的那一天，就是剪髮的那一天' },
+  gold:    { slot: 'tool',  name: '黃金剪',     cost: 2000, desc: '每一刀都閃到睜不開眼' },
+  dragon:  { slot: 'tool',  name: '青龍剪',     cost: 3000, desc: '兩把偃月刀合成的傳說之剪' },
+  ink:     { slot: 'fx',    name: '水墨刀法',   cost: 600,  desc: '刀光如潑墨，飛髮成墨點' },
+  sakura:  { slot: 'fx',    name: '櫻花亂舞',   cost: 800,  desc: '頭髮化成花瓣飄落' },
+  fire:    { slot: 'fx',    name: '火焰刀',     cost: 1000, desc: '剪得太快，頭髮都著火了' },
+  rainbow: { slot: 'fx',    name: '彩虹斬',     cost: 1500, desc: '七彩刀光配上滿天星星' },
+  ingot:   { slot: 'fx',    name: '金元寶',     cost: 2500, desc: '飛髮變成元寶，可惜不能花' },
+  melon:   { slot: 'cape',  name: '西瓜圍布',   cost: 300,  desc: '看起來好涼快' },
+  tiger:   { slot: 'cape',  name: '虎皮圍布',   cost: 500,  desc: '坐下的都是老大' },
+  brocade: { slot: 'cape',  name: '龍紋圍布',   cost: 900,  desc: '皇帝級的理髮體驗' },
+  toilet:  { slot: 'chair', name: '馬桶椅',     cost: 1200, desc: '坐久了腳會麻' },
+  panda:   { slot: 'chair', name: '熊貓椅',     cost: 1500, desc: '被大熊貓抱著剪頭髮' }
+};

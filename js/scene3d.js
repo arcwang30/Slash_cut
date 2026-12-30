@@ -110,7 +110,7 @@
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
     repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}); },
     resize() { this.r.setPixelRatio(eco() ? Math.min(1, Game.k) : Math.min(Game.k, TOUCH ? 1.5 : 2) * [1, .82, .67, .67][this.low]); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !eco() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
-    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
+    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; if (!m) { m = this.gens[g.id] = makeGeneral(g, Decor.toolFor(g)).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.equip(Decor.toolFor(g)); m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
       if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
@@ -127,7 +127,7 @@
       const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560 + (q.ox || 0), 410 * SEAT.s * (q.boss ? 1.1 : 1) * (q.sc || 1) - 390, q.oz || 0); m.scale.setScalar(SEAT.s * (q.boss ? 1.1 : 1) * (q.sc || 1)); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
       if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
       m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
-      m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
+      m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); Decor.tint(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
       const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act(e, t);
       if (m.groom) m.groom(q.fin || 0); else if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
       m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
@@ -143,7 +143,7 @@
         g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -112; for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
       } else if (!r) {
         g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: Math.floor(t / 2.4) % 2 ? -1 : 1, expr: this.tour ? 'happy' : 'angry' });
-        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = this.newDemo()); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); if (!this.tour) this.demoCut(q, t); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 166; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look);
+        const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = this.newDemo()); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); if (!this.tour && !(Decor.tryon && Decor.tryon.slot === 'tool')) this.demoCut(q, t); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 166; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look); else if (Decor.tryon) Decor.cam(t, eye, look);
       } else {
         this.pal(r.idx < 0 ? 2 : r.idx); this.amb.color.set(r.boss && !r.over ? '#d9b0ff' : '#ffffff'); g = this.general(r.g); g.position.set(-r.dir * 16, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: r.swing, dir: r.dir, expr: r.over ? (r.win ? 'happy' : 'scared') : r.musouT || r.cut ? 'angry' : r.invul ? "scared" : "cool", look: Game.stroke ? [clamp((Game.stroke.x - W / 2) / 200, -1, 1), clamp((Game.stroke.y - H / 2) / 260, 0, 1)] : [0, .35] });
         [r.q, ...(r.q && r.q.fakes || []), ...r.leaving].forEach(q => {
@@ -168,13 +168,13 @@
     demoCut(q, t) {
       const n = Math.floor(t / 2.4), u = t % 2.4 - .17; if (calm) return; q.rot = u > 0 ? Math.sin(u * 26) * .07 * Math.exp(-u * 5) * (n % 2 ? 1 : -1) : 0; if (u < 0 || u > .5 || this.demoN === n) return; this.demoN = n;
       const m = this.guest(q), d = n % 2 ? -1 : 1, low = eco() || this.low > 1, L = q.tufts.filter(f => !f.front).sort(() => Math.random() - .5).slice(0, low ? 4 : 8); m.updateMatrixWorld(true);
-      L.forEach(f => { const x = makeTuft({ ...f, r: f.r * rnd(.42, .68) }, q.color); x.position.copy(m.head.localToWorld(V(f.x * 1.08, -f.y * 1.05, f.z + 34))); x.scale.setScalar(m.scale.x); this.scene.add(x); this.debris.push({ m: x, v: V(d * rnd(60, 330) + f.x * 1.6, rnd(240, 620), rnd(120, 480)), w: V(rnd(-8, 8), rnd(-8, 8), rnd(-8, 8)), life: rnd(1.1, 1.5) }); });
-      this.demoBits = { t, d, col: q.color, L: [...Array(low ? 10 : 22)].map(() => [rnd(-120, 120), rnd(-150, -30), d * rnd(-60, 340), rnd(-420, 20), rnd(0, 6), rnd(-9, 9)]) };
+      L.forEach(f => { const x = makeTuft({ ...f, r: f.r * rnd(.42, .68) }, q.color); x.position.copy(m.head.localToWorld(V(f.x * 1.08, -f.y * 1.05, f.z + 34))); x.scale.setScalar(m.scale.x); this.scene.add(x); Decor.tint(x); this.debris.push({ m: x, v: V(d * rnd(60, 330) + f.x * 1.6, rnd(240, 620), rnd(120, 480)), w: V(rnd(-8, 8), rnd(-8, 8), rnd(-8, 8)), life: rnd(1.1, 1.5) }); });
+      this.demoBits = { t, d, col: q.color, L: [...Array(low ? 10 : 22)].map(() => [rnd(-120, 120), rnd(-150, -30), d * rnd(-60, 340), rnd(-420, 20), rnd(0, 6), rnd(-9, 9)]) }; this.demoBits.fx = this.demoBits.L.map(() => Decor.dress({ vr: 0 }));
     },
     demoFx(c) { // 斬擊弧光與細碎髮絲 (2D)
       const b = this.demoBits; if (!b || !this.demo) return; const u = Game.t - b.t; if (u < 0 || u > .9) return; const m = this.guests.get(this.demo); if (!m) return; const p = this.screen(m.head.getWorldPosition(V(0, 0, 0)));
       if (u < .24) { const P = [], k = Math.min(1, u / .09); for (let i = 0; i <= 14; i++) { const a = i / 14 * k; P.push({ x: p.x + b.d * (a - .5) * 400, y: p.y - 62 - Math.sin(a * Math.PI) * 84 + a * 66 }); } Game.crescent(c, P, Math.min(1, (.24 - u) / .12), '#ff2f7d'); }
-      c.lineCap = 'round'; c.lineWidth = 5; c.strokeStyle = b.col; c.globalAlpha = Math.min(1, (.9 - u) * 3); b.L.forEach(([x, y, vx, vy, r, w]) => { c.save(); c.translate(p.x + x + vx * u, p.y + y + vy * u + 620 * u * u); c.rotate(r + w * u); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.stroke(); c.restore(); }); c.globalAlpha = 1;
+      c.lineCap = 'round'; c.lineWidth = 5; c.strokeStyle = b.col; c.globalAlpha = Math.min(1, (.9 - u) * 3); b.L.forEach(([x, y, vx, vy, r, w], i) => { c.save(); c.translate(p.x + x + vx * u, p.y + y + vy * u + 620 * u * u); c.rotate(r + w * u); if (b.fx[i].fx) { b.fx[i].rot = r + w * u; b.fx[i].life = .9 - u; Decor.bit(c, b.fx[i]); return c.restore(); } c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.stroke(); c.restore(); }); c.globalAlpha = 1;
     },
     bones(g, on) { // 顯示骨架：骨頭連線 + 關節點
       if (!g.dbg && on) { const h = new T.SkeletonHelper(g); h.material.depthTest = false; h.material.vertexColors = false; h.material.color.set("#00e5ff"); h.material.linewidth = 2; h.renderOrder = 9; this.scene.add(h); const m = new T.MeshBasicMaterial({ color: "#ff2f7d", depthTest: false, transparent: true }), s = new T.SphereGeometry(6, 10, 8); g.dbg = [h, ...g.skeleton.bones.map(b => { const d = new T.Mesh(s, m); d.renderOrder = 10; b.add(d); return d; })]; }
@@ -188,7 +188,7 @@
     portrait(s) { // 圖鑑用的頭像
       const key = 's' + s.id; if (this.snaps[key]) return this.snaps[key]; const angry = s.id === 'angry', i = STYLES.indexOf(s);
       const big = this.snap(key, () => {
-        const m = makeGuest({ skin: SKINS[i % 4], color: s.color, cape: CAPES[i % 4], face: i % 5, stache: i % 3 === 1 ? INK : null }); m.scratch(false); m.head.userData.eyes.forEach(e => e.visible = false); m.stubble.material.color.set(s.color);
+        const m = makeGuest({ plain: 1, skin: SKINS[i % 4], color: s.color, cape: CAPES[i % 4], face: i % 5, stache: i % 3 === 1 ? INK : null }); m.scratch(false); m.head.userData.eyes.forEach(e => e.visible = false); m.stubble.material.color.set(s.color);
         const T0 = s.order || angry ? Art.makeHair(s.order === 'beard' ? 'beard' : 'afro').filter((t, j) => s.order ? ORDERS[s.order].keep(t) : [1, 4, 5, 8, 10].includes(j)) : []; T0.forEach(t => m.head.add(makeTuft(t, s.color))); if (s.fin != null) m.head.add(makeFinal(s.fin, s.color));
         m.head.userData.face({ expr: angry ? 'angry' : 'happy', t: 1, brow: 0, thick: 10, stache: i % 3 === 1 ? INK : null, scar: angry ? 2 : 0 }); m.rotation.y = -.22; return m;
       }, [-186, 186, 244, -128]);
@@ -219,7 +219,7 @@
   const boot = Game.boot, resize = Game.resize;
   Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
   Game.resize = function () { resize.call(this); G3.resize(); };
-  Art.drawGeneral = (c, g, o = {}) => { const e = o.expr || 'cool'; c.drawImage(G3.snap('g' + g.id + e, () => { const m = makeGeneral(g); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-280, 280, 250, -310]), -280, -250, 560, 560); };
+  Art.drawGeneral = (c, g, o = {}) => { const e = o.expr || 'cool', k = Decor.toolFor(g); c.drawImage(G3.snap('g' + g.id + e + k, () => { const m = makeGeneral(g, k); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-280, 280, 250, -310]), -280, -250, 560, 560); };
   Art.drawItem = (c, k) => c.drawImage(G3.snap('i' + k, () => { const m = makeItem(k); m.rotation.set(.15, -.5, 0); return m; }, [-50, 50, 55, -45]), -46, -50, 92, 92);
 
   /* ---------- 模型鑑賞 ---------- */
@@ -251,7 +251,7 @@
   Game.frame = function (dt) {
     const c = this.c, r = this.run; if (!(r && r.paused)) this.t += dt; if (r && !r.paused) this.update(dt);
     const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.draw(); if (!eco()) G3.pace(dt); }
-    c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer && !G3.tour) { G3.demoFx(c); this.logo(c); } c.restore();
+    c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer && !G3.tour) { G3.demoFx(c); if (!Decor.tryon) this.logo(c); } c.restore();
   };
   // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文用「乱剪無双」，圖還沒載入時先畫簡單的字
   const logos = {}, logoOf = k => { let m = logos[k]; if (!m) { m = logos[k] = new Image(); m.src = `assets/logo-${k}.webp`; } return m.complete && m.naturalWidth ? m : null; }; logoOf('zh'); logoOf('ja');
@@ -263,7 +263,7 @@
   };
   Game.overlay = function (c, r) {
     const t = this.t, q = r.q;
-    r.bits.forEach(b => { c.save(); c.globalAlpha = Math.min(1, b.life * 3); c.translate(b.x, b.y); c.rotate(b.rot); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.strokeStyle = b.color; c.lineWidth = b.big ? 14 : 5; c.lineCap = 'round'; c.stroke(); c.restore(); });
+    r.bits.forEach(b => { c.save(); c.globalAlpha = Math.min(1, b.life * 3); c.translate(b.x, b.y); c.rotate(b.rot); if (b.fx) { Decor.bit(c, b); return c.restore(); } c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.strokeStyle = b.color; c.lineWidth = b.big ? 14 : 5; c.lineCap = 'round'; c.stroke(); c.restore(); });
     (r.slashes || []).forEach(s => this.crescent(c, [s.A, { x: (s.A.x + s.B.x) / 2 + 26, y: (s.A.y + s.B.y) / 2 - 26 }, s.B], s.life / .22, '#ff2f7d'));
     this.trail = this.trail.filter(p => t - p.t < .17); if (this.trail.length > 1) this.crescent(c, this.trail, 1, r.bolt || r.musouT ? '#ffd91f' : '#ff2f7d');
     if (q && !r.cut) {

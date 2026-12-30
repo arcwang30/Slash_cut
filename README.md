@@ -27,6 +27,7 @@
 | `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
 | `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
 | `js/facility.js` | 店面升級（理髮椅、燈籠、招牌）。價格與加成看 `FACILITY` |
+| `js/decor.js` | 裝飾道具（工具外觀、刀光飛髮、圍布椅子）。清單與價格看 `DECOR`，只改外觀 |
 | `js/photo.js` | 剪完拍照分享：記錄剪髮前後、產生對比圖、分享與儲存 |
 | `js/music.js`、`tools/music-studio.*` | 配樂播放；曲譜、合成與輸出工具（音檔在 `assets/music/`） |
 | `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題斬擊轉場 |
@@ -43,6 +44,7 @@
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |
 | `js/lang.js` | 中、日、英文字表。新增文字時加一列 [中文, 日文, 英文] |
 | `js/options.js` | 設定（語言、音量、省電）與 CREDIT 名單 |
+| `js/portrait.js` | 手機固定直式：鎖定方向，橫放時暫停並提示轉直 |
 | `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 
 ## 簡報項目對照
