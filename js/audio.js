@@ -27,6 +27,11 @@ const Sound = {
   cut(n) { this.hiss(5200, .07, .35, 2600); this.tone(520 + Math.min(n, 40) * 22, .06, 'triangle', .16); },
   swish() { this.hiss(900, .16, .18, 3600); },
   hurt() { this.tone(300, .3, 'sawtooth', .22, 70); this.hiss(700, .2, .4, 200); },
+  wound() { // 砍傷客人：刀刃「唰」→ 重擊「咚」→ 客人的滑稽慘叫
+    this.hiss(7600, .13, .75, 1500); this.tone(2300, .1, 'sawtooth', .1, 500);
+    this.tone(170, .3, 'sine', .75, 42, .05); this.hiss(420, .16, .7, 120, .05);
+    this.tone(620, .09, 'triangle', .26, 1050, .13); this.tone(1050, .34, 'triangle', .26, 330, .22);
+  },
   boom() { this.hiss(400, .6, .9, 60); this.tone(120, .5, 'sine', .5, 30); },
   ok() { [660, 880, 1320].forEach((f, i) => this.tone(f, .16, 'square', .1, f, i * .06)); },
   item() { [880, 1175].forEach((f, i) => this.tone(f, .12, 'triangle', .2, f, i * .07)); },
