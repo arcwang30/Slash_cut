@@ -22,7 +22,7 @@ const Movie = (() => {
       this.back = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: this.bgs.shu, depthWrite: false })); this.back.renderOrder = -1; s.add(this.back);
       this.steps = new T.Group(); this.steps.add(box(1700, 60, 900, '#4a1a2a', 0, -420, 150), box(1000, 268, 330, '#6b2433', 0, -256, -230)); s.add(this.steps);
       for (const a of CAST) { await wait(60); const g = gen(a.id), m = G3.gens[a.id] || G3.kit.makeGeneral(g, '', Decor.wearFor(g)).tune(); m.scale.setScalar(.84); if (!G3.gens[a.id]) { G3.gens[a.id] = m; m.visible = false; } this.models[a.id] = m; }
-      document.fonts.load('60px "Dela Gothic One"', GENERALS.map(g => Lang.tr(g.name) + g.name).join('')).catch(() => {}); Music.load('opening');
+      document.fonts.load('60px "Dela Gothic One"', GENERALS.map(g => Lang.tr(g.name) + g.name).join('')).catch(() => {}); Music.load('opening'); GoldShears.ready();
       if (this.on || Game.run) return; await wait(30); this.take(); this.shot(7.4, .016); G3.r.render(s, this.cam); this.give(); // 先畫一次，讓顯示卡把貼圖與材質準備好 (此時被團隊 LOGO 蓋住)
     },
     take() { CAST.forEach(a => this.scene.add(this.models[a.id])); },
@@ -36,7 +36,7 @@ const Movie = (() => {
       if (this.on) { Music.id = ''; await Promise.race([Music.start('opening'), wait(1500)]); this.t0 = performance.now(); Opening.burst(); this.burst(W / 2, H / 2, 34); this.clock = () => Music.src && Music.id === 'opening' ? Sound.ac.currentTime - Music.at : null; }
       await done; const s = $('#skip'); if (s) s.remove(); this.on = false; this.give(); this.flash = 1; this.takes = {}; this.free();
     },
-    free() { // 動畫用的五個模型用完就清掉，把記憶體還給遊戲
+    free() { GoldShears.free(); // 動畫用的五個模型用完就清掉，把記憶體還給遊戲
       const cur = (gen(Save.d.general) || GENERALS[0]).id; CAST.forEach(a => { if (a.id === cur) return; const m = this.models[a.id]; G3.scene.remove(m); G3.free(m); delete G3.gens[a.id]; }); this.models = {}; Object.values(this.bgs).forEach(t => t.dispose()); this.steps.traverse(o => o.geometry && o.geometry.dispose()); this.scene = null; this.ready = null; Opening.movie = null;
     },
     cry(id) { const k = id + 'attack', had = Voice.cache[k]; if (!had && !this.takes[k]) return; if (!had) Voice.cache[k] = [this.takes[k]]; Voice.say(gen(id), 'attack', 0); if (!had) delete Voice.cache[k]; },
@@ -62,10 +62,6 @@ const Movie = (() => {
     },
 
     /* ---------- 2D：剪刀、姓名、刀光、頭髮、LOGO ---------- */
-    blades(c, t) { // 開場剪刀：張開 → 0.5 秒合上迸出火花
-      const open = t < .5 ? lerp(.5, .62, t / .35) * (1 - ease((t - .36) / .14)) + .02 : .02, z = 1.25 + t * .2; c.save(); c.translate(W / 2, H * .6); c.scale(z, z);
-      [-1, 1].forEach(k => { c.save(); c.rotate(k * open); c.scale(k, 1); const g = c.createLinearGradient(-18, 0, 18, 0); g.addColorStop(0, '#5f6c8c'); g.addColorStop(.55, '#f4f8ff'); g.addColorStop(1, '#8794b4'); c.beginPath(); c.moveTo(-15, 26); c.lineTo(-17, -160); c.quadraticCurveTo(-12, -290, 6, -350); c.quadraticCurveTo(16, -180, 15, 26); c.closePath(); Art.ink(c, g, 8); c.beginPath(); c.moveTo(-14, 20); c.quadraticCurveTo(-20, 80, -44, 104); c.lineTo(-14, 120); c.quadraticCurveTo(14, 80, 15, 20); Art.ink(c, '#c5151b', 8); Art.ell(c, -50, 154, 40, 54, .35); c.strokeStyle = INK; c.lineWidth = 32; c.stroke(); c.strokeStyle = '#ffc51f'; c.lineWidth = 17; c.stroke(); c.restore(); }); Art.ell(c, 0, 0, 13, 13); Art.ink(c, '#ffe28a', 6); c.restore();
-    },
     name(c, a, u) { // 姓名大字：中文、日文直書，英文橫書
       const g = gen(a.id), s = Lang.tr(g.name), X = W / 2 + a.side * 186, k = u - .46; if (k < 0) return; const n = NATIONS[g.nation];
       c.save(); const y = H - 200 - OY * .5; c.translate(W / 2, y); c.rotate(-a.side * .05); c.beginPath(); c.moveTo(-340, -44); c.lineTo(-340 + 680 * ease(k / .12), -52); c.lineTo(-340 + 680 * ease(k / .12), 46); c.lineTo(-340, 54); c.closePath(); Art.ink(c, n.dark, 9); if (k > .08) { const v = Lang.tr(g.tool); c.font = fontOf(38); const w = c.measureText(v).width; Art.text(c, v, 0, 2, Math.min(38, 38 * 470 / w), { fill: '#ffd91f', lw: 10 }); } c.restore();
@@ -76,7 +72,7 @@ const Movie = (() => {
       if (k <= 0 || k >= 1) return; const z = Math.sin(k * Math.PI) * w, L = 1500; c.save(); c.translate(W / 2 + dir * (k - .5) * 900, H / 2); c.rotate(dir * -.62); [[z, '#ff2f7d'], [z * .66, '#fff']].forEach(([h, col]) => { c.beginPath(); c.moveTo(-L / 2, 0); c.quadraticCurveTo(0, -h * 1.6, L / 2, 0); c.quadraticCurveTo(0, h * 1.6, -L / 2, 0); c.fillStyle = col; c.fill(); }); c.restore();
     },
     draw(c, t, dt) {
-      if (t < 1) { c.fillStyle = '#07060f'; c.fillRect(0, 0, W, H); const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, 420); g.addColorStop(0, `rgba(197,34,28,${t < .5 ? .3 : .75 * (1 - (t - .5) * .7)})`); g.addColorStop(1, 'rgba(197,34,28,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); this.blades(c, t); }
+      if (t < 1) GoldShears.draw(c, t);
       const i = Math.floor(t) - 1, u = t % 1; if (i >= 0 && i < 6) { if (u < .4) { c.fillStyle = 'rgba(255,255,255,.5)'; for (let j = 0; j < 20; j++) { const a = j / 20 * TAU + rnd(-.1, .1); Art.poly(c, [[W / 2 + Math.cos(a) * 340, H / 2 + Math.sin(a) * 440], [W / 2 + Math.cos(a - .025) * 900, H / 2 + Math.sin(a - .025) * 900], [W / 2 + Math.cos(a + .025) * 900, H / 2 + Math.sin(a + .025) * 900]]); c.fill(); } } this.name(c, CAST[i], u); }
       for (let n = 1; n <= 7; n++) this.streak(c, (t - n + .08) / .18, n % 2 ? 1 : -1, 240);
       if (t > 8.2 && t < 8.6) { const k = (t - 8.2) / .4; this.streak(c, .25 + k * .75, 1, 170); this.streak(c, .1 + k * .9, -1, 120); }
