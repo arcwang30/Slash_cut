@@ -37,10 +37,11 @@ const UI = {
     <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="achieve">成就</button><button class="btn blue" data-go="roster:all">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
-  /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人。已招募的立刻出戰，還沒招募的可以先看、直接招募 */
+  /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人並立刻出戰。只列出已擁有的武將，只有一位時不顯示箭頭；招募在「武將整備」 */
+  mine() { return GENERALS.filter(g => g.id === Save.d.general || Save.d.owned.includes(g.id)); },
   hero(d) {
-    const h = $('#menu .hero'), S = Save.d, g = gen(this.peek), n = NATIONS[g.nation], own = S.owned.includes(g.id), i = GENERALS.indexOf(g); if (!h) return; h.style.setProperty('--n', n.color); h.className = 'hero' + (own ? '' : ' lockd');
-    h.querySelectorAll('canvas').forEach(v => v.width = v.height = 1); h.innerHTML = `<canvas data-gen="${g.id}" data-fit="1" aria-hidden="true"></canvas><div class="say">${g.cry}</div><button class="turn l" data-go="turn:-1" aria-label="上一位武將">◀</button><button class="turn r" data-go="turn:1" aria-label="下一位武將">▶</button><span class="count" data-raw>${i + 1} / ${GENERALS.length}</span><div class="plate"><b>${g.name}</b><span>${g.tool}</span>${own ? '' : `<button class="btn yellow hire" data-go="heroHire" ${S.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`}</div>`;
+    const h = $('#menu .hero'), g = gen(this.peek), n = NATIONS[g.nation], L = this.mine(); if (!h) return; h.style.setProperty('--n', n.color); h.className = 'hero';
+    h.querySelectorAll('canvas').forEach(v => v.width = v.height = 1); h.innerHTML = `<canvas data-gen="${g.id}" data-fit="1" aria-hidden="true"></canvas><div class="say">${g.cry}</div>${L.length > 1 ? `<button class="turn l" data-go="turn:-1" aria-label="上一位武將">◀</button><button class="turn r" data-go="turn:1" aria-label="下一位武將">▶</button><span class="count" data-raw>${L.indexOf(g) + 1} / ${L.length}</span>` : ''}<div class="plate"><b>${g.name}</b><span>${g.tool}</span></div>`;
     this.paint(h); const v = h.querySelector('canvas'); if (d && !calm) v.animate([{ transform: `translateX(calc(-50% + ${d * 320}px))`, opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 200, easing: 'ease-out' });
     G3.faces(); // 先載好 15 位的頭像，切換才不會等
     let s = null, yaw = -.32, job = 0; const w = () => 540 / $('#stage').getBoundingClientRect().width; clearTimeout(this.heroT); this.heroT = setTimeout(() => { if (h.isConnected && v.isConnected && !Game.run) { G3.hero.open(g); G3.hero.draw(v, yaw); } }, v.dataset.wait ? 230 : 700); // 停下來後先建好模型，一滑就能轉，畫面也換成更清楚的版本
@@ -49,14 +50,13 @@ const UI = {
     h.onpointermove = e => { if (!s || s.id !== e.pointerId) return; const x = (e.clientX - s.x) * w(); if (!s.on && Math.abs(x) > 6) { s.on = true; h.setPointerCapture(e.pointerId); } if (s.on) { yaw = s.y + x * .012; if (!job) job = requestAnimationFrame(spin); } };
     h.onpointerup = h.onpointercancel = e => { if (s && s.id === e.pointerId) s = null; };
   },
-  turn(d) { d = +d; const L = GENERALS, g = L[(L.findIndex(x => x.id === this.peek) + d + L.length) % L.length]; this.peek = g.id; if (Save.d.owned.includes(g.id)) { Save.d.general = g.id; Save.d.nation = g.nation; Save.write(); } this.hero(d); },
-  heroHire() { const d = Save.d, id = this.peek; if (d.coins < CFG.unlockCost || d.owned.includes(id)) return; d.coins -= CFG.unlockCost; d.owned.push(id); d.general = id; d.nation = gen(id).nation; Save.write(); Sound.item(); this.hub(); },
+  turn(d) { d = +d; const L = this.mine(); if (L.length < 2) return; const g = L[(L.findIndex(x => x.id === this.peek) + d + L.length) % L.length]; this.peek = Save.d.general = g.id; Save.d.nation = g.nation; Save.write(); this.hero(d); },
   daily(day) {
     const d = Save.d, y = new Date(); y.setDate(y.getDate() - 1); d.streak = d.day === y.toLocaleDateString('sv') ? d.streak + 1 : 1; d.day = day;
     const s = Math.min(7, d.streak), coin = 80 + s * 40, it = s % 3 === 0 ? pick(SHOP) : null; d.coins += coin; if (it) d.inv[it.id]++; Save.write();
     this.modal(`<h2>每日回饋</h2><div class="days">${[1, 2, 3, 4, 5, 6, 7].map(i => `<span class="${i <= s ? 'on' : ''}">${i}</span>`).join('')}</div><p>連續登入 ${d.streak} 天，獲得 <b>${coin}</b> 金幣${it ? `與「${it.name}」` : ''}。</p><button class="btn" data-go="hub">收下</button>`);
   },
-  modal(h) { const x = document.createElement('div'); x.className = 'modal'; x.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${h}</div>`; $('#menu').append(x); x.querySelector('button')?.focus({ preventScroll: true }); },
+  modal(h) { const x = document.createElement('div'); x.className = 'modal'; x.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${h}</div>`; const m = $('#menu'); x.style.cssText = `top:${m.scrollTop}px;height:${m.clientHeight}px;bottom:auto`; m.append(x); /* 清單捲動後也要蓋在目前看到的畫面上；背後的清單由 css 鎖住不捲 */ x.querySelector('button')?.focus({ preventScroll: true }); },
 
   map() {
     const d = Save.d;

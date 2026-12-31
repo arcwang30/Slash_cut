@@ -179,7 +179,7 @@ html[lang=ja]{--display:"Noto Sans JP","Noto Sans TC",sans-serif;--body:"Noto Sa
 
 /* 軍寮頭像：左右滑動換武將 */
 .hero canvas{width:467px;height:467px;max-width:none;bottom:-18px}.hero{touch-action:pan-y;cursor:grab;user-select:none;min-height:330px}.hero .turn{position:absolute;top:50%;margin-top:-34px;width:58px;height:68px;border:5px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);font-size:26px;font-weight:900;padding:0}.hero .turn.l{left:12px}.hero .turn.r{right:12px}
-.hero .count{position:absolute;right:14px;bottom:76px;background:var(--ink);color:#fff;border-radius:12px;padding:3px 12px;font-weight:900;font-size:20px}.hero.lockd canvas{filter:grayscale(.55) brightness(.72)}.hero .plate{align-items:center;min-height:62px}.plate b{white-space:nowrap}.plate span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .hire{margin-left:auto;flex:none;font-size:20px;padding:6px 12px;box-shadow:none;white-space:nowrap}
+.hero .count{position:absolute;right:14px;bottom:76px;background:var(--ink);color:#fff;border-radius:12px;padding:3px 12px;font-weight:900;font-size:20px}.hero .plate{align-items:center;min-height:62px}.plate b{white-space:nowrap}.plate span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .hire{margin-left:auto;flex:none;font-size:20px;padding:6px 12px;box-shadow:none;white-space:nowrap}
 
 /* 劇情小劇場 */
 .talk{position:absolute;left:18px;right:18px;bottom:calc(34px + env(safe-area-inset-bottom));min-height:212px;border:7px solid var(--ink);border-radius:26px;background:var(--paper);padding:44px 28px 30px;box-shadow:0 8px 0 var(--ink);pointer-events:none;transition:opacity .2s,transform .2s}

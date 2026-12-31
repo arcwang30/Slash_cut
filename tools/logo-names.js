@@ -45,5 +45,9 @@ Object.assign(Logo, {
 /* 遊戲用的三張「一閃」：zh 亂剪無雙、ja 散髪無双、en BARBER WARLORDS → assets/logo-*.webp (需要能接收 POST 的測試伺服器) */
 Logo.game = async function () {
   await this.ready(); await document.fonts.load('100px "Reggae One"', '亂剪無雙'); this.eng = 'BARBER WARLORDS';
-  const L = { zh: this.B(WORDS.zh), ja: this.one(JA, true), en: this.one(NAMES[0], false) }; for (const k in L) await fetch(`/assets/logo-${k}.webp`, { method: 'POST', body: L[k].toDataURL('image/webp', .92).split(',')[1] }); return L;
+  const L = { zh: this.B(WORDS.zh), ja: this.one(JA, true), en: this.wide(NAMES[0].join(' ')) }; for (const k in L) await fetch(`/assets/logo-${k}.webp`, { method: 'POST', body: L[k].toDataURL('image/webp', .92).split(',')[1] }); return L;
+};
+Logo.wide = function (s) { // 一閃的一行版：英文用，短螢幕也不會蓋到布簾
+  const W = 1080, H = 520, F = 'Reggae One', [v, c] = this.cv(W, H), [q, k] = this.cv(W, H), m = this.mask(W, H, F, this.line(F, s, 540, 260, 1010, 212, -.16, 1.1), 2);
+  this.scissors(c, 540, 240, .86, 0, .62, this.steel); this.metal(k, m, GOLD, 160, 360, { w: .7 }); this.cut(c, q, 340, 180); this.flash(c, 340, 180, 18); this.star(c, 60, 325, 34); this.star(c, 1020, 190, 34); this.cap(c, 'THREE KINGDOMS HAIRCUTS', 540, 440, 48, 22, 8); return v;
 };

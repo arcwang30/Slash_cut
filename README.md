@@ -35,7 +35,7 @@
 | `js/achieve.js` | 110 個成就（條件、獎金與三語名稱在 `ACH_SRC`）、計數與領獎頁 |
 | `js/photo.js` | 剪完拍照分享：記錄剪髮前後、產生對比圖、分享與儲存 |
 | `js/music.js`、`tools/music-studio.*` | 配樂播放；曲譜、合成與輸出工具（音檔在 `assets/music/`） |
-| `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、標題圍布轉場 |
+| `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、青銅大門、標題圍布轉場 |
 | `js/crawl.js` | 開場星空跑字「髮油之亂」：三語故事、捲動速度、最後一句的時間點 |
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
 | `tools/stage-studio.js` | 關卡選擇的底紋與戰役縮圖樣板（設計用，不隨遊戲載入） |
@@ -57,6 +57,7 @@
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |
 | `js/lang.js` | 中、日、英文字表。新增文字時加一列 [中文, 日文, 英文] |
 | `js/options.js` | 設定（語言、音量、畫質／效能、省電）與 CREDIT 名單 |
+| `js/confirm.js` | 購買確認視窗：招募、道具、裝飾、店面升級都先確認再扣金幣 |
 | `js/portrait.js` | 手機固定直式：鎖定方向，橫放時暫停並提示轉直 |
 | `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 

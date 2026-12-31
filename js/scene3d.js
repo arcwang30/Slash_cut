@@ -285,7 +285,7 @@
   // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文「散髪無双」、英文「BARBER WARLORDS」由 tools/logo-names 產生，圖還沒載入時先畫簡單的字
   const logos = {}, logoOf = k => { let m = logos[k]; if (!m) { m = logos[k] = new Image(); m.src = `assets/logo-${k}.webp`; } return m.complete && m.naturalWidth ? m : null; }; addEventListener('langchange', () => logoOf(LOGOS[Lang.i])); const LOGOS = ['zh', 'ja', 'en'];
   Game.logo = function (c) {
-    const m = logoOf(LOGOS[Lang.i]); if (m) { const h = Math.min(282, 444 * m.naturalHeight / m.naturalWidth), w = h * m.naturalWidth / m.naturalHeight; c.drawImage(m, (W - w) / 2, OY * .4 - 6, w, h); return; }
+    const m = logoOf(LOGOS[Lang.i]); if (m) { const w = Lang.i === 2 ? 500 : 444; c.drawImage(m, (W - w) / 2, OY * .4 - 6, w, w * m.naturalHeight / m.naturalWidth); return; }
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
     if (Lang.i === 2) return Art.text(c, 'BARBER', 0, -44, 84, { lw: 16 }), Art.text(c, 'WARLORDS', 0, 40, 84, { fill: '#ffd91f', lw: 16 });
     const N = Lang.i ? '散髪無双' : '亂剪無雙'; [[N[0], -178, 4, 118], [N[1], -60, -10, 124], [N[2], 62, 2, 118], [N[3], 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });

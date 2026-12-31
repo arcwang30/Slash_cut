@@ -116,7 +116,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .hero>:not(canvas){z-index:1}
 .hero .plate{left:50%;right:auto;bottom:0;transform:translateX(-50%);min-height:0;flex-direction:row;align-items:center;gap:12px;padding:5px 18px 7px;border:7px solid transparent;border-radius:14px;background:linear-gradient(#2c1e0d,#2c1e0d) padding-box,var(--bz) border-box;box-shadow:0 6px 10px rgba(0,0,0,.5);max-width:500px;white-space:nowrap}
 .hero .plate b{font-size:34px;letter-spacing:.08em;color:var(--gold)}.hero .plate span{color:var(--mint);font-size:19px}
-.hero .hire{margin:0 -8px 0 0;font-size:19px;padding:5px 10px;border-width:4px}
 .hero .turn{top:52%;width:56px;height:66px;border:5px solid transparent;border-radius:16px;background:var(--jade) padding-box,var(--bz) border-box;color:#fffbe8}.hero .turn.l{left:10px}.hero .turn.r{right:10px}
 .hero .count{right:14px;bottom:66px;border-radius:99px;background:var(--ink);color:var(--gold);font-size:19px;box-shadow:0 0 0 3px #a8783a}
 .hero .ttl{left:14px;bottom:62px;border:4px solid transparent;background:var(--lac) padding-box,var(--bz) border-box;color:#fff4dc;font-size:18px;max-width:150px}
@@ -152,3 +151,13 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 .level.lock{background:url(../assets/stage-lock.webp) center/100% 100% no-repeat padding-box,linear-gradient(#24332e,#141f1c) padding-box,linear-gradient(#7d7462,#4b4536) border-box}
 .level.lock b{color:#c9d3cc}.level .locked{text-shadow:0 0 4px #101a17,0 0 4px #101a17}
 [lang=ja] #gate b{font-size:38px;white-space:nowrap}[lang=ja] .tapstart{font-size:36px;letter-spacing:0;white-space:nowrap}
+/* 開始畫面是兩扇青銅門：門縫 (before)、門環 (after)；點擊後由 Opening.door 換成左右兩扇 */
+#gate::before{content:"";position:absolute;inset:0 calc(50% - 16px);background:linear-gradient(90deg,transparent,rgba(0,0,0,.42) 44%,#020807 47% 53%,rgba(0,0,0,.42) 56%,transparent)}
+#gate::after{content:"";position:absolute;left:calc(50% - 124px);top:calc(50% + 150px);width:248px;height:104px;--ring:radial-gradient(circle,transparent 36px,#3a2410 37px 38px,#e2b566 40px,#a8752f 45px,#5d3b16 48px,transparent 50px);--boss:radial-gradient(circle at 45% 35%,#ffe6a4,#b98a47 45%,#4a2f12 92%,transparent);background:var(--boss) 34px 0/36px 26px no-repeat,var(--boss) 178px 0/36px 26px no-repeat,var(--ring) 0 4px/104px 100px no-repeat,var(--ring) 144px 4px/104px 100px no-repeat}
+.door{position:absolute;top:0;bottom:0;width:50%;z-index:23;overflow:hidden;pointer-events:none;will-change:transform;backface-visibility:visible}.door.l{left:0;transform-origin:0 50%}.door.r{right:0;transform-origin:100% 50%}
+.door #gate{inset:0 auto 0 0;width:200%}.door.r #gate{left:-100%}.door #gate b{animation:none;opacity:1}
+.door::after{content:"";position:absolute;top:0;bottom:0;width:9px;background:linear-gradient(90deg,#5d3b16,#ffe09a,#8a5b22)}.door.l::after{right:0}.door.r::after{left:0}
+#seam{position:absolute;top:0;bottom:0;left:calc(50% - 60px);width:120px;z-index:24;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,200,90,.35) 30%,#fff3c4 46%,#fff 50%,#fff3c4 54%,rgba(255,200,90,.35) 70%,transparent)}
+.menu:has(>.modal){overflow:hidden}.menu>.modal{z-index:4}
+.deal .panel canvas{width:190px;height:190px;display:block;margin:0 auto -4px}.deal .panel canvas[data-item]{width:112px;height:112px}
+.deal .what{margin:0}.deal .what b{display:block;font:900 30px/1.3 var(--display);color:var(--gold)}.deal .what small{display:block;font-size:19px}.deal .two .btn{font-size:23px}

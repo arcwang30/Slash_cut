@@ -167,7 +167,8 @@ const STR = [
   // 招牌單字 (英文版保留漢字)
   ['亂', '乱'], ['剪', '剪'], ['斬', '斬'], ['無', '無'], ['雙', '双'],
   // BOSS 剪後髮型 (bosses.js 的 title)
-  ['黃巾半束髮', '黄巾ハーフアップ', 'Turban Half-Up'], ['俐落背頭', 'オールバック', 'Sharp Slick-Back'], ['金冠高馬尾', '金冠ポニーテール', 'Crowned Ponytail'], ['紳士油頭', '紳士の七三分け', 'Gentleman Part'], ['知性中分', '知的センター分け', 'Smart Center Part'], ['貴公子短髮', '貴公子ショート', 'Noble Short Cut'], ['清爽平頭', 'さっぱり短髪', 'Fresh Crew Cut'], ['蓬鬆韓系短髮', 'ふんわり韓国ヘア', 'Fluffy K-Style'], ['帥氣狼尾', 'イケてるウルフ', 'Cool Wolf Cut'], ['銀白層次短髮', '銀のレイヤー', 'Silver Layers'], ['帥氣飛機頭', 'イケてるリーゼント', 'Sharp Pompadour'], ['冷酷長直髮', 'クールな長髪', 'Cool Long Hair']
+  ['黃巾半束髮', '黄巾ハーフアップ', 'Turban Half-Up'], ['俐落背頭', 'オールバック', 'Sharp Slick-Back'], ['金冠高馬尾', '金冠ポニーテール', 'Crowned Ponytail'], ['紳士油頭', '紳士の七三分け', 'Gentleman Part'], ['知性中分', '知的センター分け', 'Smart Center Part'], ['貴公子短髮', '貴公子ショート', 'Noble Short Cut'], ['清爽平頭', 'さっぱり短髪', 'Fresh Crew Cut'], ['蓬鬆韓系短髮', 'ふんわり韓国ヘア', 'Fluffy K-Style'], ['帥氣狼尾', 'イケてるウルフ', 'Cool Wolf Cut'], ['銀白層次短髮', '銀のレイヤー', 'Silver Layers'], ['帥氣飛機頭', 'イケてるリーゼント', 'Sharp Pompadour'], ['冷酷長直髮', 'クールな長髪', 'Cool Long Hair'],
+  ['確認招募', '武将を招く', 'Confirm Recruit'], ['確認購買', '購入の確認', 'Confirm Purchase'], ['確認升級', '改装の確認', 'Confirm Upgrade'], ['價格', '価格', 'Price'], ['目前金幣', '所持金', 'Your gold'], ['招募後剩餘', '招いた後の残り', 'Gold left'], ['購買後剩餘', '購入後の残り', 'Gold left'], ['升級後剩餘', '改装後の残り', 'Gold left'], ['取消', 'やめる', 'Cancel'], ['確定招募', '招く', 'Recruit'], ['確定購買', '購入する', 'Buy'], ['確定升級', '改装する', 'Upgrade'],
 ];
 
 const Lang = {
