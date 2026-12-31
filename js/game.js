@@ -136,7 +136,7 @@ const Game = {
     if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); } }
     const w = this.toWorld(q, t.x, t.y);
     for (let i = 0; i < (lite() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
-    Sound.cut(r.combo); if (Math.random() < .22) this.pop(pick(['ザクッ', 'シャキン', '喀嚓!', '唰!']), w.x + rnd(-30, 30), w.y - 30, 32, '#fff');
+    Sound.cut(r.combo); if (Math.random() < .22) this.pop(pick(['嚓嚓!', '鏘!', '喀嚓!', '唰!']), w.x + rnd(-30, 30), w.y - 30, 32, '#fff');
     if (this.left() === 0) this.shorn(q);
   },
   shorn(q) {
@@ -261,7 +261,9 @@ const Game = {
     Art.stamp(c, 'hudtop', -20, -20, W + 40, 98, k => { { const g = k.createLinearGradient(0, 14, 0, 80); [[0, '#f7e6bd'], [.45, '#dcb878'], [1, '#a8783a']].forEach(s => g.addColorStop(...s)); k.fillStyle = g; } k.fillRect(0, 0, W + 40, 80); Art.fret(k, 0, 78, W + 40); });
     Art.se(c, r.score.toLocaleString('en-US'), 16, 20, 35, { align: 'left', lw: 0, fill: '#2c1e0d', w: 178 }); Art.se(c, r.mode === 'count' ? `完成 ${r.done}/${r.stage.n}` : r.mode === 'boss' ? '限時魔王' : `剩餘 ${this.remaining()} 人`, 16, 46, 20, { align: 'left', fill: '#2c1e0d', lw: 0, w: 170 });
     Art.ell(c, mirror, 62, 50, 50); c.fillStyle = low ? '#b5330f' : '#07302a'; c.fill(); Art.ring(c, mirror, 62, 126); Art.se(c, Math.ceil(r.time) + '', mirror, 62, r.time >= 100 ? 42 : 52, { lw: 0, fill: '#fbf3da', scale: low ? 1 + Math.sin(this.t * 12) * .08 : 1 });
-    const n = Math.max(r.hp0, r.hp), g = Math.min(34, 158 / n), pw = n * g + 18; Art.tile(c, W - 10 - pw, 4, pw, 50, '#06211e', { r: 25, b: 4, shadow: 0 }); for (let i = 0; i < n; i++) Art.scissorIcon(c, W - 34 - i * g, 34, .2, i < r.hp);
+    // 生命：5 把以內一把一把畫；6 把以上改成「剪刀 +數字」，剪刀不縮小也不超出框
+    const many = r.hp > 5, n = Math.min(5, Math.max(r.hp0, r.hp)), g = 31.6, pw = many ? 112 : n * g + 18; Art.tile(c, W - 10 - pw, 4, pw, 50, '#06211e', { r: 25, b: 4, shadow: 0 });
+    if (many) { Art.scissorIcon(c, W - 94, 38, .155, true); Art.se(c, '+' + r.hp, W - 50, 30, 34, { lw: 0, fill: '#f7e2ac' }); } else for (let i = 0; i < n; i++) Art.scissorIcon(c, W - 36 - i * g, 38, .155, i < r.hp);
     if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2, s = r.combo + ''; c.save(); c.translate(90, 238 + OY); c.scale(z, z); Art.se(c, s, 0, 0, s.length > 2 ? 72 : 88, { fill: r.combo >= 30 ? '#ffb45a' : '#f7e2ac', stroke: '#2c1e0d', lw: 16 }); Art.se(c, 'COMBO', 0, 56, 28, { fill: '#7fe0c0', stroke: '#2c1e0d', lw: 9 }); c.restore(); }
     if (r.bolt && !r.over) Art.se(c, '無敵 ' + r.bolt.toFixed(1), mirror, 146, 30, { fill: '#f7e2ac', stroke: '#2c1e0d' });
     // 下方：無雙／來客
