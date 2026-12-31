@@ -16,7 +16,7 @@ const UI = {
     this.paint(m);
   },
   paint(m) {
-    const L = [...m.querySelectorAll('canvas[data-gen]')], one = v => { const fit = v.dataset.fit ? Art.fitGeneral(gen(v.dataset.gen)) : { z: .82, y: 172 }, k = v.dataset.fit ? 2 : 1; v.width = v.height = 320 * k; const c = v.getContext('2d'); c.translate(160 * k, fit.y * k); c.scale(fit.z * k, fit.z * k); Art.drawGeneral(c, gen(v.dataset.gen), { t: .8, swing: 1, dir: 1, expr: v.dataset.expr || 'cool' }); }; L.splice(0, 3).forEach(one);
+    const L = [...m.querySelectorAll('canvas[data-gen]')], one = v => { if (v.dataset.fit) return v.dataset.wait = G3.hero.paint(v, gen(v.dataset.gen)) ? '' : '1'; v.width = v.height = 320; const c = v.getContext('2d'); c.translate(160, 172); c.scale(.82, .82); Art.drawGeneral(c, gen(v.dataset.gen), { t: .8, swing: 1, dir: 1, expr: v.dataset.expr || 'cool' }); }; L.splice(0, 3).forEach(one);
     const next = () => { const v = L.shift(); if (v && v.isConnected) { one(v); setTimeout(next, 16); } }; setTimeout(next, 60); // 頭像多時一張一張畫，畫面才不會卡住
     m.querySelectorAll('canvas[data-item]').forEach(v => { v.width = v.height = 112; const c = v.getContext('2d'); c.translate(54, 58); c.scale(1.25, 1.25); Art.drawItem(c, v.dataset.item); });
   },
@@ -40,10 +40,10 @@ const UI = {
   /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人。已招募的立刻出戰，還沒招募的可以先看、直接招募 */
   hero(d) {
     const h = $('#menu .hero'), S = Save.d, g = gen(this.peek), n = NATIONS[g.nation], own = S.owned.includes(g.id), i = GENERALS.indexOf(g); if (!h) return; h.style.setProperty('--n', n.color); h.className = 'hero' + (own ? '' : ' lockd');
-    h.innerHTML = `<canvas data-gen="${g.id}" data-fit="1" aria-hidden="true"></canvas><div class="say">${g.cry}</div><button class="turn l" data-go="turn:-1" aria-label="上一位武將">◀</button><button class="turn r" data-go="turn:1" aria-label="下一位武將">▶</button><span class="count" data-raw>${i + 1} / ${GENERALS.length}</span><div class="plate"><b>${g.name}</b><span>${g.tool}</span>${own ? '' : `<button class="btn yellow hire" data-go="heroHire" ${S.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`}</div>`;
+    h.querySelectorAll('canvas').forEach(v => v.width = v.height = 1); h.innerHTML = `<canvas data-gen="${g.id}" data-fit="1" aria-hidden="true"></canvas><div class="say">${g.cry}</div><button class="turn l" data-go="turn:-1" aria-label="上一位武將">◀</button><button class="turn r" data-go="turn:1" aria-label="下一位武將">▶</button><span class="count" data-raw>${i + 1} / ${GENERALS.length}</span><div class="plate"><b>${g.name}</b><span>${g.tool}</span>${own ? '' : `<button class="btn yellow hire" data-go="heroHire" ${S.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`}</div>`;
     this.paint(h); const v = h.querySelector('canvas'); if (d && !calm) v.animate([{ transform: `translateX(calc(-50% + ${d * 320}px))`, opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 200, easing: 'ease-out' });
-    clearTimeout(this.pre); this.pre = setTimeout(() => [1, -1].forEach((k, j) => setTimeout(() => { if (h.isConnected && !Game.run) Art.drawGeneral(document.createElement('canvas').getContext('2d'), GENERALS[(i + k + GENERALS.length) % GENERALS.length]); }, j * 160)), 260); // 先畫好左右兩位，滑動才不會頓
-    let s = null, yaw = -.32, job = 0; const w = () => 540 / $('#stage').getBoundingClientRect().width; clearTimeout(this.heroT); this.heroT = setTimeout(() => { if (h.isConnected && v.isConnected && !Game.run) { G3.hero.open(g); G3.hero.draw(v, yaw); } }, 700); // 停下來後先建好模型，一滑就能轉，畫面也換成更清楚的版本
+    G3.faces(); // 先載好 15 位的頭像，切換才不會等
+    let s = null, yaw = -.32, job = 0; const w = () => 540 / $('#stage').getBoundingClientRect().width; clearTimeout(this.heroT); this.heroT = setTimeout(() => { if (h.isConnected && v.isConnected && !Game.run) { G3.hero.open(g); G3.hero.draw(v, yaw); } }, v.dataset.wait ? 230 : 700); // 停下來後先建好模型，一滑就能轉，畫面也換成更清楚的版本
     const spin = () => { job = 0; if (!v.isConnected) return; G3.hero.open(g); G3.hero.draw(v, yaw); };
     h.onpointerdown = e => { if (s || e.target.closest('button')) return; s = { x: e.clientX, y: yaw, id: e.pointerId, on: false }; };
     h.onpointermove = e => { if (!s || s.id !== e.pointerId) return; const x = (e.clientX - s.x) * w(); if (!s.on && Math.abs(x) > 6) { s.on = true; h.setPointerCapture(e.pointerId); } if (s.on) { yaw = s.y + x * .012; if (!job) job = requestAnimationFrame(spin); } };

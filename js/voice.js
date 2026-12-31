@@ -90,7 +90,7 @@ const Voice = {
     const files = VOICE_FILES[VOICES[g].sex][type]; if (files.length) Promise.all(files.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(a => Sound.ac.decodeAudioData(a)).then(b => ({ text: '♪' + f, b })))).then(r => { real = true; this.cache[k] = r; }).catch(e => console.warn('配音檔載入失敗，改用合成喊聲', e));
     for (let i = 0; i < S.length * this.TAKES[type]; i++) setTimeout(() => { if (!real) L.push(this.take(g, type, i % S.length)); }, 90 + i * 70); return L;
   },
-  prepare(g) { this.last = -9; this.hold = 0; ['attack', 'heavy', 'musou'].forEach((t, i) => setTimeout(() => { if (Sound.ac) this.buffers(g.id, t); }, 60 + i * 60)); },
+  prepare(g) { this.last = -9; this.hold = 0; for (const k in this.cache) if (!k.startsWith(g.id)) delete this.cache[k]; ['attack', 'heavy', 'musou'].forEach((t, i) => setTimeout(() => { if (Sound.ac) this.buffers(g.id, t); }, 60 + i * 60)); },
   /* 木造店面的空間感：讓人聲「站在場景裡」而不是貼在喇叭上 */
   room() {
     if (this.bus) return this.bus; const ac = Sound.ac, sr = ac.sampleRate, n = Math.round(sr * .38), ir = ac.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / sr; l += ((Math.random() * 2 - 1) - l) * (.55 * Math.exp(-t * 6) + .08); d[i] = t < .006 ? 0 : l * Math.exp(-t / .07); } for (let j = 0; j < 7; j++) d[Math.round(sr * rnd(.007, .045))] += rnd(.25, .6) * (Math.random() < .5 ? -1 : 1); }

@@ -2,7 +2,18 @@
    武將座標：原點 = 頭中心，y 向上，1 單位 = 舞台 1px。調比例看 BUILD，調動作看 SLASH。 */
 window.Chars3D = K => {
   const { T, V, toon, mesh, ball, oval, cyl, box, torus, spike, plate, paint, smooth, ramp, inkMat, UP } = K, PI = Math.PI;
-  const sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, gs = x => Math.exp(-x * x), cache = {}, memo = (k, f) => cache[k] || (cache[k] = f());
+  const sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, gs = x => Math.exp(-x * x), cache = {}, used = {}; let tick = 0; const memo = (k, f) => { used[k] = ++tick; if (!cache[k]) { cache[k] = f(); mapsOf(cache[k]).forEach(t => t.kept = 1); } return cache[k]; }; // kept = 大家共用的貼圖，釋放角色時不要一起丟
+  /* 貼圖快取的上限：超過 max (位元組) 時，從最久沒用的開始丟；roots 裡正在顯示的不動。丟掉的下次用到會重畫 */
+  const mapsOf = v => { const S = new Set(), add = m => [].concat(m || []).forEach(x => { if (x.map) S.add(x.map); }); if (v.isTexture) S.add(v); else if (v.isMaterial) add(v); else if (v.isObject3D) v.traverse(o => add(o.material)); return S; };
+  const trim = (max, roots) => {
+    const live = new Set(), num = new Map(), L = [], size = t => t.image ? t.image.width * t.image.height * 5.3 : 0; let sum = 0;
+    roots.forEach(r => r && r.traverse(o => { if (o.geometry) live.add(o.geometry); [].concat(o.material || []).forEach(m => { live.add(m); if (m.map) live.add(m.map); }); }));
+    for (const k in cache) { const v = cache[k], M = mapsOf(v); if (!M.size) continue; M.forEach(t => { if (!num.has(t)) sum += size(t); num.set(t, (num.get(t) || 0) + 1); }); const on = [...M].every(t => live.has(t)) || live.has(v); L.push({ k, v, M, on }); }
+    if (sum <= max) return sum; L.filter(x => !x.on).sort((a, b) => used[a.k] - used[b.k]).forEach(({ k, v, M }) => {
+      if (sum <= max) return; delete cache[k]; delete used[k]; if (v.isMaterial) v.dispose(); if (v.isObject3D) v.traverse(o => { if (o.geometry && !live.has(o.geometry)) o.geometry.dispose(); });
+      M.forEach(t => { const n = num.get(t) - 1; num.set(t, n); if (!n) { sum -= size(t); t.dispose(); } });
+    }); return sum;
+  };
 
   /* ================= 材質：賽璐珞 + 陰影偏色 + 輪廓光 + 高光 ================= */
   const enhance = (m, rim, spec) => {
@@ -354,7 +365,7 @@ window.Chars3D = K => {
     if (t.kind === 'spike' || wire) g.add(sp(dir.clone().multiplyScalar(r * .27), dir, 1.08)); else g.add(puff(0, 0, 0, 1));
     if (!t.front) { const bx = -t.x * .26, by = t.y * .22; if (t.kind === 'spike' || wire) g.add(sp(V(bx, by, -58), V(dir.x, dir.y, -.7), 1.15)); else g.add(puff(bx, by, -58, 1.06)); g.children[g.children.length - 1].castShadow = false; } return g;
   };
-  return { makeTool, makeGeneral, makeGuest, makeTuft, shared: g => g.userData.shared || Object.values(cache).includes(g), bake };
+  return { makeTool, makeGeneral, makeGuest, makeTuft, shared: g => g.userData.shared || Object.values(cache).includes(g), bake, trim };
 };
 /* Art.shade 回傳 rgb()；three 材質快取需要 hex */
 Art.shadeHex = (h, k) => '#' + Art.shade(h, k).match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');

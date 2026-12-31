@@ -34,12 +34,12 @@
   const plate = (pts, depth, mat, ink) => { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return slab(s, depth, mat, ink); };
   const slab = (s, depth, mat, ink = 4) => { const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 1, curveSegments: 14 }); g.translate(0, 0, -depth / 2); return mesh(g, mat, 0, 0, 0, ink); };
   const heartShape = k => { const s = new T.Shape(); s.moveTo(0, -30 * k); s.bezierCurveTo(-56 * k, 8 * k, -26 * k, 46 * k, 0, 18 * k); s.bezierCurveTo(26 * k, 46 * k, 56 * k, 8 * k, 0, -30 * k); return s; };
-  const texts = []; // 含文字的貼圖在字型載入後重畫
-  const paint = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), t = new T.CanvasTexture(c); t.anisotropy = 4; const go = () => { x.clearRect(0, 0, w, h); fn(x); t.needsUpdate = true; }; go(); texts.push(go); return t; };
+  let inked = false; const texts = []; // 含文字的貼圖在字型載入後重畫
+  const paint = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), t = new T.CanvasTexture(c); t.anisotropy = 4; const go = () => { x.clearRect(0, 0, w, h); fn(x); t.needsUpdate = true; }; go(); if (!inked) texts.push(go); return t; };
   const lathe = (pts, mat, ink) => mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36), mat, 0, 0, 0, ink);
 
   /* ---------- 角色模組 (js/chars3d.js) ---------- */
-  const { makeGeneral, makeGuest, makeTuft, shared, bake } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
+  const { makeGeneral, makeGuest, makeTuft, shared, bake, trim } = window.Chars3D({ T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint, smooth, ramp, inkMat });
   const DEMO_HAIR = ['afro', 'bigafro', 'spiky', 'long', 'pomp', 'ronin', 'beard', 'boss_huaxiong', 'boss_chengong', 'boss_machao', 'boss_xiahouyuan'];
   const kit = { bake, makeGeneral, makeGuest, makeTuft, T, V, UP, toon, mesh, ball, oval, cyl, box, torus, spike, limb, plate, slab, paint };
   const more = window.Finals3D(kit);
@@ -102,13 +102,20 @@
     init(cv) {
       const el = document.createElement('canvas'); el.id = 'gl'; el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; cv.before(el);
       const R = this.r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true }); R.shadowMap.enabled = true; R.shadowMap.type = TOUCH ? T.PCFShadowMap : T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0);
-      el.addEventListener('webglcontextlost', () => { if (Game.run && !Game.run.over) UI.pause(); }); // 手機把顯示記憶體收走時先暫停，three.js 會自己接回來
+      el.addEventListener('webglcontextlost', () => { this.lost = true; if (Game.run && !Game.run.over) UI.pause(); setTimeout(() => { if (this.lost && !document.hidden) { if ($('#menu').hidden) { UI.show('', 'veil'); this.cover = true; } UI.modal('<h2>畫面中斷了</h2><p>手機的顯示記憶體不足。重新載入就能繼續，已存檔的進度都會保留。</p><button class="btn" data-go="reload">重新載入</button>'); } }, 6000); }); // 手機把顯示記憶體收走時先暫停，three.js 會自己接回來
+      el.addEventListener('webglcontextrestored', () => { this.lost = false; this.resize(); const m = $('#menu'), ask = m.querySelector('.modal [data-go=reload]'); if (ask) ask.closest('.modal').remove(); if (this.cover) { this.cover = false; UI.hide(); } if (m.querySelector('.hero')) UI.hero(0); else UI.paint(m); m.querySelectorAll('canvas[data-style]').forEach(v => v.removeAttribute('width')); UI.paintStyles(); });
       this.scene = new T.Scene(); this.scene.autoUpdate = false; this.cam = new T.PerspectiveCamera(FOV, W / H, 60, 5000); this.lights(this.scene, true); this.shop = makeShop(); this.scene.add(this.shop);
       this.guests = new Map(); this.debris = []; this.items = new Map(); this.spare = []; this.low = 0; this.gens = {}; this.snaps = {}; this.kick = 0; this.orbit = 0; this.look = V(0, 0, 0); this.eye = V(0, 170, 1400); this.ray = new T.Raycaster(); this.pal(0); this.repaint();
     },
     lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.setScalar(TOUCH ? 1024 : 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
-    repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}); },
+    repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}).then(() => { inked = true; texts.length = 0; }); },
+    tidy(now) { const go = () => { this.tidyT = 0; return trim((TOUCH ? 48 : 128) * 1048576, [this.scene, this.hero.s, ...this.spare]); }; if (now) return go(); if (!this.tidyT) this.tidyT = setTimeout(go, 500); }, // 換頁、換武將後清掉太久沒用的貼圖
+    grab(s, c, N, sharp) { // 借主畫面的左下角算一張 N×N 的圖，不改緩衝區大小 (反覆改大小會閃、也很慢)
+      const R = this.r, gl = R.domElement; let n = Math.min(N, gl.width, gl.height); const big = n < (sharp ? N : Math.min(N, 400)); if (big) { R.setPixelRatio(1); R.setSize(N, N, false); n = N; } const pr = R.getPixelRatio(), v = (n + .01) / pr;
+      R.setViewport(0, 0, v, v); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(gl, 0, gl.height - n, n, n, 0, 0, N, N); R.setViewport(0, 0, W, H); if (big) this.resize();
+      const m = $('#menu'); if (m.hidden || /title|veil/.test(m.className)) R.render(this.scene, this.cam); return o; // 後面看得到店面時補畫回來
+    },
     resize() { this.r.setPixelRatio(lite() ? Math.min(1, Game.k) * (eco() ? 1 : [1, .86, .74, .62][this.low]) : Math.min(Game.k, TOUCH ? 1.5 : 2) * [1, .82, .67, .67][this.low]); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !lite() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
     general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; const wr = Decor.wearFor(g); if (m && m.wk !== wr.key && !(typeof Movie !== 'undefined' && Movie.scene)) { this.bones(m, false); this.scene.remove(m); this.free(m); delete this.gens[g.id]; m = null; } if (!m) { m = this.gens[g.id] = makeGeneral(g, Decor.toolFor(g), wr).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.equip(Decor.toolFor(g)); m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
     guest(q) {
@@ -192,26 +199,25 @@
         const T0 = s.order || angry ? Art.makeHair(s.order === 'beard' ? 'beard' : 'afro').filter((t, j) => s.order ? ORDERS[s.order].keep(t) : [1, 4, 5, 8, 10].includes(j)) : []; T0.forEach(t => m.head.add(makeTuft(t, s.color))); if (s.fin != null) m.head.add(makeFinal(s.fin, s.color));
         m.head.userData.face({ expr: angry ? 'angry' : 'happy', t: 1, brow: 0, thick: 10, stache: i % 3 === 1 ? INK : null, scar: angry ? 2 : 0 }); m.rotation.y = -.22; return m;
       }, [-186, 186, 244, -128]);
-      const o = document.createElement('canvas'); o.width = o.height = 480; o.getContext('2d').drawImage(big, 0, 0, 480, 480); return this.snaps[key] = o;
+      const o = document.createElement('canvas'); o.width = o.height = 480; o.getContext('2d').drawImage(big, 0, 0, 480, 480); big.width = big.height = 1; if (this.lost) return o; return this.snaps[key] = o;
     },
     draw() { this.r.shadowMap.needsUpdate = this.odd = !this.odd; this.r.render(this.scene, this.cam); }, // 影子隔一幀算一次，看不出差別
-    free(m) { m.head.userData.tex.dispose(); m.head.userData.own.forEach(x => x.dispose()); m.traverse(o => { if (o.geometry && ![SPH, SPS, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); },
+    free(m) { const tx = m.head.userData.tex; tx.dispose(); tx.image.width = tx.image.height = 1; m.head.userData.own.forEach(x => x.dispose()); m.traverse(o => { [].concat(o.material || []).forEach(x => { if (x.map && !x.map.kept) x.map.dispose(); }); if (o.geometry && ![SPH, SPS, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); },
     shoot(p) { // 照片用：同一位客人剪髮前、後各拍一張，取景相同才好對比 (資料見 photo.js)
-      const N = 720, R = this.r, top = Math.max(235, ...p.before.map(t => t.r * (t.kind === 'spike' ? 1.6 : 1.1) - t.y + 16)), wide = Math.max(...p.before.map(t => Math.abs(t.x) + t.r * 1.2)), S = Math.max(370, top + 135, wide * 2.05), c = new T.OrthographicCamera(-S / 2, S / 2, top, top - S, 1, 3000); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
-      R.setPixelRatio(1); R.setSize(N, N, false);
+      const N = 720, top = Math.max(235, ...p.before.map(t => t.r * (t.kind === 'spike' ? 1.6 : 1.1) - t.y + 16)), wide = Math.max(...p.before.map(t => Math.abs(t.x) + t.r * 1.2)), S = Math.max(370, top + 135, wide * 2.05), c = new T.OrthographicCamera(-S / 2, S / 2, top, top - S, 1, 3000); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
       const out = [0, 1].map(after => {
         const s = new T.Scene(), m = makeGuest({ ...p.look, color: after ? p.color : p.color0 }), col = after ? p.color : p.color0; this.lights(s); m.scratch(false); m.stubble.material.color.set(col); m.head.userData.eyes.forEach(e => e.visible = false);
         (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (m.groom) m.groom(after); else if (after) m.head.add(makeFinal(p.final, col));
         m.head.userData.face({ expr: after ? (p.angry ? 'angry' : p.look.boss && !BOSS_LOOK[p.look.boss.look].smile ? 'cool' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0, done: !!after }); m.rotation.y = after ? -.2 : .2;
-        s.add(m); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); this.free(m); return o;
-      }); this.resize(); return out;
+        s.add(m); const o = this.grab(s, c, N, true); this.free(m); return o;
+      }); return out;
     },
     pace(dt) { // 連續 50 幀跟不上就降一級畫質：解析度 → 解析度＋關陰影 → 每秒 30 幀
-      if (this.low > 2) return; this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 50) return; const slow = this.ps / this.pn > (perf() ? .0185 : .0215); this.pn = this.ps = 0; if (slow) { this.low++; this.resize(); }
+      if (this.low > 2 || Game.lazy) return; this.pn = (this.pn || 0) + 1; this.ps = (this.ps || 0) + dt; if (this.pn < 50) return; const slow = this.ps / this.pn > (perf() ? .0185 : .0215); this.pn = this.ps = 0; if (slow) { this.low++; this.resize(); }
     },
-    snap(key, build, box) { // 選單用的立繪：由同一個 3D 模型算圖
-      if (this.snaps[key]) return this.snaps[key]; const old = Object.keys(this.snaps); if (old.length > (TOUCH ? 24 : 60)) delete this.snaps[old[0]]; const N = TOUCH ? 512 : 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000); const m = build(); this.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
-      const R = this.r; R.setPixelRatio(1); R.setSize(N, N, false); R.render(s, c); const o = document.createElement('canvas'); o.width = o.height = N; o.getContext('2d').drawImage(R.domElement, 0, 0); if (m.head) this.free(m); this.resize(); return this.snaps[key] = o;
+    snap(key, build, box, keep) { // 選單用的立繪：由同一個 3D 模型算圖。keep = 模型還要用，先不釋放
+      if (this.snaps[key]) return this.snaps[key]; const old = Object.keys(this.snaps); if (old.length > (TOUCH ? 12 : 40)) { const v = this.snaps[old[0]]; v.width = v.height = 1; delete this.snaps[old[0]]; } const N = TOUCH ? 512 : 640, s = new T.Scene(), c = new T.OrthographicCamera(box[0], box[1], box[2], box[3], 1, 3000), m = build(), home = m.parent; this.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
+      const o = this.grab(s, c, N); if (keep) { if (home) home.add(m); } else if (m.head) this.free(m); this.tidy(); return this.lost ? o : this.snaps[key] = o;
     }
   };
 
@@ -219,21 +225,28 @@
   /* 軍寮的武將：按住左右滑動即時旋轉。模型在開頁後先建好，離開軍寮或換人就釋放 */
   G3.hero = {
     m: null, id: '',
-    open(g) { const wr = Decor.wearFor(g), k = Decor.toolFor(g), id = g.id + k + wr.key; if (this.id === id) return; this.close(); const f = this.f = Art.fitGeneral(g), m = this.m = makeGeneral(g, k, wr), s = this.s = new T.Scene(), c = this.c = new T.OrthographicCamera(-160 / f.z, 160 / f.z, f.y / f.z, (f.y - 320) / f.z, 1, 3000); this.id = id; m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); G3.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0); },
-    draw(v, yaw) { const R = G3.r, N = TOUCH ? 512 : 640, x = v.getContext('2d'); if (R.domElement.width !== N || R.domElement.height !== N) { R.setPixelRatio(1); R.setSize(N, N, false); } this.m.rotation.y = yaw; R.render(this.s, this.c); const f = this.f, S = 320 / f.z; x.clearRect(-400, -400, 1200, 1200); x.drawImage(R.domElement, -S / 2, -f.y / f.z, S, S); },
-    close() { if (!this.m) return; G3.free(this.m); this.m = this.s = null; this.id = ''; G3.resize(); }
+    open(g) { const wr = Decor.wearFor(g), k = Decor.toolFor(g), id = g.id + k + wr.key; if (this.id === id) return; this.close(); const m = this.m = makeGeneral(g, k, wr); m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); if (!plain(g)) { m.rotation.y = -.32; G3.snap(picKey(g), () => m, PIC, true); } const f = this.f = Art.fitGeneral(g), s = this.s = new T.Scene(), c = this.c = new T.OrthographicCamera(-160 / f.z, 160 / f.z, f.y / f.z, (f.y - 320) / f.z, 1, 3000); this.id = id; m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); G3.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0); },
+    draw(v, yaw) { if (G3.lost) return; this.m.rotation.y = yaw; const o = G3.grab(this.s, this.c, 640), x = v.getContext('2d'); if (v.width !== 640) v.width = v.height = 640; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 640, 640); x.drawImage(o, 0, 0); o.width = o.height = 1; },
+    /* 先貼上現成的頭像；有穿裝飾、還沒算過圖的武將先用原本的樣子頂著，回傳 false 請呼叫端接著 open + draw */
+    paint(v, g) { const ok = plain(g) || !!G3.snaps[picKey(g)], raw = !ok && faceOf(g), pic = raw || generalPic(g), f = raw ? fitOf(g.id, raw) : Art.fitGeneral(g), x = v.getContext('2d'); v.width = v.height = 640; x.translate(320, f.y * 2); x.scale(f.z * 2, f.z * 2); x.drawImage(pic, -280, -250, 560, 560); return !raw; },
+    close() { if (!this.m) return; G3.free(this.m); this.m = this.s = null; this.id = ''; G3.tidy(); }
   };
-  { const { show, hide } = UI; UI.show = function (h, c) { G3.hero.close(); show.call(this, h, c); }; UI.hide = function () { G3.hero.close(); hide.call(this); }; }
+  const drop = () => { G3.hero.close(); $('#menu').querySelectorAll('canvas').forEach(v => v.width = v.height = 1); G3.tidy(); }; // 舊頁面的畫布立刻還給系統，不等瀏覽器回收 (iPhone 的畫布總量有上限，超過就變空白)
+  { const { show, hide } = UI; UI.show = function (h, c) { drop(); show.call(this, h, c); }; UI.hide = function () { drop(); hide.call(this); }; }
 
   const boot = Game.boot, resize = Game.resize;
   Game.boot = function (cv) { G3.init(cv); boot.call(this, cv); };
   Game.resize = function () { resize.call(this); G3.resize(); };
-  const generalPic = (g, e = 'cool') => { const k = Decor.toolFor(g), wr = Decor.wearFor(g); return G3.snap('g' + g.id + e + k + wr.key, () => { const m = makeGeneral(g, k, wr); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, [-280, 280, 250, -310]); };
+  /* 15 位武將原本造型的頭像已先算好存成圖檔 (tools/face-studio.js 產生)，切換時不必當場建模 */
+  const PIC = [-280, 280, 250, -310], faces = {}, plain = g => !Decor.toolFor(g) && !Decor.wearFor(g).key, picKey = (g, e = 'cool') => 'g' + g.id + e + Decor.toolFor(g) + Decor.wearFor(g).key;
+  const faceOf = g => { let m = faces[g.id]; if (!m) { m = faces[g.id] = new Image(); m.src = `assets/face-${g.id}.webp`; } return m.complete && m.naturalWidth ? m : null; }; G3.faces = () => GENERALS.forEach(faceOf);
+  const generalPic = (g, e = 'cool') => { const k = Decor.toolFor(g), wr = Decor.wearFor(g), f = e === 'cool' && plain(g) && !G3.live && faceOf(g); return f || G3.snap(picKey(g, e), () => { const m = makeGeneral(g, k, wr); m.pose(1.1, { swing: 1, dir: 1, expr: e, now: 1 }); m.rotation.y = -.32; return m; }, PIC); };
   Art.drawGeneral = (c, g, o = {}) => c.drawImage(generalPic(g, o.expr), -280, -250, 560, 560);
   /* 軍寮古鏡的取景：量出頭頂 (含帽子、髮髻、頭飾) 的高度，讓頭部盡量填滿圓框又不被切到。z 是縮放、y 是臉的位置 (320 為圓框直徑) */
-  const FITS = {}; Art.fitGeneral = g => {
-    const key = g.id + Decor.toolFor(g) + Decor.wearFor(g).key; if (FITS[key]) return FITS[key]; const o = document.createElement('canvas'); o.width = o.height = 112; const c = o.getContext('2d', { willReadFrequently: true }); c.drawImage(generalPic(g), 0, 0, 112, 112);
-    const d = c.getImageData(42, 0, 28, 112).data; let i = 3; while (i < d.length && d[i] < 90) i += 4; const top = 250 - Math.floor((i >> 2) / 28) * 5, z = clamp(134 / top, .74, .84); return FITS[key] = { z, y: Math.max(142, 16 + top * z) };
+  const FITS = {}; Art.fitGeneral = g => fitOf(plain(g) ? g.id : picKey(g), generalPic(g));
+  const fitOf = (key, pic) => {
+    if (FITS[key]) return FITS[key]; const o = document.createElement('canvas'); o.width = o.height = 112; const c = o.getContext('2d', { willReadFrequently: true }); c.drawImage(pic, 0, 0, 112, 112);
+    const d = c.getImageData(42, 0, 28, 112).data; let i = 3; while (i < d.length && d[i] < 90) i += 4; const top = 250 - Math.floor((i >> 2) / 28) * 5, z = clamp(134 / top, .74, .84); if (G3.lost) return { z, y: Math.max(142, 16 + top * z) }; return FITS[key] = { z, y: Math.max(142, 16 + top * z) };
   };
   Art.drawItem = (c, k) => c.drawImage(G3.snap('i' + k, () => { const m = makeItem(k); m.rotation.set(.15, -.5, 0); return m; }, [-50, 50, 55, -45]), -46, -50, 92, 92);
 
@@ -246,6 +259,7 @@
   { const { title } = UI; UI.title = function () { G3.demo = G3.demoBits = null; (G3.debris || []).forEach(d => d.life = 0); title.call(this); }; } // 每次進標題都換髮型
   ['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(n => addEventListener(n, () => { if (G3.viewer) G3.viewer.idle = 0; }, { capture: true, passive: true }));
   UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); }; UI.skel = () => { G3.viewer.skel = !G3.viewer.skel; UI.viewer(); };
+  UI.reload = () => location.reload();
   UI.leave = () => { for (const k in G3.gens) G3.bones(G3.gens[k], false); const back = G3.viewer && G3.viewer.from; G3.viewer = null; back ? UI[back]() : UI.hub(); };
   const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"credit:hub\">CREDIT</button>"); } };
 

@@ -63,7 +63,7 @@ Object.assign(UI, {
     const job = ++Photo.job, img = m.querySelector('img'), wait = m.querySelector('.shot b'), B = m.querySelectorAll('[data-go=photoShare],[data-go=photoSave]'); Photo.file = null; B.forEach(b => b.disabled = true); this.photoTell('');
     await new Promise(k => setTimeout(k, 30)); // 先讓「沖洗中」畫出來
     try {
-      if (job !== Photo.job) return; const v = await Photo.draw(p, r); if (job !== Photo.job) return; const blob = await new Promise(k => v.toBlob(k, 'image/png')); if (job !== Photo.job || !m.isConnected) return; if (!blob) throw 0;
+      if (job !== Photo.job) return; const v = await Photo.draw(p, r); if (job !== Photo.job) return; const blob = await new Promise(k => v.toBlob(k, 'image/png')); v.width = v.height = 1; if (job !== Photo.job || !m.isConnected) return; if (!blob) throw 0;
       Photo.file = new File([blob], 'slash-cut.png', { type: 'image/png' }); Photo.name = lookName(p); if (Photo.url) URL.revokeObjectURL(Photo.url); img.src = Photo.url = URL.createObjectURL(blob); img.hidden = false; wait.hidden = true; B.forEach(b => b.disabled = false);
     } catch (e) { console.error(e); if (job === Photo.job) { img.hidden = true; wait.hidden = false; this.photoTell('照片沖洗失敗，請再試一次'); } }
   },

@@ -7,8 +7,8 @@ const Music = {
   raw: {}, buf: {}, id: '', src: null, at: 0, off: 0, want: true,
   load(id) { return this.raw[id] || (this.raw[id] = fetch(TRACKS[id].url).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { console.warn('music', id, e); this.raw[id] = null; })); },
   async decode(id) {
-    if (this.buf[id]) return this.buf[id]; const d = await this.load(id); if (!d || !Sound.ac) return; const b = await new Promise(ok => Sound.ac.decodeAudioData(d.slice(0), ok, () => ok(null))); if (!b) return;
-    const keep = Object.keys(this.buf); if (keep.length > 1) delete this.buf[keep.find(k => k !== this.id)]; return this.buf[id] = b; // 解開的音樂很佔記憶體，只留兩首
+    if (this.buf[id]) return this.buf[id]; const d = await this.load(id); if (!d || !Sound.ac) return; for (const k in this.buf) if (k !== this.id && k !== id) delete this.buf[k]; const b = await new Promise(ok => Sound.ac.decodeAudioData(d.slice(0), ok, () => ok(null))); if (!b) return;
+    return this.buf[id] = b; // 解開的音樂一首約 10～18 MB：解下一首前先丟掉舊的，過關那一刻記憶體才不會衝高
   },
   start(id, resume) { this.want = true; return this.play(id, resume); },
   async play(id, resume) { // 同一首已在播就不重來；resume = 從暫停的地方接下去
