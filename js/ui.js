@@ -60,7 +60,7 @@ const UI = {
 
   map() {
     const d = Save.d;
-    this.show(`${this.head('三國剃頭戰記', 'hub')}<div class="levels">${STAGES.map((s, i) => { const open = d.unlocked || i === 0 || d.stars[i - 1]; return `<button class="level ${open ? 'open' : 'lock'}" style="--x:${i % 4 / 3 * 100}%;--y:${(i / 4 | 0) * 25}%" ${open ? `data-go="brief:${i}"` : 'disabled'}><small>${i + 1}</small><b>${s.name}</b>${open ? starRow(d.stars[i] || 0) : '<span class="locked">未解鎖</span>'}</button>`; }).join('')}</div>${d.unlocked ? '' : '<button class="link" data-go="unlock">試玩用：解鎖全部關卡</button>'}`);
+    this.show(`${this.head('三國剃頭戰記', 'hub')}<div class="levels">${STAGES.map((s, i) => { const open = d.unlocked || i === 0 || d.stars[i - 1]; return `<button class="level ${open ? 'open' : 'lock'}" style="--x:${i % 4 / 3 * 100}%;--y:${(i / 4 | 0) * 25}%" ${open ? `data-go="brief:${i}"` : 'disabled'}><small>${i + 1}</small><b>${s.name}</b>${open ? starRow(d.stars[i] || 0) : '<span class="locked">未解鎖</span>'}</button>`; }).join('')}</div>${d.unlocked || !CFG.demoUnlock ? '' : '<button class="link" data-go="unlock">試玩用：解鎖全部關卡</button>'}`);
   },
   unlock() { Save.d.unlocked = true; Save.write(); this.map(); },
   /* 挑戰任務暫時沒有入口 (軍寮按鈕改成「成就」，見 achieve.js)，頁面先留著 */
