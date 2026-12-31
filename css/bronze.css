@@ -134,7 +134,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 
 /* 模型頁 */
 .menu:has(>#spin) .bar h1{font-size:26px;line-height:1.2}
-#spin~div:last-child .btn{padding:9px 0!important;font-size:19px!important;white-space:nowrap;border-width:5px;letter-spacing:0}[lang=en] #spin~div:last-child .btn{font-size:14px!important}
+/* 模型鑑賞的動作鈕：四顆等寬，一排 */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:none}
+.veil>.acts>.btn[data-go]{min-width:0;height:76px;padding:0!important;font-size:27px!important;white-space:nowrap;border-width:6px;letter-spacing:.04em}
+[lang=ja] .veil>.acts>.btn[data-go]{font-size:25px!important}[lang=en] .veil>.acts>.btn[data-go]{font-size:22px!important;letter-spacing:0}
 html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-content:center;white-space:normal}
 .picks button b{font-size:15px;letter-spacing:-.5px}
 

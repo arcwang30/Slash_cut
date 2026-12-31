@@ -117,7 +117,7 @@
       const m = $('#menu'); if (m.hidden || /title|veil/.test(m.className)) R.render(this.scene, this.cam); return o; // 後面看得到店面時補畫回來
     },
     resize() { this.r.setPixelRatio(lite() ? Math.min(1, Game.k) * (eco() ? 1 : [1, .86, .74, .62][this.low]) : Math.min(Game.k, TOUCH ? 1.5 : 2) * [1, .82, .67, .67][this.low]); this.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = !lite() && !(this.low > 1); }); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.D = H / 2 / Math.tan(FOV * Math.PI / 360); },
-    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; const wr = Decor.wearFor(g); if (m && m.wk !== wr.key && !(typeof Movie !== 'undefined' && Movie.scene)) { this.bones(m, false); this.scene.remove(m); this.free(m); delete this.gens[g.id]; m = null; } if (!m) { m = this.gens[g.id] = makeGeneral(g, Decor.toolFor(g), wr).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.equip(Decor.toolFor(g)); m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
+    general(g) { for (const k in this.gens) this.gens[k].visible = k === g.id; let m = this.gens[g.id]; const wr = Decor.wearFor(g); if (m && m.wk !== wr.key && !(typeof Movie !== 'undefined' && Movie.scene)) { this.scene.remove(m); this.free(m); delete this.gens[g.id]; m = null; } if (!m) { m = this.gens[g.id] = makeGeneral(g, Decor.toolFor(g), wr).tune(); m.scale.setScalar(.84); this.scene.add(m); } m.equip(Decor.toolFor(g)); m.used = performance.now(); const L = Object.keys(this.gens); if (L.length > 2 && !(typeof Movie !== 'undefined' && Movie.scene)) L.filter(k => k !== g.id).sort((a, b) => (this.gens[a].used || 0) - (this.gens[b].used || 0)).slice(0, L.length - 2).forEach(k => { const o = this.gens[k]; if (o.dbg) this.scene.remove(o.dbg[0]); this.scene.remove(o); this.free(o); delete this.gens[k]; }); return m; }, // 只留最近用過的 2 位，手機記憶體才夠
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
       if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
@@ -143,11 +143,11 @@
     sync(dt) {
       const r = Game.run, t = Game.t, S = this.shop; this.guests.forEach(m => m.seen = false); S.stripe.offset.y = -t * .35; S.noren.forEach((n, i) => n.rotation.x = Math.sin(t * 1.6 + i * .7) * .13); S.lamps.forEach((l, i) => l.rotation.z = Math.sin(t * 1.3 + i) * .05);
       let g, eye = V(0, 170, this.D), look = V(0, 0, 0);
-      const vw = this.viewer; S.stage.visible = !vw; if (!vw) for (const k in this.gens) this.bones(this.gens[k], false);
+      const vw = this.viewer; S.stage.visible = !vw;
       if (typeof Drama !== "undefined" && Drama.on) { g = this.general(Drama.g); Drama.stage(this, g, dt, t, eye, look); }
       else if (!r && vw) {
         vw.t += dt; vw.idle = vw.drag ? 0 : vw.idle + dt; if (vw.idle > 10) vw.yaw += dt * .35 * Math.min(1, vw.idle - 10); /* 10 秒沒操作才開始轉 */ g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 177, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
-        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -24; /* 上下置中：頭飾不碰頁首、鞋子不碰按鈕 */ for (const k in this.gens) if (k !== vw.id) this.bones(this.gens[k], false); this.bones(g, vw.skel);
+        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -24; /* 上下置中：頭飾不碰頁首、鞋子不碰按鈕 */
       } else if (!r) {
         g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: Math.floor(t / 2.4) % 2 ? -1 : 1, expr: this.tour ? 'happy' : 'angry' });
         const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = this.newDemo()); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); if (!this.tour && !(Decor.tryon && Decor.solo())) this.demoCut(q, t); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 166; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look); else if (Decor.tryon) Decor.cam(t, eye, look);
@@ -182,10 +182,6 @@
       const b = this.demoBits; if (!b || !this.demo) return; const u = Game.t - b.t; if (u < 0 || u > .9) return; const m = this.guests.get(this.demo); if (!m) return; const p = this.screen(m.head.getWorldPosition(V(0, 0, 0)));
       if (u < .24) { const P = [], k = Math.min(1, u / .09); for (let i = 0; i <= 14; i++) { const a = i / 14 * k; P.push({ x: p.x + b.d * (a - .5) * 400, y: p.y - 62 - Math.sin(a * Math.PI) * 84 + a * 66 }); } Game.crescent(c, P, Math.min(1, (.24 - u) / .12), '#ff2f7d'); }
       c.lineCap = 'round'; c.lineWidth = 5; c.strokeStyle = b.col; c.globalAlpha = Math.min(1, (.9 - u) * 3); b.L.forEach(([x, y, vx, vy, r, w], i) => { c.save(); c.translate(p.x + x + vx * u, p.y + y + vy * u + 620 * u * u); c.rotate(r + w * u); if (b.fx[i].fx) { b.fx[i].rot = r + w * u; b.fx[i].life = .9 - u; Decor.bit(c, b.fx[i]); return c.restore(); } c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.stroke(); c.restore(); }); c.globalAlpha = 1;
-    },
-    bones(g, on) { // 顯示骨架：骨頭連線 + 關節點
-      if (!g.dbg && on) { const h = new T.SkeletonHelper(g); h.material.depthTest = false; h.material.vertexColors = false; h.material.color.set("#00e5ff"); h.material.linewidth = 2; h.renderOrder = 9; this.scene.add(h); const m = new T.MeshBasicMaterial({ color: "#ff2f7d", depthTest: false, transparent: true }), s = new T.SphereGeometry(6, 10, 8); g.dbg = [h, ...g.skeleton.bones.map(b => { const d = new T.Mesh(s, m); d.renderOrder = 10; b.add(d); return d; })]; }
-      if (g.dbg) g.dbg.forEach(d => d.visible = !!on);
     },
     swingHalberd(s, t) { // 呂布的畫戟：舉起蓄力 → 橫掃；被彈開就旋轉飛走
       let m = this.halberd; if (!s) { if (m) m.visible = false; return; } if (!m) { m = this.halberd = bake(makeHalberd()); this.scene.add(m); } m.visible = true;
@@ -252,15 +248,15 @@
 
   /* ---------- 模型鑑賞 ---------- */
   UI.viewer = id => {
-    const v = G3.viewer = G3.viewer || { yaw: 0, act: "idle", t: 0, skel: false }; v.idle = 0; if (id && v.id && id !== v.id) v.yaw = 0; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id), S = "style=\"font-size:20px;padding:9px 12px;flex:1\"";
-    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div style="display:flex;gap:10px">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" ${S} data-go="act:${k}">${n}</button>`).join("")}<button class="btn yellow" ${S} aria-pressed="${v.skel}" data-go="skel">${v.skel ? "關骨架" : "看骨架"}</button></div>`, "veil");
+    const v = G3.viewer = G3.viewer || { yaw: 0, act: "idle", t: 0 }; v.idle = 0; if (id && v.id && id !== v.id) v.yaw = 0; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id);
+    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div class="acts">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" aria-pressed="${v.act === k}" data-go="act:${k}">${n}</button>`).join("")}</div>`, "veil");
     const s = document.getElementById("spin"); s.onpointerdown = e => { v.drag = { x: e.clientX, y: v.yaw }; s.setPointerCapture(e.pointerId); }; s.onpointermove = e => { if (v.drag) v.yaw = v.drag.y + (e.clientX - v.drag.x) * .012; }; s.onpointerup = s.onpointercancel = () => v.drag = null;
   };
   { const { title } = UI; UI.title = function () { G3.demo = G3.demoBits = null; (G3.debris || []).forEach(d => d.life = 0); title.call(this); }; } // 每次進標題都換髮型
   ['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(n => addEventListener(n, () => { if (G3.viewer) G3.viewer.idle = 0; }, { capture: true, passive: true }));
-  UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); }; UI.skel = () => { G3.viewer.skel = !G3.viewer.skel; UI.viewer(); };
+  UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); };
   UI.reload = () => location.reload();
-  UI.leave = () => { for (const k in G3.gens) G3.bones(G3.gens[k], false); const back = G3.viewer && G3.viewer.from; G3.viewer = null; back ? UI[back]() : UI.hub(); };
+  UI.leave = () => { const back = G3.viewer && G3.viewer.from; G3.viewer = null; back ? UI[back]() : UI.hub(); };
   const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"credit:hub\">CREDIT</button>"); } };
 
   Game.onHand = (h, x, y) => { // 整隻手掌加前臂都算
