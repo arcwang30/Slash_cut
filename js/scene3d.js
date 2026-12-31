@@ -35,7 +35,7 @@
   const slab = (s, depth, mat, ink = 4) => { const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 1, curveSegments: 14 }); g.translate(0, 0, -depth / 2); return mesh(g, mat, 0, 0, 0, ink); };
   const heartShape = k => { const s = new T.Shape(); s.moveTo(0, -30 * k); s.bezierCurveTo(-56 * k, 8 * k, -26 * k, 46 * k, 0, 18 * k); s.bezierCurveTo(26 * k, 46 * k, 56 * k, 8 * k, 0, -30 * k); return s; };
   let inked = false; const texts = []; // 含文字的貼圖在字型載入後重畫
-  const paint = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), t = new T.CanvasTexture(c); t.anisotropy = 4; const go = () => { x.clearRect(0, 0, w, h); fn(x); t.needsUpdate = true; }; go(); if (!inked) texts.push(go); return t; };
+  const paint = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), t = new T.CanvasTexture(c); t.anisotropy = 4; const go = () => { x.clearRect(0, 0, w, h); fn(x); t.needsUpdate = true; }; go(); t.redraw = go; if (!inked) texts.push(go); return t; };
   const lathe = (pts, mat, ink) => mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36), mat, 0, 0, 0, ink);
 
   /* ---------- 角色模組 (js/chars3d.js) ---------- */
@@ -91,7 +91,7 @@
     for (let i = -3; i <= 3; i++) sg.add(box(6, 48, 6, '#5f3322', i * 64, (fy + top - 14) / 2, dz + 90, 2)); [-1, 1].forEach(s => sg.add(ball(9, '#ffc51f', s * 206, top - 7, dz + 97, 3), box(54, 34, 150, '#a5673f', s * 236, fy + 17, dz)));
     S.add(sg);
     // 暖簾、燈籠
-    S.noren = [...'亂剪斬無雙'].map((ch, i) => { const g = new T.Group(); g.position.set((i - 2) * 112, 436, -290); const p = mesh(new T.PlaneGeometry(104, 104, 1, 4), S.cloth, 0, -52, 0, 0); const l = new T.Mesh(new T.PlaneGeometry(72, 72), new T.MeshBasicMaterial({ transparent: true, map: paint(128, 128, c => Art.text(c, ch, 64, 68, 92, { lw: 0, fill: '#fff6df' })) })); l.position.set(0, -54, 1.5); g.add(p, l); S.add(g); return g; });
+    S.noren = [...'亂剪斬無雙'].map((ch, i) => { const g = new T.Group(); g.position.set((i - 2) * 112, 436, -290); const p = mesh(new T.PlaneGeometry(104, 104, 1, 4), S.cloth, 0, -52, 0, 0); const l = new T.Mesh(new T.PlaneGeometry(72, 72), new T.MeshBasicMaterial({ transparent: true, map: paint(128, 128, c => Art.text(c, Lang.i === 1 ? '散髪斬無双'[i] : ch, 64, 68, 92, { lw: 0, fill: '#fff6df' })) })); l.position.set(0, -54, 1.5); g.add(p, l); S.add(g); return g; });
     S.lamps = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * 236, 420, -80); g.add(cyl(2, 90, INK, 0, -30, 0, 0), oval(38, 48, 38, new T.MeshToonMaterial({ color: '#e8392f', emissive: '#7a1410', gradientMap: ramp }), 0, -112, 0), cyl(20, 12, INK, 0, -66, 0), cyl(20, 12, INK, 0, -158, 0)); S.add(g); return g; });
     S.traverse(o => { if (o.isMesh) o.castShadow = false; }); rg.receiveShadow = true; return bake(S, [...S.noren, ...S.lamps, sg]);
   };
@@ -109,7 +109,7 @@
     },
     lights(s, main) { const h = new T.AmbientLight("#ffffff", .6), d = new T.DirectionalLight("#fff6e8", .43); d.position.set(-300, 760, 1100); s.add(h, d); if (main) { this.amb = h; d.castShadow = true; d.shadow.mapSize.setScalar(TOUCH ? 1024 : 2048); Object.assign(d.shadow.camera, { left: -620, right: 620, top: 720, bottom: -620, near: 100, far: 2600 }); d.shadow.bias = -.0008; d.shadow.normalBias = 3; } },
     pal(i) { const p = PALS[i % PALS.length]; this.shop.wall.color.set(p[1]); this.shop.sun.color.set(p[2]); this.shop.cloth.color.set(p[3]); },
-    repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂乱剪斬無雙双蜀魏吳呉").then(() => texts.forEach(f => f())).catch(() => {}).then(() => { inked = true; texts.length = 0; }); },
+    repaint() { document.fonts.load("40px \"Dela Gothic One\"", "亂剪散髪斬無雙双蜀魏吳呉").then(() => { texts.forEach(f => f()); if (inked) this.shop.noren.forEach(n => n.children.forEach(m => { const t = m.material && m.material.map; if (t && t.redraw) t.redraw(); })); }).catch(() => {}).then(() => { inked = true; texts.length = 0; }); }, // 之後切換語言只重寫布簾
     tidy(now) { const go = () => { this.tidyT = 0; return trim((TOUCH ? 48 : 128) * 1048576, [this.scene, this.hero.s, ...this.spare]); }; if (now) return go(); if (!this.tidyT) this.tidyT = setTimeout(go, 500); }, // 換頁、換武將後清掉太久沒用的貼圖
     grab(s, c, N, sharp) { // 借主畫面的左下角算一張 N×N 的圖，不改緩衝區大小 (反覆改大小會閃、也很慢)
       const R = this.r, gl = R.domElement; let n = Math.min(N, gl.width, gl.height); const big = n < (sharp ? N : Math.min(N, 400)); if (big) { R.setPixelRatio(1); R.setSize(N, N, false); n = N; } const pr = R.getPixelRatio(), v = (n + .01) / pr;
@@ -282,13 +282,13 @@
     const menu = document.getElementById('menu'); if (menu.hidden || /title|veil/.test(menu.className)) { G3.sync(r && r.paused ? 0 : dt); G3.draw(); if (!eco()) G3.pace(dt); }
     c.setTransform(this.k, 0, 0, this.k, 0, 0); c.clearRect(0, 0, W, H); c.save(); if (r) this.overlay(c, r); else if (!G3.viewer && !G3.tour) { G3.demoFx(c); if (!Decor.tryon) this.logo(c); } c.restore();
   };
-  // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文用「乱剪無双」，圖還沒載入時先畫簡單的字
-  const logos = {}, logoOf = k => { let m = logos[k]; if (!m) { m = logos[k] = new Image(); m.src = `assets/logo-${k}.webp`; } return m.complete && m.naturalWidth ? m : null; }; logoOf('zh'); logoOf('ja');
+  // 標題 LOGO「黃金斬」(tools/logo-studio 產生)：日文「散髪無双」、英文「BARBER WARLORDS」由 tools/logo-names 產生，圖還沒載入時先畫簡單的字
+  const logos = {}, logoOf = k => { let m = logos[k]; if (!m) { m = logos[k] = new Image(); m.src = `assets/logo-${k}.webp`; } return m.complete && m.naturalWidth ? m : null; }; addEventListener('langchange', () => logoOf(LOGOS[Lang.i])); const LOGOS = ['zh', 'ja', 'en'];
   Game.logo = function (c) {
-    const m = logoOf(Lang.i === 1 ? 'ja' : 'zh'); if (m) { c.drawImage(m, 48, OY * .4 - 6, 444, 444 * m.naturalHeight / m.naturalWidth); return; }
+    const m = logoOf(LOGOS[Lang.i]); if (m) { const h = Math.min(282, 444 * m.naturalHeight / m.naturalWidth), w = h * m.naturalWidth / m.naturalHeight; c.drawImage(m, (W - w) / 2, OY * .4 - 6, w, h); return; }
     c.translate(W / 2, OY + 150); c.rotate(-.06); c.beginPath(); c.moveTo(-262, -70); c.lineTo(230, -104); c.lineTo(262, 74); c.lineTo(-222, 100); c.closePath(); Art.ink(c, '#e8392f', 9);
-    [['亂', -178, 4, 118], ['剪', -60, -10, 124], ['無', 62, 2, 118], ['雙', 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
-    if (Lang.i === 2) Art.text(c, "SLASH CUT", -40, 112, 42);
+    if (Lang.i === 2) return Art.text(c, 'BARBER', 0, -44, 84, { lw: 16 }), Art.text(c, 'WARLORDS', 0, 40, 84, { fill: '#ffd91f', lw: 16 });
+    const N = Lang.i ? '散髪無双' : '亂剪無雙'; [[N[0], -178, 4, 118], [N[1], -60, -10, 124], [N[2], 62, 2, 118], [N[3], 180, -10, 126]].forEach(([s, x, y, z], i) => { for (let d = 12; d > 0; d -= 3) Art.text(c, s, x + d * .5, y + d, z, { fill: INK, lw: 18 }); Art.text(c, s, x, y, z, { fill: i < 2 ? '#fff' : '#ffd91f', lw: 18 }); });
   };
   Game.overlay = function (c, r) {
     const t = this.t, q = r.q;

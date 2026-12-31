@@ -3,7 +3,7 @@
 const LANGS = [{ id: 'zh', name: '中文', html: 'zh-Hant' }, { id: 'ja', name: '日本語', html: 'ja' }, { id: 'en', name: 'English', html: 'en' }];
 const STR = [
   // 標題與主選單
-  ['亂剪無雙', '乱剪無双', 'Slash Cut'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
+  ['亂剪無雙', '散髪無双', 'Barber Warlords'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
   ['安裝 App', 'インストール', 'Install'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'],
   ['畫面中斷了', '画面が中断されました', 'Display Interrupted'], ['手機的顯示記憶體不足。重新載入就能繼續，已存檔的進度都會保留。', '画面用メモリが不足しました。再読み込みすると続けられます。保存済みの進行は消えません。', 'Your phone ran low on graphics memory. Reload to continue. Saved progress is kept.'], ['重新載入', '再読み込み', 'Reload'],
   ['安裝到主畫面', 'ホーム画面に追加', 'Add to Home Screen'], ['1. 點瀏覽器的「分享」按鈕', '1.「共有」ボタンをタップ', '1. Tap the Share button'], ['2. 選「加入主畫面」', '2.「ホーム画面に追加」を選ぶ', '2. Choose "Add to Home Screen"'], ['3. 點「加入」', '3.「追加」をタップ', '3. Tap "Add"'], ['知道了', 'わかった', 'Got it'],
@@ -135,7 +135,7 @@ const STR = [
   // 拍照分享
   ['拍照分享', '写真をシェア', 'Share a Photo'], ['分享', 'シェア', 'Share'], ['儲存圖片', '画像を保存', 'Save Image'], ['沖洗中…', '現像中…', 'Developing…'], ['剪髮前後對比照', '散髪前後の比較写真', 'Before and after photo'], ['上一張', '前の写真', 'Previous photo'], ['下一張', '次の写真', 'Next photo'],
   ['剪髮前', '散髪前', 'BEFORE'], ['剪髮後', '散髪後', 'AFTER'], ['理髮師', '理髪師', 'Barber'], ['失手之作', '失敗作', 'Oops Cut'], ['最強一刀 {0} 斬', '最強の一太刀 {0}斬り', 'Best stroke: {0} cuts'], ['積分 {0}', 'スコア {0}', 'Score {0}'],
-  ['我在《亂剪無雙》剪出了「{0}」！', '『乱剪無双』で「{0}」が完成！', 'I made a "{0}" in Slash Cut!'], ['照片沖洗失敗，請再試一次', '現像に失敗しました。もう一度お試しください', 'Could not make the photo. Please try again.'], ['無法開啟分享，請改用「儲存圖片」', 'シェアを開けません。「画像を保存」をお使いください', 'Sharing is unavailable. Use "Save Image" instead.'], ['沒有存到的話，請長按照片儲存', '保存できないときは写真を長押し', 'Not saved? Press and hold the photo.'],
+  ['我在《亂剪無雙》剪出了「{0}」！', '『散髪無双』で「{0}」が完成！', 'I made a "{0}" in Barber Warlords!'], ['照片沖洗失敗，請再試一次', '現像に失敗しました。もう一度お試しください', 'Could not make the photo. Please try again.'], ['無法開啟分享，請改用「儲存圖片」', 'シェアを開けません。「画像を保存」をお使いください', 'Sharing is unavailable. Use "Save Image" instead.'], ['沒有存到的話，請長按照片儲存', '保存できないときは写真を長押し', 'Not saved? Press and hold the photo.'],
   // 店面升級
   ['店面升級', '店の改装', 'Shop Upgrade'], ['理髮椅', '理髪椅子', 'Chair'], ['燈籠', '提灯', 'Lanterns'], ['招牌', '看板', 'Sign'], ['尚無加成', 'ボーナスなし', 'No bonus yet'], ['下一級', '次のレベル', 'Next'], ['已滿級', '最大レベル', 'Max level'], ['升級 {0} 金', '改装 {0}金', 'Upgrade {0} G'], ['客人搗亂間隔 +{0}%', 'イタズラの間隔 +{0}%', 'Trouble interval +{0}%'], ['關卡時間 +{0} 秒', 'ステージ時間 +{0}秒', 'Stage time +{0} sec'], ['關卡金幣 +{0}%', 'ステージ報酬 +{0}%', 'Stage gold +{0}%'],
   ['紅皮椅', '赤革の椅子', 'Red Leather'], ['藍緞椅', '青緞子の椅子', 'Blue Satin'], ['翡翠椅', '翡翠の椅子', 'Jade Chair'], ['黃金龍椅', '黄金の龍椅子', 'Golden Dragon Throne'], ['紙燈籠', '紙提灯', 'Paper Lanterns'], ['金邊燈籠', '金縁の提灯', 'Gold-Trim Lanterns'], ['四連燈籠', '四連提灯', 'Four Lanterns'], ['不夜城燈籠', '不夜城の提灯', 'Sleepless City'], ['素面暖簾', '無地の暖簾', 'Plain Curtain'], ['木製招牌', '木の看板', 'Wooden Sign'], ['黑漆金字招牌', '黒漆金文字の看板', 'Black & Gold Sign'], ['天下第一招牌', '天下一の看板', 'Best Under Heaven'],

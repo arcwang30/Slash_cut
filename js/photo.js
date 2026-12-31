@@ -64,7 +64,7 @@ Object.assign(UI, {
     await new Promise(k => setTimeout(k, 30)); // 先讓「沖洗中」畫出來
     try {
       if (job !== Photo.job) return; const v = await Photo.draw(p, r); if (job !== Photo.job) return; const blob = await new Promise(k => v.toBlob(k, 'image/png')); v.width = v.height = 1; if (job !== Photo.job || !m.isConnected) return; if (!blob) throw 0;
-      Photo.file = new File([blob], 'slash-cut.png', { type: 'image/png' }); Photo.name = lookName(p); if (Photo.url) URL.revokeObjectURL(Photo.url); img.src = Photo.url = URL.createObjectURL(blob); img.hidden = false; wait.hidden = true; B.forEach(b => b.disabled = false);
+      Photo.file = new File([blob], 'barber-warlords.png', { type: 'image/png' }); Photo.name = lookName(p); if (Photo.url) URL.revokeObjectURL(Photo.url); img.src = Photo.url = URL.createObjectURL(blob); img.hidden = false; wait.hidden = true; B.forEach(b => b.disabled = false);
     } catch (e) { console.error(e); if (job === Photo.job) { img.hidden = true; wait.hidden = false; this.photoTell('照片沖洗失敗，請再試一次'); } }
   },
   photoTell(s) { const e = $('#menu .photo .tell'); if (e) e.textContent = s; },
@@ -73,7 +73,7 @@ Object.assign(UI, {
     try { await navigator.share({ files: [Photo.file], title: Lang.tr('亂剪無雙'), text: Lang.tr(`我在《亂剪無雙》剪出了「${Photo.name}」！`) + url }); }
     catch (e) { if (e.name !== 'AbortError') this.photoTell('無法開啟分享，請改用「儲存圖片」'); } // AbortError = 玩家自己取消
   },
-  photoSave() { if (!Photo.file) return; const a = document.createElement('a'); a.href = Photo.url; a.download = 'slash-cut.png'; document.body.append(a); a.click(); a.remove(); this.photoTell('沒有存到的話，請長按照片儲存'); },
+  photoSave() { if (!Photo.file) return; const a = document.createElement('a'); a.href = Photo.url; a.download = 'barber-warlords.png'; document.body.append(a); a.click(); a.remove(); this.photoTell('沒有存到的話，請長按照片儲存'); },
   photoShut() { Photo.job++; Photo.file = null; const m = $('#menu .photo'); if (m) m.remove(); if (Photo.url) { URL.revokeObjectURL(Photo.url); Photo.url = ''; } }
 });
 Photo.canShare = () => { try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch (e) { return false; } };

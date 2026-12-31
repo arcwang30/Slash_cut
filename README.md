@@ -40,6 +40,7 @@
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
 | `tools/stage-studio.js` | 關卡選擇的底紋與戰役縮圖樣板（設計用，不隨遊戲載入） |
 | `tools/face-studio.js` | 產生 15 位武將的預設頭像 `assets/face-*.webp`（改了武將造型後要重新產生） |
+| `tools/logo-names.html` | 日文「散髪無双」與英文名稱的 LOGO 樣板；`Logo.game()` 產生三種語言的 `assets/logo-*.webp` |
 | `tools/mem-probe.js` | 量測貼圖、畫布與模型佔用的記憶體，並自動連續遊玩（開發用） |
 | `tools/title-studio.js` | 標題轉場的分鏡樣板（不隨遊戲載入） |
 | `tools/boss-more.js` | 第 13～20 關新 BOSS 的造型樣板（不隨遊戲載入） |

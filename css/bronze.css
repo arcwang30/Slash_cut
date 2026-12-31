@@ -151,3 +151,4 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 .level.open{background:linear-gradient(rgba(4,22,18,0) 48%,rgba(4,22,18,.86) 68%,rgba(4,22,18,.97)) padding-box,url(../assets/stages.webp) var(--x) var(--y)/400% 500% padding-box,var(--bz) border-box}
 .level.lock{background:url(../assets/stage-lock.webp) center/100% 100% no-repeat padding-box,linear-gradient(#24332e,#141f1c) padding-box,linear-gradient(#7d7462,#4b4536) border-box}
 .level.lock b{color:#c9d3cc}.level .locked{text-shadow:0 0 4px #101a17,0 0 4px #101a17}
+[lang=ja] #gate b{font-size:38px;white-space:nowrap}[lang=ja] .tapstart{font-size:36px;letter-spacing:0;white-space:nowrap}

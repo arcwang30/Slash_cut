@@ -21,7 +21,7 @@ Object.assign(UI, {
 
   credit(from) {
     if (from) this.crFrom = from; const L = [], add = (cls, h) => L.push(`<div class="cr ${cls}" style="--d:${L.length}">${h}</div>`);
-    add('art', `<canvas data-gen="${Save.d.general || 'guanyu'}" data-expr="happy" aria-hidden="true"></canvas><b>亂剪無雙</b><span data-raw>SLASH CUT</span>`);
+    add('art', `<canvas data-gen="${Save.d.general || 'guanyu'}" data-expr="happy" aria-hidden="true"></canvas><b>亂剪無雙</b><span data-raw>BARBER WARLORDS</span>`);
     add('box', '<h3>企劃・製作</h3><b class="big" data-raw>Arc Wang</b>');
     add('box', '<h3>樂曲・音效</h3><b>全曲原創（AI 協助製作）</b>');
     add('box', '<h3>特別感謝</h3><p class="names" data-raw><b>大王KUNI</b><b>Kelvin Lo</b><b>Bubu Lin</b><b>KT Lee</b><b>國見比呂</b></p>');
