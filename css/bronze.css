@@ -151,7 +151,7 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 [lang=en] .hero .say{font-size:22px;top:calc(var(--m)*.9 - 36px)}[lang=en] .hero .ttl{font-size:15px;line-height:1.1}
 
 /* 關卡選擇：開放的關卡是戰場縮圖，未解鎖壓雙剪軍徽 (圖由 tools/stage-studio.js 產生) */
-.level{justify-content:flex-end;gap:2px;padding:26px 2px 7px}.level .stars{font-size:26px;line-height:1}
+.level{justify-content:flex-end;gap:2px;padding:26px 2px 7px}.level .stars{font-size:23px;line-height:1.1;letter-spacing:0;white-space:nowrap}
 .level b{line-height:1.15;text-align:center;text-shadow:0 0 5px #04160f,0 0 5px #04160f,0 2px 0 #04160f}
 .level.open{background:linear-gradient(rgba(4,22,18,0) 48%,rgba(4,22,18,.86) 68%,rgba(4,22,18,.97)) padding-box,url(../assets/stages.webp) var(--x) var(--y)/400% 500% padding-box,var(--bz) border-box}
 .level.lock{background:url(../assets/stage-lock.webp) center/100% 100% no-repeat padding-box,linear-gradient(#24332e,#141f1c) padding-box,linear-gradient(#7d7462,#4b4536) border-box}

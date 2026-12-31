@@ -179,3 +179,14 @@ Decor.cam = function (t, eye, look) { const k = this.tryon.slot, a = calm ? .12 
     this.write();
   };
 }
+
+/* 舊存檔：關卡評價從 3 星改成 5 星。1→2、2→4、3→5，每一關只會變多，星星成就的目標也同比例提高，已達成、已領獎的照樣保留 */
+{ const { load } = Save;
+  Save.load = function () {
+    load.call(this); const d = this.d; if (d.star5) return; d.star5 = true;
+    for (const k in d.stars) d.stars[k] = [0, 2, 4, 5][d.stars[k]] ?? 5;
+    const M = { stars12: 'stars20', stars24: 'stars40', stars36: 'stars60', stars48: 'stars80', stars60: 'stars100' };
+    if (d.ach) ['done', 'got'].forEach(k => d.ach[k] = (d.ach[k] || []).map(x => M[x] || x));
+    this.write();
+  };
+}

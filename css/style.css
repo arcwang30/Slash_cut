@@ -85,7 +85,7 @@ h1,h2,p,dl,dd,ol{margin:0;padding:0}
 .panel{width:440px;border:8px solid var(--ink);border-radius:30px;background:var(--paper);padding:26px 30px 34px;display:flex;flex-direction:column;gap:18px;text-align:center;animation:drop .28s cubic-bezier(.2,1.6,.4,1)}
 @keyframes drop{from{transform:scale(.6) rotate(-5deg)}}
 .panel h2{font-size:42px}.panel .win{color:var(--red)}.panel .lose{color:var(--blue)}
-.panel .stars{font-size:64px}
+.panel .stars{font-size:56px;white-space:nowrap}
 .sum{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;text-align:left}
 .sum dd{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}.sum i{font-style:normal;color:#d1126a}
 .days{display:flex;justify-content:space-between}
