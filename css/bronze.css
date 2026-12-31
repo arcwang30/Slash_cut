@@ -26,7 +26,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .adbtn{background:linear-gradient(180deg,#ffe9a8,#d9a02b 24%,#9a6a10 66%,#c08a1f) padding-box,var(--bz) border-box}
 .link{color:var(--mint)}
 :is(.natabs,.achtabs,.tabs,.shoptabs,.langs) .btn{border-width:5px;border-radius:13px;box-shadow:0 3px 6px rgba(0,0,0,.5)}
-.natabs{background:linear-gradient(#0f4a3f 80%,transparent);margin:-20px -24px -8px;padding:14px 22px 14px}.natabs .btn[style]{background:var(--lac) padding-box,var(--bz) border-box!important}
+.natabs{background:linear-gradient(#0f4a3f 80%,transparent);margin:-20px -24px -8px;padding:14px 22px 14px}
+/* 國籍頁籤：蜀綠、魏藍、吳紅、全部紫 (--t)。沒選的壓暗，選中的全亮加金框 */
+.natabs .btn{background:linear-gradient(color-mix(in srgb,var(--t) 62%,#0a1512),color-mix(in srgb,var(--t) 42%,#0a1512)) padding-box,var(--bz) border-box;color:#e9e2cf;text-shadow:0 2px 3px rgba(0,0,0,.75)}
+.natabs .btn[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--t) 86%,#fff),var(--t) 55%,color-mix(in srgb,var(--t) 78%,#000)) padding-box,var(--bz) border-box;color:#fff;box-shadow:0 0 0 3px #ffe08a,0 0 16px rgba(255,214,110,.6)}
 
 /* 頁首：青銅板加一條回紋 */
 .bar{position:relative;height:100px;flex:none;padding:0 20px 24px;background:var(--bz);border:0;color:var(--ink)}
