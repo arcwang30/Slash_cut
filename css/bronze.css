@@ -41,11 +41,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .coin{background:var(--ink);color:var(--gold);padding:5px 18px;font-family:var(--display)}.coin b{width:auto;height:auto;background:none;color:inherit;font-size:20px}
 
 /* 青銅框卡片 */
-:is(.ware,.opt,.scroll,.fac,.rank li,.cr.box,.ach article,.titles button,.level,.style,.gear button,.picks button){color:var(--cream);border:6px solid transparent;border-radius:16px;outline:0;background:var(--slate) padding-box,var(--bz) border-box;box-shadow:0 5px 9px rgba(0,0,0,.45)}
+:is(.ware,.opt,.scroll,.fac,.cr.box,.ach article,.titles button,.level,.style,.gear button,.picks button){color:var(--cream);border:6px solid transparent;border-radius:16px;outline:0;background:var(--slate) padding-box,var(--bz) border-box;box-shadow:0 5px 9px rgba(0,0,0,.45)}
 .scroll{padding:20px 24px 24px}
 .scroll h2,.fac h2,.opt h2,.ware h2,.sub,.card h2,.titles b{color:var(--gold)}
 .scroll dt,.cr h3{color:var(--mint)}
-.rank li:before{color:var(--mint)}.rank li:first-child{background:var(--lac) padding-box,var(--bz) border-box}.rank li:first-child:before{color:#fff4dc}
 .titles span,.ach article span,.picks small,.deco .only{color:#a9dccb}
 .titles .on{background:var(--lac) padding-box,var(--bz) border-box}.titles .on span{color:#ffe6c4}
 .titles .lock,.level.lock,.style.lock{background:linear-gradient(#24332e,#141f1c) padding-box,linear-gradient(#7d7462,#4b4536) border-box;color:#a4b3ac}.titles .lock b,.titles .lock span{color:#a4b3ac}
@@ -123,10 +122,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .hero .count{right:14px;bottom:66px;border-radius:99px;background:var(--ink);color:var(--gold);font-size:19px;box-shadow:0 0 0 3px #a8783a}
 .hero .ttl{left:14px;bottom:62px;border:4px solid transparent;background:var(--lac) padding-box,var(--bz) border-box;color:#fff4dc;font-size:18px;max-width:150px}
 .hero .tut{top:6px;right:14px;width:86px;height:86px;border:5px solid transparent;border-radius:18px;background:linear-gradient(#f7e6bd,#e0bd77) padding-box,var(--bz) border-box;box-shadow:0 5px 9px rgba(0,0,0,.5)}
-.hero~.grid{grid-template-columns:repeat(6,1fr);gap:12px 8px}
-.hero~.grid .btn{grid-column:span 3;font-size:26px;padding:0 2px;height:78px;letter-spacing:.02em}
-.hero~.grid .btn.wide{grid-column:1/-1;margin:0 22px;height:94px;font-size:46px;letter-spacing:.08em}
-[lang=en] .hero~.grid .btn:not(.wide){font-size:19px;letter-spacing:0;line-height:1.1}[lang=ja] .hero~.grid .btn:not(.wide){font-size:22px;letter-spacing:0}
 [lang=en] .hero .plate b{font-size:27px;letter-spacing:0}
 
 /* 模型頁 */
@@ -204,7 +199,6 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 .navbar.solo{grid-template-columns:330px;justify-content:center}.navbar.solo button{display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px}.navbar.solo svg{margin:0}
 #menu.menu:has(>.navbar){padding-bottom:138px}#menu.menu:has(>.navbar):has(>.pane),#menu.menu:has(>.navbar):has(>.dock){padding-bottom:118px}
 .bar h1{padding-left:6px}
-.minor{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.minor button{height:50px;border:3px solid #a8783a;border-radius:12px;background:#0b352c;color:var(--gold);font:900 21px/1 var(--display);padding:0}.minor button:active{filter:brightness(1.4)}
 
 /* 武將整備：名冊＋詳情 */
 .book{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
@@ -225,3 +219,17 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 [lang=en] .book b{font-size:19px;letter-spacing:-.02em}[lang=en] .dock h2{font-size:27px;flex-wrap:wrap;gap:0 10px}[lang=en] .navbar button{font-size:18px}
 .menu>.pane~:is([data-go=play],[data-go=teach]){flex:none;z-index:2}#menu.menu:has(>.pane):has(>:is([data-go=play],[data-go=teach])){padding-bottom:134px;gap:14px}
 @media (min-aspect-ratio:52/100){.chapin .level.final{padding-top:8px}.level.final .duel{margin-left:42px}}
+.navbar .dot{z-index:1}.shoptabs .btn{min-width:0;white-space:nowrap;font-size:23px}[lang=en] .shoptabs .btn{font-size:18px;letter-spacing:0}[lang=ja] .shoptabs .btn{font-size:20px;letter-spacing:0}
+[lang=en] .navbar button{font-size:17px;letter-spacing:-.02em}
+[lang=en] .navbar button:last-child{font-size:13px;line-height:1.5;letter-spacing:-.03em}
+
+/* 軍寮的三枚銅令：設定、劇情模式、CREDIT。多出來的高度平均放在圓鏡上方與銅令上方，銅令靠近導覽列 */
+#menu>.hero{max-height:548px;margin-top:auto}
+.seals{flex:none;margin:auto -12px 26px;padding-top:22px;display:grid;grid-template-columns:1fr 206px 1fr;align-items:center;justify-items:center}
+.seals button{width:122px;height:122px;padding:0;border:9px solid transparent;border-radius:50%;outline:3px solid #2c1e0d;background:var(--jade) padding-box,var(--bz) border-box;color:#fffbe8;font:900 20px/1.1 var(--display);box-shadow:0 7px 14px rgba(0,0,0,.55)}.seals button:active{transform:translateY(3px);filter:brightness(1.12)}
+.seals button:first-child{justify-self:start}.seals button:last-child{justify-self:end}
+.seals svg{display:block;width:44px;height:44px;margin:0 auto 4px}.seals span{display:block;white-space:nowrap}
+.seals .main{width:206px;height:206px;border-width:14px;background:radial-gradient(circle at 50% 32%,#f0683a,#b53512 62%,#7d1f08) padding-box,var(--bz) border-box;text-shadow:0 4px 0 #5b1605}
+.seals b{display:block;width:2.1em;margin:0 auto;font-size:46px;line-height:1.08}.seals small{display:block;font-size:20px;color:#ffe08a;margin-top:6px}
+[lang=ja] .seals b{width:auto;font-size:32px}[lang=en] .seals b{width:auto;font-size:54px}
+@media (min-aspect-ratio:52/100){.seals{margin-bottom:6px}}

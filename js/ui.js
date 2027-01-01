@@ -1,7 +1,7 @@
 /* 選單流程：標題 → 所屬國 → 武將 → 軍寮(主選單) → 關卡 → 任務 → 遊戲 → 結算。存檔在本機瀏覽器。 */
 const Save = {
   key: 'ranjian-save-v1',
-  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, rank: [], day: '', streak: 0, tutorial: false, unlocked: false, album: {}, albumNew: [], pranks: {}, fac: { chair: 0, lamp: 0, sign: 0 }, deco: { own: [], tool: "", fx: "", cape: "", chair: "", head: "", back: "", suit: "", frame: "", title: "" }, opt: { lang: "", bgm: 4, sfx: 4, eco: false, gfx: "quality" } },
+  d: { nation: '', general: '', owned: [], coins: 300, stars: {}, best: {}, inv: { life: 1, sand: 0, oil: 1, pill: 0 }, day: '', streak: 0, tutorial: false, unlocked: false, album: {}, albumNew: [], pranks: {}, fac: { chair: 0, lamp: 0, sign: 0 }, deco: { own: [], tool: "", fx: "", cape: "", chair: "", head: "", back: "", suit: "", frame: "", title: "" }, opt: { lang: "", bgm: 4, sfx: 4, eco: false, gfx: "quality" } },
   load() { const o = this.d.opt; try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} this.d.opt = { ...o, ...this.d.opt }; },
   write() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
@@ -38,9 +38,9 @@ const UI = {
   pick(id) { const d = Save.d; d.general = id; d.nation = gen(id).nation; if (!d.owned.includes(id)) d.owned.push(id); Save.write(); this.hub(); },
 
   hub() {
-    Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id;
+    Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id; const at = Chapter.now(); // 下一個要打的關卡
     this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="按住左右滑動可旋轉武將"></section>
-    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="achieve">成就</button><button class="btn blue" data-go="facility">店面佈置</button><div class="minor"><button data-go="settings:hub">設定</button><button data-go="credit:hub">CREDIT</button><button data-go="title">標題</button></div></nav>`); this.hero(0);
+    <nav class="seals"><button data-go="settings:hub"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="14.5" stroke-width="6" stroke-dasharray="6.6 4.79"/><circle cx="20" cy="20" r="9" stroke-width="7"/></svg><span>設定</span></button><button class="main" data-go="map"><b>劇情模式</b>${at >= 0 && at < STAGES.length ? `<small>第 ${at + 1} 關</small>` : ''}</button><button data-go="credit:hub"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M5 4H35V11H32V29H35V36H5V29H8V11H5ZM13 14V17H27V14ZM13 20V23H27V20ZM15 26V28.5H25V26Z"/></svg><span>CREDIT</span></button></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
   /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人並立刻出戰。只列出已擁有的武將，只有一位時不顯示箭頭；招募在「武將整備」 */
@@ -92,14 +92,13 @@ const UI = {
   hire(id) { const d = Save.d; if (d.coins >= CFG.unlockCost && !d.owned.includes(id)) { d.coins -= CFG.unlockCost; d.owned.push(id); Save.write(); Sound.item(); } this.roster(); },
   shop() { const d = Save.d; this.show(`${this.head('冒險商店', 'hub')}<div class="list">${SHOP.map(i => `<article class="ware"><canvas data-item="${i.icon}" aria-hidden="true"></canvas><div><h2>${i.name}</h2><p>${i.desc}</p><small>持有 ${d.inv[i.id]}</small></div><button class="btn yellow" data-go="buy:${i.id}" ${d.coins < i.cost ? 'disabled' : ''}>${i.cost} 金</button></article>`).join('')}</div><p class="note">現金儲值 (IAP) 尚未接上。金幣可從關卡與每日回饋取得。</p>`); },
   buy(id) { const i = SHOP.find(s => s.id === id), d = Save.d; if (d.coins >= i.cost) { d.coins -= i.cost; d.inv[id]++; Save.write(); Sound.item(); } this.shop(); },
-  rank() { const L = Save.d.rank; this.show(`${this.head('排行榜', 'hub')}<p class="note">目前只記錄這台裝置的前 10 名，線上排行需要伺服器。</p>${L.length ? `<ol class="rank">${L.map(r => `<li><b>${r.score.toLocaleString('en-US')}</b><span>${r.g}・${r.s}</span><em>${r.c} COMBO</em></li>`).join('')}</ol>` : '<p class="empty">還沒有紀錄。剪完一關就會上榜。</p>'}`); },
 
   pause() { const r = Game.run; if (!r || r.over || r.paused) return; r.paused = true; Game.stroke = null; Sound.stopBgm(); this.show('', 'veil'); this.modal(`<h2>暫停</h2><button class="btn" data-go="resume">繼續剪</button><button class="btn blue" data-go="brief:${this.cur}">重新開始</button><button class="btn blue" data-go="hub">回軍寮</button>`); },
   resume() { this.hide(); if (Game.run) Game.run.paused = false; Sound.startBgm(); },
   result(r) {
     const d = Save.d, key = r.idx < 0 ? r.stage.id : r.idx, left = r.time / r.time0, stars = r.win ? 1 + (r.hits <= 1) + (r.hits === 0) + (left > .25) + (left > .4) : 0; // 滿分 5 星：過關、失誤 1 次內、零失誤、剩餘時間 25%、40%
     const coin = Math.round((r.score / CFG.scorePerCoin + stars * 36) * (r.P.coin || 1)) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; r.coin = coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
-    d.rank.push({ score: r.score, g: r.g.name, s: r.stage.name, c: r.best }); d.rank.sort((a, b) => b.score - a.score); d.rank.length = Math.min(10, d.rank.length); Save.write();
+    Save.write();
     const nx = r.idx >= 0 && r.win && STAGES[r.idx + 1]; this.show('', 'veil');
     this.modal(`<h2 class="${r.win ? 'win' : 'lose'}">${r.win ? '理髮成功' : '理髮失敗'}</h2>${starRow(stars)}<dl class="sum"><dt>積分</dt><dd>${r.score.toLocaleString('en-US')}${first ? ' <i>新紀錄</i>' : ''}</dd><dt>最高 COMBO</dt><dd>${r.best} 斬</dd><dt>最強一刀</dt><dd>${r.bestN || 0} 斬</dd>${r.mode === 'story' ? `<dt>會心一擊</dt><dd>${r.crits || 0} 次</dd>` : ''}<dt>完成客人</dt><dd>${r.done + (r.bossDown ? 1 : 0)} 人</dd><dt>失誤</dt><dd>${r.hits} 次</dd><dt>獲得金幣</dt><dd class="coinrow">+${coin}</dd></dl>${nx ? `<button class="btn" data-go="brief:${r.idx + 1}">下一關</button>` : ''}<button class="btn ${nx ? 'blue' : ''}" data-go="brief:${key}">再剪一次</button><button class="btn blue" data-go="hub">回軍寮</button>`);
   }

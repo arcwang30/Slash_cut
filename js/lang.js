@@ -4,10 +4,10 @@ const LANGS = [{ id: 'zh', name: '中文', html: 'zh-Hant' }, { id: 'ja', name: 
 const STR = [
   // 標題與主選單
   ['亂剪無雙', '散髪無双', 'Barber Warlords'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
-  ['安裝 App', 'インストール', 'Install'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'], ['軍寮', '陣屋', 'HQ'], ['商店', 'ショップ', 'Shop'], ['圖鑑', '図鑑', 'Album'], ['排行', '順位', 'Ranks'], ['標題', 'タイトル', 'Title'], ['能力', '能力', 'Skill'],
+  ['安裝 App', 'インストール', 'Install'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'], ['軍寮', '陣屋', 'HQ'], ['商店', 'ショップ', 'Shop'], ['圖鑑', '図鑑', 'Album'], ['能力', '能力', 'Skill'],
   ['畫面中斷了', '画面が中断されました', 'Display Interrupted'], ['手機的顯示記憶體不足。重新載入就能繼續，已存檔的進度都會保留。', '画面用メモリが不足しました。再読み込みすると続けられます。保存済みの進行は消えません。', 'Your phone ran low on graphics memory. Reload to continue. Saved progress is kept.'], ['重新載入', '再読み込み', 'Reload'],
   ['安裝到主畫面', 'ホーム画面に追加', 'Add to Home Screen'], ['1. 點瀏覽器的「分享」按鈕', '1.「共有」ボタンをタップ', '1. Tap the Share button'], ['2. 選「加入主畫面」', '2.「ホーム画面に追加」を選ぶ', '2. Choose "Add to Home Screen"'], ['3. 點「加入」', '3.「追加」をタップ', '3. Tap "Add"'], ['知道了', 'わかった', 'Got it'],
-  ['武將軍寮', '武将の陣屋', 'Headquarters'], ['劇情模式', 'ストーリー', 'Story'], ['挑戰任務', 'チャレンジ', 'Challenges'], ['武將整備', '武将', 'Generals'], ['冒險商店', 'ショップ', 'Item Shop'], ['排行榜', 'ランキング', 'Ranking'], ['3D 模型鑑賞', '3Dモデル鑑賞', '3D Model Viewer'],
+  ['武將軍寮', '武将の陣屋', 'Headquarters'], ['劇情模式', 'ストーリー', 'Story'], ['挑戰任務', 'チャレンジ', 'Challenges'], ['武將整備', '武将', 'Generals'], ['冒險商店', 'ショップ', 'Item Shop'], ['3D 模型鑑賞', '3Dモデル鑑賞', '3D Model Viewer'],
   // 設定
   ['語言', '言語', 'Language'], ['聲音', 'サウンド', 'Sound'], ['音樂', '音楽', 'Music'], ['音效', '効果音', 'Effects'], ['含武將喊聲', '武将の掛け声を含む', 'Includes battle cries'], ['靜音', '消音', 'Mute'], ['{0}：第 {1} 段', '{0}：レベル{1}', '{0}: level {1}'], ['調小{0}', '{0}を下げる', '{0} down'], ['調大{0}', '{0}を上げる', '{0} up'],
   ['畫面', '画面', 'Graphics'], ['畫質', '画質優先', 'Quality'], ['效能', '速度優先', 'Performance'], ['畫面最細緻，手機跑不順時會自動調降。', '最も細かい画質です。動作が重いときは自動で下げます。', 'Sharpest graphics. Lowers automatically if your phone struggles.'], ['降低畫質，優先維持每秒 60 幀。', '画質を下げ、60fpsの維持を優先します。', 'Lower graphics to keep the game at 60 fps.'], ['省電模式開啟中，以每秒 30 幀為準。', '省電力モード中は30fpsで動作します。', 'Battery Saver is on, so the game runs at 30 fps.'],
@@ -20,7 +20,7 @@ const STR = [
   ['三國剃頭戰記', '三国散髪戦記', 'Three Kingdoms'], ['未解鎖', '未解放', 'Locked'], ['試玩用：解鎖全部關卡', 'お試し用：全ステージ解放', 'Demo: unlock all stages'], ['第 {0} 關', '第{0}章', 'Stage {0}'], ['{0} 顆星', '星{0}つ', '{0} stars'],
   ['任務目標', '目標', 'Goal'], ['限制時間', '制限時間', 'Time limit'], ['失敗條件', '失敗条件', 'You lose if'], ['接下任務', '挑戦する', 'Accept'], ['剪完 {0} 位士兵，再剪好 BOSS「{1}」', '兵士{0}人を散髪し、BOSS「{1}」も仕上げる', 'Cut {0} soldiers, then groom the boss, {1}'], ['{0}，或生命歸零', '{0}、またはライフが0', '{0}, or life reaches zero'], ['時間到', '時間切れ', 'Time runs out'], ['攜帶道具', '持ち物', 'Bring items'], ['開剪！', 'いざ散髪！', 'CUT!'],
   ['千人斬快剪', '千人斬りカット', 'Thousand Cuts'], ['1 分鐘內完成 {0} 位士兵理髮', '1分以内に兵士{0}人を散髪', 'Cut {0} soldiers in one minute'], ['時間內未達 {0} 位', '時間内に{0}人未満', 'You cut fewer than {0} in time'], ['限時魔王賽', '魔王タイムアタック', 'Boss Time Attack'], ['{0} 秒內剪完呂布的 {1} 層鬥氣髮', '{0}秒以内に呂布の闘気髪{1}層を切り終える', "Cut Lü Bu's {1} layers of hair in {0} seconds"], ['時間到仍未剪完', '時間内に切り終わらない', 'You run out of time before the last layer'],
-  ['現金儲值 (IAP) 尚未接上。金幣可從關卡與每日回饋取得。', '課金（IAP）は未実装です。金はステージとデイリーボーナスで手に入ります。', 'In-app purchases are not available yet. Earn gold from stages and daily bonuses.'], ['目前只記錄這台裝置的前 10 名，線上排行需要伺服器。', 'この端末の上位10件のみ記録します。', 'Shows the top 10 scores on this device only.'], ['還沒有紀錄。剪完一關就會上榜。', 'まだ記録がありません。1ステージ終えると載ります。', 'No scores yet. Finish a stage to appear here.'],
+  ['現金儲值 (IAP) 尚未接上。金幣可從關卡與每日回饋取得。', '課金（IAP）は未実装です。金はステージとデイリーボーナスで手に入ります。', 'In-app purchases are not available yet. Earn gold from stages and daily bonuses.'],
   // 暫停、結算
   ['暫停', 'ポーズ', 'Paused'], ['繼續剪', '続ける', 'Resume'], ['重新開始', 'やり直す', 'Restart'], ['回軍寮', '陣屋へ戻る', 'Headquarters'], ['理髮成功', '散髪成功', 'Nice Cut!'], ['理髮失敗', '散髪失敗', 'Bad Cut...'], ['積分', 'スコア', 'Score'], ['新紀錄', '新記録', 'New best'], ['最高 COMBO', '最大COMBO', 'Best combo'], ['{0} 斬', '{0}斬', '{0}'], ['完成客人', '散髪した客', 'Customers'], ['{0} 人', '{0}人', '{0}'], ['失誤', 'ミス', 'Mistakes'], ['{0} 次', '{0}回', '{0}'], ['獲得金幣', '獲得した金', 'Gold earned'], ['下一關', '次の章へ', 'Next stage'], ['再剪一次', 'もう一度', 'Try again'],
   // 遊戲畫面

@@ -13,8 +13,9 @@ const Fac = {
 Object.assign(UI, {
   facility(k = '') { // k = 分類，或「分類-款式」
     const d = Save.d, [c, m] = k.split('-'), id = c || G3.tour || 'room', F = FACILITY[id], own = Fac.own(id), now = d.fac[id] || 0, n = m ? +m : now, has = own.includes(n), on = now === n, cost = F.cost[n];
-    G3.tour = id; Fac.see = { k: id, n }; G3.tourQ = null; G3.decorate();
-    this.show(`${this.head('店面佈置', 'hub')}<div class="facview"></div><section class="fac deco own"><div class="tabs">${Object.entries(FACILITY).map(([i, f]) => `<button class="btn ${i === id ? '' : 'yellow'}" aria-pressed="${i === id}" data-go="facility:${i}">${f.name}</button>`).join('')}</div>
+    if (Decor.tryon) { Decor.tryon = null; G3.demo = G3.demoBits = null; } const tabs = this.shopTabs('facility'); // 會先收掉試看，所以放在最前面
+    (G3.debris || []).forEach(x => x.life = 0); G3.tour = id; Fac.see = { k: id, n }; G3.tourQ = null; G3.decorate();
+    this.show(`${this.head('冒險商店', 'hub')}${tabs}<div class="facview"></div><section class="fac deco own"><div class="tabs">${Object.entries(FACILITY).map(([i, f]) => `<button class="btn ${i === id ? '' : 'yellow'}" aria-pressed="${i === id}" data-go="facility:${i}">${f.name}</button>`).join('')}</div>
     <div class="picks n${F.looks.length}">${F.looks.map((l, i) => `<button aria-pressed="${i === n}" class="${i === now ? 'on' : ''}" data-go="facility:${id}-${i}"><b>${l}</b><small>${i === now ? '使用中' : own.includes(i) ? '已擁有' : F.cost[i] + ' 金'}</small></button>`).join('')}</div>
     <button class="btn big" ${has ? on ? 'disabled' : `data-go="facUse:${id}-${n}"` : `data-go="upgrade:${id}-${n}" ${d.coins < cost ? 'disabled' : ''}`}>${on ? '使用中' : has ? '使用' : `購買 ${cost} 金`}</button><small class="only">只改變外觀，不影響能力</small></section>`, 'veil facpage');
   },
@@ -55,6 +56,6 @@ if (window.G3) {
     G3.kit.bake(D, S.lamps);
   };
   /* 升級頁的鏡頭：物件要落在畫面上半部，下半部是選單 */
-  const TOUR = { room: [0, 60, 1740, -130], chair: [0, 40, 1180, -300], lamp: [0, 120, 1180, 90], sign: [0, 170, 1120, 20] };
+  const TOUR = { room: [0, 60, 1740, -130], chair: [0, 40, 1420, -300], lamp: [0, 120, 1380, 90], sign: [0, 170, 1320, 20] };
   G3.tourCam = function (t, eye, look) { const [, y, d, ly] = TOUR[this.tour], a = calm ? .18 : Math.sin(t * .7) * (this.tour === "chair" ? .24 : this.tour === "room" ? .04 : .14); eye.set(Math.sin(a) * d, y, Math.cos(a) * d); look.set(0, ly, 0); if (this.tour === "sign" || this.tour === "room") for (const k in this.gens) this.gens[k].visible = false; if (this.tour === "room") this.guests.forEach(m => m.visible = false); }; // 看招牌時武將先讓開
 }

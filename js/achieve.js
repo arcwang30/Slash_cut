@@ -61,7 +61,7 @@ const ACH_SRC = [
 ];
 const ACHS = ACH_SRC.flatMap(([cat, id, now, how, L]) => { STR.push(how); return L.map(([need, gold, ...name]) => { STR.push(name); return { id: id + need, cat, now, need, gold, name: name[0], how: how[0].replace('{0}', need) }; }); });
 STR.push(['成就', '実績', 'Achievements'], ['武將', '武将', 'Generals'], ['剪髮', 'カット', 'Cutting'], ['技巧', '技', 'Skill'], ['關卡', 'ステージ', 'Stages'], ['BOSS・搗亂', 'BOSS・妨害', 'Bosses'], ['收藏・其他', '収集・他', 'Other'],
-  ['已達成 {0}/{1}', '達成 {0}/{1}', 'Done {0}/{1}'], ['全部領取 +{0} 金', 'すべて受け取る +{0}金', 'Claim all +{0} G'], ['領取 {0} 金', '受取 {0}金', 'Claim {0} G'], ['已領取', '受取済み', 'Claimed'], ['獎勵 {0} 金', '報酬 {0}金', '{0} G'], ['達成成就', '実績達成', 'Achievements'], ['{0} 個（到軍寮領獎）', '{0}件（陣屋で受け取り）', '{0} (claim at HQ)']);
+  ['已達成 {0}/{1}', '達成 {0}/{1}', 'Done {0}/{1}'], ['全部領取 +{0} 金', 'すべて受け取る +{0}金', 'Claim all +{0} G'], ['領取 {0} 金', '受取 {0}金', 'Claim {0} G'], ['已領取', '受取済み', 'Claimed'], ['獎勵 {0} 金', '報酬 {0}金', '{0} G'], ['達成成就', '実績達成', 'Achievements'], ['{0} 個（到「成就」領獎）', '{0}件（「実績」で受け取り）', '{0} (claim in Achievements)']);
 
 const Ach = {
   tab: 0,
@@ -85,9 +85,9 @@ const Ach = {
   Object.assign(UI, {
     result(r) {
       if (r.mode !== 'tut' && !r.counted) { r.counted = true; const s = Stat.d; s.score = Math.max(s.score || 0, r.score); if (r.bossDown) Ach.add('boss'); if (r.win) { Ach.add('wins'); s.gens = s.gens || {}; s.gens[r.g.id] = (s.gens[r.g.id] || 0) + 1; } }
-      result.call(this, r); if (r.mode === 'tut') return; const L = Ach.check(), m = $('#menu .sum'); if (L.length && m) m.insertAdjacentHTML('beforeend', `<dt>達成成就</dt><dd>${L.length} 個（到軍寮領獎）</dd>`);
+      result.call(this, r); if (r.mode === 'tut') return; const L = Ach.check(), m = $('#menu .sum'); if (L.length && m) m.insertAdjacentHTML('beforeend', `<dt>達成成就</dt><dd>${L.length} 個（到「成就」領獎）</dd>`);
     },
-    hub() { hub.call(this); Ach.check(); const b = $('#menu [data-go=achieve]'); if (b && Ach.ready().length) b.insertAdjacentHTML('beforeend', '<em class="dot" data-raw></em>'); },
+    hub() { hub.call(this); if (Ach.check().length) { const n = $('#menu .navbar'); if (n) n.outerHTML = NavBar.html(this.at); } }, // 剛達成的成就要亮提示點
     photoSave() { if (Photo.file) snap(); photoSave.call(this); },
     photoShare() { if (Photo.file) snap(); return photoShare.call(this); },
     achieve(t) {
