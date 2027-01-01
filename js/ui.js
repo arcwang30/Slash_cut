@@ -104,7 +104,6 @@ addEventListener('DOMContentLoaded', () => {
   });
   $('#musou').addEventListener('click', () => { Game.musou(); $('#musou').blur(); });
   $('#pause').addEventListener('click', () => UI.pause());
-  $('#mute').addEventListener('click', e => { const on = Sound.toggle(); e.currentTarget.textContent = on ? '音' : '靜'; e.currentTarget.setAttribute('aria-pressed', !on); e.currentTarget.blur(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) UI.pause(); });
   UI.title();
 });

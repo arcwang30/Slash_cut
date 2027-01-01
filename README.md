@@ -62,7 +62,7 @@
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
 | `js/bosses.js` | 第 1～20 關 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
 | `js/pushcue.js` | 剪完後的提示「客人殘影」：合格印章、星星，客人左右晃、殘影與推的手勢 |
-| `js/blaze.js` | 無雙滿值「烈火燎原」：按鈕與無雙條燒起來。樣式樣板在 `tools/cue-studio.js`，提示手勢樣板在 `tools/hand-studio.js` |
+| `js/blaze.js` | 無雙滿值「烈火燎原」：按鈕與無雙條燒起來。樣式樣板在 `tools/cue-studio.js`，提示手勢樣板在 `tools/hand-studio.js`，暫停圖示樣板在 `tools/pause-studio.js` |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |

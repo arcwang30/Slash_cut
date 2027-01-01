@@ -45,15 +45,16 @@ const Tut = { must() { const d = Save.d; return !d.tut && !d.tutorial && !Object
   };
   const fit = (c, s, x, y, z, w, o) => { const v = Lang.tr(s); c.font = fontOf(z); Art.text(c, s, x, y, Math.min(z, z * w / c.measureText(v).width), o); };
   const hand = (c, x, y, k = 1) => { c.save(); c.globalAlpha *= k; Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); Art.glove(c, x, y, -.35, .85); c.restore(); };
+  /* 無雙按鈕是 HTML，疊在畫布上面，所以指著它的手也要用另一張疊在按鈕上的畫布 */
+  const point = on => { const v = document.getElementById('tuthand'); if (v.hidden !== on) return; v.hidden = !on; if (on && !v.inked) { v.inked = true; const k = v.getContext('2d'); k.scale(2, 2); Art.glove(k, 26, 46, -1.05, .85); } };
   Game.overlay = function (c, r) {
-    overlay.call(this, c, r); const q = r.q; if (!Tut.on(r) || !q || r.over || r.cut || r.musouT || r.state !== 'cut' && r.state !== 'enter') return; const L = lesson(q), t = this.t, k = (t * .8) % 1, cut = r.state === 'cut' && !this.stroke;
+    overlay.call(this, c, r); const q = r.q; point(!!q && Tut.on(r) && !r.ok && r.state === 'cut' && !r.over && !r.cut && !r.musouT && !r.paused && lesson(q).id === 'musou'); if (!Tut.on(r) || !q || r.over || r.cut || r.musouT || r.state !== 'cut' && r.state !== 'enter') return; const L = lesson(q), t = this.t, k = (t * .8) % 1, cut = r.state === 'cut' && !this.stroke;
     c.save(); c.translate(W / 2, 770 + OY); Art.tile(c, -258, -52, 516, 104, 'dark', { r: 18, b: 7 }); fit(c, L.text[0], 0, -14, 30, 464, { lw: 0, fill: '#ffd91f' }); fit(c, L.text[1], 0, 25, 25, 464, { lw: 0 });
     const n = `${q.les + 1}/${LESSONS.length} `, v = n + Lang.tr(L.name); c.font = fontOf(24); const w = c.measureText(v).width + 34; Art.tile(c, 240 - w, -88, w + 14, 48, 'red', { r: 14, b: 5, shadow: 0 }); Art.text(c, v, 247 - w / 2, -64, 24, { lw: 0 }); c.restore();
     if (L.id === 'cut') { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
-    if (!cut || calm && L.id !== 'musou') return; const a = calm ? 1 : Math.sin(k * Math.PI), h = this.headAt(q);
+    if (!cut || calm) return; const a = calm ? 1 : Math.sin(k * Math.PI), h = this.headAt(q);
     if (L.id === 'cut' || L.id === 'multi' && !r.ok) { const u = lerp(-2.75, -.4, k); hand(c, h.x + Math.cos(u) * 138, h.y + Math.sin(u) * 132, a); }
     if (L.id === 'item' && !r.ok && r.tutItem) hand(c, lerp(30, 150, k), 470 + OY, a);
-    if (L.id === 'musou' && !r.ok) hand(c, 62, H - 178 + Math.sin(t * 7) * 12);
     if (L.id === 'order') q.tufts.forEach(o => { if (o.keep && o.alive && o.sx != null) { Art.ell(c, o.sx, o.sy, 34 + Math.sin(t * 6) * 4, 34 + Math.sin(t * 6) * 4); c.strokeStyle = '#8dff9a'; c.lineWidth = 5; c.stroke(); } });
   };
 

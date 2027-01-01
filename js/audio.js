@@ -9,7 +9,6 @@ const Sound = {
       const n = this.ac.sampleRate, b = this.ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.noise = b;
     } catch (e) { this.ac = null; }
   },
-  toggle() { this.on = !this.on; if (this.master) this.master.gain.value = this.on ? .5 : 0; return this.on; },
   /* out = 音效與喊聲, music = 配樂。五段音量，第 4 段是原始音量，0 為靜音 */
   STEPS: [0, .2, .42, .68, 1, 1.35],
   apply() { if (!this.ac) return; const o = Save.d.opt; this.out.gain.value = this.STEPS[o.sfx]; this.music.gain.value = this.STEPS[o.bgm]; },

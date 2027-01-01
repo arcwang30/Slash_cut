@@ -107,7 +107,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 #rotate{background:var(--key),#082a28}#rotate b{color:var(--gold)}
 
 /* 遊戲中的按鈕 */
-#pause,#mute{top:84px;width:52px;height:48px;border:5px solid transparent;border-radius:13px;background:var(--jade) padding-box,var(--bz) border-box;color:#fffbe8}
+#pause{top:75px;right:12px;width:62px;height:62px;border:0;border-radius:50%;background:none}#pause svg{display:block;width:100%;height:100%}#pause:active svg{transform:scale(.92)}
 #musou{left:10px;bottom:42px;width:116px;height:116px;border:0;padding:0;background:var(--ring) center/100% 100% no-repeat,linear-gradient(#24443b,#0c211c);color:#9db3aa;font-size:33px;letter-spacing:0}
 #musou.ready{background:var(--ring) center/100% 100% no-repeat,radial-gradient(circle at 35% 30%,#fff1a0,#ff8a1c 48%,#b51c08);color:#fff;text-shadow:0 0 6px #5b1605,0 3px 0 #5b1605,2px 0 0 #5b1605,-2px 0 0 #5b1605;box-shadow:0 0 26px 8px rgba(255,120,20,.75);animation-name:throb3}[lang=en] #musou{font-size:19px}
 @keyframes throb3{from{transform:scale(1.13)}to{transform:scale(1.22)}}
