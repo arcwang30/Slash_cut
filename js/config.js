@@ -161,7 +161,7 @@ const PRANKS = {
 const TEXTURES = {
   curl: { from: 2, name: '捲髮',   tip: '在頭髮上畫圈，一次剪一片！', color: '#ffb3e0', hp: 3, turn: 5.2, cut: 7, reach: 60 },   // hp 直劃要幾刀、turn 轉多少弧度算一圈、cut 一圈剪幾撮、reach 圈外多遠也算
   oil:  { from: 5, name: '油頭',   tip: '慢慢劃才不會滑刀！',         color: '#9ff0ff', fast: 900, colors: ['#1d1a2b', '#3b1f14', '#14263f'] },   // fast 每秒超過幾 px 就滑刀
-  wire: { from: 8, name: '鋼絲頭', tip: '順著箭頭的方向剪！',         color: '#ffd91f', dot: .55, colors: ['#8fa3b8', '#b08d57', '#7d8794'] }     // dot 方向容許誤差 (1 = 完全一致)
+  wire: { from: 8, name: '鋼絲頭', tip: '敲 3 下，變軟再剪！',        color: '#ffd91f', knock: 3, soft: 5, near: 200, colors: ['#8fa3b8', '#b08d57', '#7d8794'] }   // knock 敲幾下變軟、soft 軟幾秒、near 離頭多近算敲到
 };
 const TEX_RATE = .45;      // 特殊髮質的比例
 /* 最後一刀：hit 幾秒後圓圈重疊、win 前後容許秒數、time 幾秒後恢復正常、slow 慢動作速度 */

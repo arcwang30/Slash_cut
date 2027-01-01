@@ -44,7 +44,7 @@ const Tut = { must() { const d = Save.d; return !d.tut && !d.tutorial && !Object
     update.call(this, dt);
   };
   const fit = (c, s, x, y, z, w, o) => { const v = Lang.tr(s); c.font = fontOf(z); Art.text(c, s, x, y, Math.min(z, z * w / c.measureText(v).width), o); };
-  const hand = (c, x, y, k = 1) => { c.save(); c.globalAlpha *= k; Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 44, 62, 56, 20); Art.ink(c, '#fff', 6); c.restore(); };
+  const hand = (c, x, y, k = 1) => { c.save(); c.globalAlpha *= k; Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); Art.glove(c, x, y, -.35, .85); c.restore(); };
   Game.overlay = function (c, r) {
     overlay.call(this, c, r); const q = r.q; if (!Tut.on(r) || !q || r.over || r.cut || r.musouT || r.state !== 'cut' && r.state !== 'enter') return; const L = lesson(q), t = this.t, k = (t * .8) % 1, cut = r.state === 'cut' && !this.stroke;
     c.save(); c.translate(W / 2, 770 + OY); Art.tile(c, -258, -52, 516, 104, 'dark', { r: 18, b: 7 }); fit(c, L.text[0], 0, -14, 30, 464, { lw: 0, fill: '#ffd91f' }); fit(c, L.text[1], 0, 25, 25, 464, { lw: 0 });

@@ -30,7 +30,7 @@
 | `js/bosses2.js` | 第 21～50 關 30 位 BOSS 的剪前剪後造型 |
 | `js/story2.js`、`story2-ja.js`、`story2-en.js` | 第 21～50 關劇情 (中日英，三份順序相同) |
 | `js/musou.js` | 十五位武將的專屬無雙。招式看武將的 `mu`，數值看 `MUSOU` |
-| `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
+| `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭「敲 3 下變軟再剪」）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
 | `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
 | `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
 | `js/facility.js` | 店面升級（理髮椅、燈籠、招牌）。價格與加成看 `FACILITY` |
@@ -62,7 +62,7 @@
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
 | `js/bosses.js` | 第 1～20 關 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
 | `js/pushcue.js` | 剪完後的提示「客人殘影」：合格印章、星星，客人左右晃、殘影與推的手勢 |
-| `js/blaze.js` | 無雙滿值「烈火燎原」：按鈕與無雙條燒起來。樣式樣板在 `tools/cue-studio.js` |
+| `js/blaze.js` | 無雙滿值「烈火燎原」：按鈕與無雙條燒起來。樣式樣板在 `tools/cue-studio.js`，提示手勢樣板在 `tools/hand-studio.js` |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |

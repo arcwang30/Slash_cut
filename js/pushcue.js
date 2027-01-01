@@ -22,7 +22,7 @@
     [-1, 1].forEach(s => { const on = calm ? 1 : clamp(.4 + s * w * .9, .3, 1), z = (1 + late * .15) * (.9 + on * .15); c.save(); c.globalAlpha = u * on; c.translate(W / 2 + s * (205 + on * 10), mid); c.scale(s * z, z); c.lineCap = c.lineJoin = 'round'; const a = () => { c.beginPath(); c.moveTo(-62, 30); c.quadraticCurveTo(-10, -34, 42, -2); c.moveTo(14, -32); c.lineTo(44, -1); c.lineTo(8, 20); c.stroke(); }; c.strokeStyle = INK; c.lineWidth = 20; a(); c.strokeStyle = bad ? '#ff8a7e' : on > .7 ? '#ffe45c' : '#fff'; c.lineWidth = 10; a(); c.restore(); });
     // 3. 推的手勢 + 沒有底框的字
     const ty = Math.min(868 + OY, H - (r.hot ? 232 : 152)), pop = u < 1 ? 1.5 - u * .5 : 1 + Math.max(0, beat) * (.03 + late * .05); Art.se(c, bad ? '客訴！先推走客人' : '推他一把！', W / 2, ty, 40, { fill: bad ? '#ff9a8e' : '#fff', stroke: '#2c1e0d', lw: 12, w: 470, scale: pop });
-    c.translate(W / 2 + w * 118, Math.max(ty - 158, 604 + OY)); c.rotate(w * .3); c.scale(1.05, 1.05); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 42, 62, 54, 20); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-9, 30, 18, 24, 6); c.fillStyle = '#fff'; c.fill(); c.restore();
+    Art.glove(c, W / 2 + w * 118, Math.max(ty - 168, 604 + OY), w * .3, .9); c.restore();
     if (st > 1.8 + (r.cueN || 0) * 1.6 && !bad) { r.cueN = (r.cueN || 0) + 1; Sound.tone(988, .12, 'triangle', .1, 1318); } // 等太久時輕聲提醒
   };
   // 4. 訂單卡蓋上「合格」

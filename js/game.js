@@ -254,7 +254,7 @@ const Game = {
     const x = lerp(150, 390, k), y = 435 - Math.sin(k * 3) * 50 + OY;
     Art.tip(c, '劃掉頭髮，別碰到臉！', 'dark'); c.save();
     { c.setLineDash([12, 12]); Art.ell(c, W / 2, SEAT.y + 32 * SEAT.s + OY, FACE.rx * SEAT.s + 6, FACE.ry * SEAT.s + 6); c.strokeStyle = '#ff3b30'; c.lineWidth = 6; c.stroke(); c.setLineDash([]); }
-    c.globalAlpha = Math.sin(k * Math.PI); Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); c.translate(x, y); c.rotate(-.35); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 44, 62, 56, 20); Art.ink(c, '#fff', 6); c.restore();
+    c.globalAlpha = Math.sin(k * Math.PI); Art.ell(c, x, y, 26, 26); c.fillStyle = 'rgba(255,47,125,.6)'; c.fill(); Art.glove(c, x, y, -.35, .85); c.restore();
   },
   drawHud(c, r) { // 上方青銅板：積分、銅鏡裡的時間、生命；下方無雙玉管與來客
     const low = r.time < 10 && !r.over, mirror = W / 2, grad = (y, h, L) => { const g = c.createLinearGradient(0, y, 0, y + h); L.forEach((f, i) => g.addColorStop([0, .35, 1][i], f)); return g; };

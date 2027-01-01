@@ -39,6 +39,15 @@ const Art = {
   fret(c, x, y, w) { this.stamp(c, 'fret' + w, x, y, w, 20, k => { k.fillStyle = '#b98a47'; k.fillRect(0, 0, w, 20); k.strokeStyle = '#2c1e0d'; k.lineWidth = 3; for (let i = 0; i * 28 < w; i++) { const a = i * 28 + 2; k.beginPath(); k.moveTo(a, 17); k.lineTo(a, 4); k.lineTo(a + 23, 4); k.lineTo(a + 23, 15); k.lineTo(a + 8, 15); k.lineTo(a + 8, 9); k.lineTo(a + 17, 9); k.stroke(); } k.fillStyle = '#2c1e0d'; k.fillRect(0, 0, w, 2); k.fillRect(0, 18, w, 2); }); },
   ring(c, x, y, d) { this.stamp(c, 'ring' + d, x - d / 2, y - d / 2, d, d, k => { k.translate(d / 2, d / 2); k.scale(d / 400, d / 400); const o = (R, s, w, dash) => { k.beginPath(); k.arc(0, 0, R, 0, TAU); k.setLineDash(dash || []); k.strokeStyle = s; k.lineWidth = w; k.stroke(); }, g = k.createLinearGradient(-200, -200, 200, 200); [[0, '#f7e2ac'], [.35, '#9c6c33'], [.6, '#5b3d1c'], [1, '#d9ab62']].forEach(s => g.addColorStop(...s)); o(178, g, 42); o(178, '#2c1e0d', 16, [14, 9, 4, 9]); o(197, '#2c1e0d', 5); o(156, '#7fe0c0', 6); }); },
   se(c, s, x, y, size, o = {}) { SERIF = true; const v = Lang.tr(s); c.font = fontOf(size); this.text(c, s, x, y, o.w ? Math.min(size, size * o.w / c.measureText(v).width) : size, o); SERIF = false; }, // 明體，o.w = 最大寬度
+  /* 提示手勢「理髮師白手套」。(x, y) = 指尖，a = 傾斜，z = 大小。樣板在 tools/hand-studio.js */
+  glove(c, x, y, a = 0, z = 1) {
+    const g = (y0, y1, p, q) => { const v = c.createLinearGradient(-30, y0, 30, y1); v.addColorStop(0, p); v.addColorStop(1, q); return v; }, line = (w, s) => { c.lineWidth = w; c.strokeStyle = s; c.stroke(); };
+    c.save(); c.translate(x, y); c.rotate(a); c.scale(z, z); c.lineCap = c.lineJoin = 'round';
+    c.beginPath(); c.roundRect(-36, 116, 96, 42, 14); this.ink(c, g(116, 158, '#3fc39a', '#0f6a52'), 6); c.beginPath(); c.roundRect(-42, 108, 108, 20, 10); this.ink(c, g(108, 128, '#ffe9a0', '#d99a28'), 5); this.ell(c, 12, 142, 8, 8); this.ink(c, '#ffd95a', 4);
+    const f = g(0, 110, '#ffffff', '#dbe6f5'); c.beginPath(); c.moveTo(-22, 62); c.bezierCurveTo(-46, 46, -62, 52, -58, 68); c.bezierCurveTo(-54, 82, -36, 88, -24, 104); c.lineTo(0, 100); c.closePath(); this.ink(c, f, 6);
+    c.beginPath(); c.moveTo(-26, 62); c.lineTo(-19, 12); c.bezierCurveTo(-18, -8, 17, -8, 18, 12); c.lineTo(19, 46); c.bezierCurveTo(30, 36, 44, 42, 44, 54); c.bezierCurveTo(56, 48, 67, 56, 65, 70); c.lineTo(62, 92); c.bezierCurveTo(60, 116, 44, 126, 14, 126); c.bezierCurveTo(-12, 126, -28, 112, -28, 92); c.closePath(); this.ink(c, f, 6);
+    c.beginPath(); c.moveTo(19, 46); c.lineTo(20, 74); c.moveTo(44, 54); c.lineTo(43, 78); line(5, '#8fa0b8'); c.beginPath(); c.moveTo(0, 88); c.lineTo(0, 104); c.moveTo(18, 90); c.lineTo(18, 106); c.moveTo(36, 88); c.lineTo(36, 103); line(4, '#aebbd0'); c.beginPath(); c.moveTo(-10, 16); c.lineTo(-13, 46); line(6, '#fff'); c.restore();
+  },
   tip(c, s, kind) { this.tile(c, 134, H - 128, 392, 66, kind); this.se(c, s, 330, H - 94, 28, { lw: 0, fill: '#fff4dc', w: 356 }); },
 
   /* ---------- 頭髮 ---------- */
