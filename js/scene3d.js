@@ -258,7 +258,7 @@
   /* ---------- 模型鑑賞 ---------- */
   UI.viewer = id => {
     const v = G3.viewer = G3.viewer || { yaw: 0, act: "idle", t: 0 }; v.idle = 0; if (id && v.id && id !== v.id) v.yaw = 0; v.id = id && gen(id) ? id : v.id || Save.d.general; const g = gen(v.id);
-    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><div class="acts">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" aria-pressed="${v.act === k}" data-go="act:${k}">${n}</button>`).join("")}</div>`, "veil");
+    UI.show(`${UI.head(g.name + "・" + g.tool, "leave")}<section id="spin" aria-label="左右拖曳旋轉模型" style="flex:1;touch-action:none;cursor:grab"></section><p class="kv mutip"><b class="m">無雙</b><span>${g.mu.name}</span><small>${g.mu.desc}</small></p><div class="acts">${[["idle", "待機"], ["slash", "揮剪"], ["happy", "歡呼"], ["scared", "驚嚇"]].map(([k, n]) => `<button class="btn ${v.act === k ? "" : "blue"}" aria-pressed="${v.act === k}" data-go="act:${k}">${n}</button>`).join("")}</div>`, "veil");
     const s = document.getElementById("spin"); s.onpointerdown = e => { v.drag = { x: e.clientX, y: v.yaw }; s.setPointerCapture(e.pointerId); }; s.onpointermove = e => { if (v.drag) v.yaw = v.drag.y + (e.clientX - v.drag.x) * .012; }; s.onpointerup = s.onpointercancel = () => v.drag = null;
   };
   { const { title } = UI; UI.title = function () { G3.demo = G3.demoBits = null; (G3.debris || []).forEach(d => d.life = 0); title.call(this); }; } // 每次進標題都換髮型
@@ -266,7 +266,6 @@
   UI.act = k => { G3.viewer.act = k; G3.viewer.t = 0; UI.viewer(); };
   UI.reload = () => location.reload();
   UI.leave = () => { const back = G3.viewer && G3.viewer.from; G3.viewer = null; back ? UI[back]() : UI.hub(); };
-  const hub = UI.hub; UI.hub = function () { hub.call(this); const h = $("#menu .hero"), n = $("#menu .grid"); if (h && n) { n.insertAdjacentHTML("beforeend", "<button class=\"btn yellow wide\" data-go=\"credit:hub\">CREDIT</button>"); } };
 
   Game.onHand = (h, x, y) => { // 整隻手掌加前臂都算
     if (Math.hypot(x - h.x, y - h.y) < h.r) return true; const dx = h.ex - h.x, dy = h.ey - h.y, u = clamp(((x - h.x) * dx + (y - h.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - h.x - dx * u, y - h.y - dy * u) < h.er;

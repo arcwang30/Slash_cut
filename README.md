@@ -33,6 +33,7 @@
 | `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭「敲 3 下變軟再剪」）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
 | `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
 | `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
+| `js/navbar.js` | 底部導覽列（軍寮、武將、商店、圖鑑、排行），下一層頁面的第一格改成「返回」 |
 | `js/facility.js` | 店面佈置（房間、理髮椅、燈籠、招牌），只改外觀、單獨購買。款式與價格看 `FACILITY` |
 | `js/rooms.js` | 五種房間的 3D 造型。總覽圖用 `tools/room-studio.js` 產生 |
 | `js/decor.js` | 裝飾道具（工具外觀、刀光飛髮、圍布椅子）。清單與價格看 `DECOR`，只改外觀 |

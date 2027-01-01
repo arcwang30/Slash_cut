@@ -164,7 +164,7 @@ window.Decor3D = Z => {
     decorBuy(id) { const d = Save.d, D = Decor.d, x = DECOR[id]; if (D.own.includes(id) || d.coins < x.cost) return this.decor(id); d.coins -= x.cost; D.own.push(id); D[x.slot] = id; Save.write(); Sound.win(); this.decor(id); $('.fac').classList.add('pop'); },
     decorUse(id) { const D = Decor.d, x = DECOR[id]; D[x.slot] = D[x.slot] === id ? '' : id; Save.write(); this.decor(id); }
   });
-  UI.hub = function () { if (Decor.tryon) { Decor.tryon = null; } fresh(); hub.call(this); const b = $('#menu .grid [data-go=shop]'); if (b && !Save.d.decoSeen) b.insertAdjacentHTML('beforeend', '<em class="dot" data-raw></em>'); };
+  UI.hub = function () { if (Decor.tryon) { Decor.tryon = null; } fresh(); hub.call(this); };
   UI.title = function () { Decor.tryon = null; title.call(this); };
 }
 /* 試看時的鏡頭：武將和客人放在畫面上半部；看工具時客人先讓開 */

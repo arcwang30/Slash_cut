@@ -40,8 +40,7 @@ Object.assign(UI, {
     const next = () => { const v = L.find(v => !v.hasAttribute('width') && v.isConnected); if (!v) return; draw(v); this.styleT = setTimeout(next, 16); }; next();
   }
 });
-{ const { show, hub, result } = UI;
+{ const { show, result } = UI;
   UI.show = function (h, c) { show.call(this, h, c); this.paintStyles(); };
-  UI.hub = function () { hub.call(this); const v = $('#menu [data-go^=credit]'); if (!v) return; v.classList.remove('wide'); v.insertAdjacentHTML('beforebegin', `<button class="btn yellow" data-go="album">髮型圖鑑${Save.d.albumNew.length ? '<em class="dot" data-raw></em>' : ''}</button>`); };
   UI.result = function (r) { result.call(this, r); if (r.newStyles) $('#menu .sum').insertAdjacentHTML('beforeend', `<dt>新髮型</dt><dd>${r.newStyles.length} 款（+${r.styleGold} 金）</dd>`); };
 }

@@ -18,7 +18,7 @@ const UI = {
   /* 內容放不下時，只讓頁首與頁籤以外的部分捲動；iPhone 拉過頭時頁首才不會跟著跑 */
   fold() {
     const m = $('#menu'), bar = m.firstElementChild; if (!bar || !bar.matches('.bar') || m.querySelector(':scope>.pane') || m.scrollHeight <= m.clientHeight + 1) return;
-    const L = [...m.children].filter(e => !e.matches('.bar,.natabs,.achtabs,.shoptabs,.prog,.modal')), p = document.createElement('div'); p.className = 'pane'; L[0].before(p); p.append(...L); p.scrollTop = this.foldY;
+    const L = [...m.children].filter(e => !e.matches('.bar,.natabs,.achtabs,.shoptabs,.prog,.modal,.dock,.navbar,[data-go=play],[data-go=teach]')), p = document.createElement('div'); p.className = 'pane'; L[0].before(p); p.append(...L); p.scrollTop = this.foldY;
   },
   scroller() { return $('#menu>.pane') || $('#menu'); },
   paint(m) {
@@ -27,20 +27,20 @@ const UI = {
     m.querySelectorAll('canvas[data-item]').forEach(v => { v.width = v.height = 112; const c = v.getContext('2d'); c.translate(54, 58); c.scale(1.25, 1.25); Art.drawItem(c, v.dataset.item); });
   },
   hide() { $('#menu').hidden = true; $('#menu').innerHTML = ''; },
-  head(t, back) { return `<header class="bar">${back ? `<button class="back" data-go="${back}" aria-label="返回">◀</button>` : ''}<h1>${t}</h1><span class="coin" aria-label="金幣 ${Save.d.coins}"><b>金</b>${Save.d.coins}</span></header>`; },
+  head(t, back) { this.at = [t, back]; return `<header class="bar"><h1>${t}</h1><span class="coin" aria-label="金幣 ${Save.d.coins}"><b>金</b>${Save.d.coins}</span></header>`; },
 
   title() { Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); this.show(`<div class="titlebtns"><button class="btn big" data-go="${Save.d.general ? 'hub' : 'nation'}">開始理髮</button><p>戰國搞笑斬擊理髮遊戲</p></div>`, 'title'); },
   nation() {
     this.show(`${this.head('選擇所屬國', 'title')}<div class="nations">${Object.entries(NATIONS).map(([k, n]) => `<button class="nation" style="--n:${n.color};--nd:${n.dark}" data-go="general:${k}"><span class="kanji" data-raw>${n.name}</span><span class="motto">${n.motto}<small>${GENERALS.filter(g => g.nation === k).map(g => g.name).join('・')}</small></span></button>`).join('')}</div>`);
   },
-  card(g, btn, look) { const n = NATIONS[g.nation]; return `<article class="card" style="--n:${n.color}">${look ? `<button class="look" data-go="look:${g.id}" aria-label="看 3D 模型"><canvas data-gen="${g.id}" aria-hidden="true"></canvas><i aria-hidden="true">3D</i></button>` : `<canvas data-gen="${g.id}" aria-hidden="true"></canvas>`}<div><h2>${g.name}<em>${n.name}</em></h2><p class="tool">${g.tool}</p><p>${g.perkText}</p><p class="mu"><b>${g.mu.name}</b><span>${g.mu.desc}</span></p>${btn}</div></article>`; },
+  card(g, btn) { const n = NATIONS[g.nation]; return `<article class="card" style="--n:${n.color}"><canvas data-gen="${g.id}" aria-hidden="true"></canvas><div><h2>${g.name}<em>${n.name}</em></h2><p class="tool">${g.tool}</p><p>${g.perkText}</p><p class="mu"><b>${g.mu.name}</b><span>${g.mu.desc}</span></p>${btn}</div></article>`; },
   general(k) { this.show(`${this.head('選擇武將', 'nation')}<div class="list">${GENERALS.filter(g => g.nation === k).map(g => this.card(g, `<button class="btn" data-go="pick:${g.id}">就決定是你</button>`)).join('')}</div>`); },
   pick(id) { const d = Save.d; d.general = id; d.nation = gen(id).nation; if (!d.owned.includes(id)) d.owned.push(id); Save.write(); this.hub(); },
 
   hub() {
     Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id;
     this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="按住左右滑動可旋轉武將"></section>
-    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="achieve">成就</button><button class="btn blue" data-go="roster:all">武將整備</button><button class="btn yellow" data-go="shop">冒險商店</button><button class="btn yellow" data-go="rank">排行榜</button></nav>`); this.hero(0);
+    <nav class="grid"><button class="btn big wide" data-go="map">劇情模式</button><button class="btn blue" data-go="achieve">成就</button><button class="btn blue" data-go="facility">店面佈置</button><div class="minor"><button data-go="settings:hub">設定</button><button data-go="credit:hub">CREDIT</button><button data-go="title">標題</button></div></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
   /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人並立刻出戰。只列出已擁有的武將，只有一位時不顯示箭頭；招募在「武將整備」 */
@@ -77,10 +77,15 @@ const UI = {
   },
   play() { const k = this.cur, s = this.stage(k); for (const i in this.gear) if (this.gear[i]) Save.d.inv[i]--; Save.write(); this.hide(); Game.start(s, s.mode ? -1 : +k, gen(Save.d.general), this.gear); this.gear = {}; },
 
-  /* 武將整備：依國籍分頁，點頭像看 3D 模型。出戰、招募或看完模型回來時，留在原本的分頁與捲動位置 */
+  /* 武將整備：上面是名冊 (依國籍分頁)，點頭像後下方顯示能力、無雙與出戰；3D 鈕看模型。出戰、招募或看完模型回來時，留在原本的分頁、武將與捲動位置 */
   roster(tab) {
-    const d = Save.d, T = [['all', '全部'], ...Object.entries(NATIONS).map(([k, n]) => [k, n.name])], old = $('#menu .natabs') ? this.scroller().scrollTop : this.rosterY || 0, keep = tab == null; if (tab) this.rosterTab = tab; const cur = this.rosterTab || 'all', of = k => GENERALS.filter(g => k === 'all' || g.nation === k); this.rosterY = 0;
-    this.show(`${this.head('武將整備', 'hub')}<div class="natabs">${T.map(([k, n]) => `<button class="btn" style="--t:${k === 'all' ? '#7b4bb3' : NATIONS[k].color}" aria-pressed="${k === cur}" data-go="roster:${k}"><span>${n}</span><small data-raw>${of(k).filter(g => d.owned.includes(g.id)).length}/${of(k).length}</small></button>`).join('')}</div><div class="list">${of(cur).map(g => this.card(g, d.general === g.id ? '<span class="tag">出戰中</span>' : d.owned.includes(g.id) ? `<button class="btn" data-go="use:${g.id}">出戰</button>` : `<button class="btn yellow" data-go="hire:${g.id}" ${d.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`, true)).join('')}</div>`); if (keep) this.scroller().scrollTop = old;
+    const d = Save.d, T = [['all', '全部'], ...Object.entries(NATIONS).map(([k, n]) => [k, n.name])], old = $('#menu .natabs') ? this.scroller().scrollTop : this.rosterY || 0, keep = tab == null; if (tab) this.rosterTab = tab; const cur = this.rosterTab || 'all', of = k => GENERALS.filter(g => k === 'all' || g.nation === k); this.rosterY = 0; if (tab === 'all' || !this.rosterSel) this.rosterSel = d.general; if (!of(cur).some(g => g.id === this.rosterSel)) this.rosterSel = (of(cur).find(g => g.id === d.general) || of(cur)[0]).id;
+    this.show(`${this.head('武將整備', 'hub')}<div class="natabs">${T.map(([k, n]) => `<button class="btn" style="--t:${k === 'all' ? '#7b4bb3' : NATIONS[k].color}" aria-pressed="${k === cur}" data-go="roster:${k}"><span>${n}</span><small data-raw>${of(k).filter(g => d.owned.includes(g.id)).length}/${of(k).length}</small></button>`).join('')}</div><div class="book">${of(cur).map(g => `<button class="${d.owned.includes(g.id) ? '' : 'no'}" style="--n:${NATIONS[g.nation].color}" aria-pressed="${g.id === this.rosterSel}" data-go="face:${g.id}"><canvas data-gen="${g.id}" aria-hidden="true"></canvas>${d.general === g.id ? '<i class="now">出戰中</i>' : d.owned.includes(g.id) ? '' : `<i>${CFG.unlockCost} 金</i>`}<b>${g.name}</b></button>`).join('')}</div><section class="dock" aria-live="polite"></section>`); this.dock(); if (keep) this.scroller().scrollTop = old;
+  },
+  face(id) { this.rosterSel = id; document.querySelectorAll('#menu .book button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === 'face:' + id)); this.dock(); },
+  dock() { // 選到的武將
+    const d = Save.d, g = gen(this.rosterSel), x = $('#menu .dock'); x.style.setProperty('--n', NATIONS[g.nation].color);
+    x.innerHTML = `<button class="look" data-go="look:${g.id}" aria-label="看 3D 模型"><canvas data-gen="${g.id}" aria-hidden="true"></canvas><i aria-hidden="true">3D</i></button><div><h2><span>${g.name}</span><small>${g.tool}</small></h2><p class="kv"><b>能力</b><span>${g.perkText}</span></p><p class="kv"><b class="m">無雙</b><span>${g.mu.name}</span></p></div>${d.general === g.id ? '<button class="btn blue" disabled>出戰中</button>' : d.owned.includes(g.id) ? `<button class="btn" data-go="use:${g.id}">出戰</button>` : `<button class="btn blue" data-go="hire:${g.id}" ${d.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`}`; this.paint(x);
   },
   look(id) { this.rosterY = this.scroller().scrollTop; G3.viewer = null; this.viewer(id); G3.viewer.from = 'roster'; },
   use(id) { Save.d.general = id; Save.write(); this.roster(); },

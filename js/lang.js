@@ -4,7 +4,7 @@ const LANGS = [{ id: 'zh', name: '中文', html: 'zh-Hant' }, { id: 'ja', name: 
 const STR = [
   // 標題與主選單
   ['亂剪無雙', '散髪無双', 'Barber Warlords'], ['開始理髮', '散髪スタート', 'START'], ['戰國搞笑斬擊理髮遊戲', '三国爆笑・斬撃散髪ゲーム', 'A comedy barber-slashing game'],
-  ['安裝 App', 'インストール', 'Install'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'],
+  ['安裝 App', 'インストール', 'Install'], ['設定', '設定', 'Settings'], ['返回', '戻る', 'Back'], ['軍寮', '陣屋', 'HQ'], ['商店', 'ショップ', 'Shop'], ['圖鑑', '図鑑', 'Album'], ['排行', '順位', 'Ranks'], ['標題', 'タイトル', 'Title'], ['能力', '能力', 'Skill'],
   ['畫面中斷了', '画面が中断されました', 'Display Interrupted'], ['手機的顯示記憶體不足。重新載入就能繼續，已存檔的進度都會保留。', '画面用メモリが不足しました。再読み込みすると続けられます。保存済みの進行は消えません。', 'Your phone ran low on graphics memory. Reload to continue. Saved progress is kept.'], ['重新載入', '再読み込み', 'Reload'],
   ['安裝到主畫面', 'ホーム画面に追加', 'Add to Home Screen'], ['1. 點瀏覽器的「分享」按鈕', '1.「共有」ボタンをタップ', '1. Tap the Share button'], ['2. 選「加入主畫面」', '2.「ホーム画面に追加」を選ぶ', '2. Choose "Add to Home Screen"'], ['3. 點「加入」', '3.「追加」をタップ', '3. Tap "Add"'], ['知道了', 'わかった', 'Got it'],
   ['武將軍寮', '武将の陣屋', 'Headquarters'], ['劇情模式', 'ストーリー', 'Story'], ['挑戰任務', 'チャレンジ', 'Challenges'], ['武將整備', '武将', 'Generals'], ['冒險商店', 'ショップ', 'Item Shop'], ['排行榜', 'ランキング', 'Ranking'], ['3D 模型鑑賞', '3Dモデル鑑賞', '3D Model Viewer'],

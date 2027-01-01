@@ -31,8 +31,7 @@ Object.assign(UI, {
   }
 });
 
-/* 軍寮、暫停畫面加上入口 */
-{ const hub = UI.hub, pause = UI.pause;
-  UI.hub = function () { hub.call(this); const n = $('#menu .grid'); if (n) n.insertAdjacentHTML('beforeend', '<button class="btn yellow" data-go="settings:hub">設定</button><button class="btn yellow" data-go="facility">店面佈置</button>'); };
+/* 暫停畫面加上入口 */
+{ const pause = UI.pause;
   UI.pause = function () { pause.call(this); const b = $('#menu .modal [data-go=hub]'); if (b && !$('#menu .modal [data-go=settings]')) b.insertAdjacentHTML('beforebegin', '<button class="btn blue" data-go="settings">設定</button>'); };
 }
