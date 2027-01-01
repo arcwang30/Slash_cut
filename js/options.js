@@ -12,7 +12,7 @@ Object.assign(UI, {
     <article class="opt"><h2>畫面</h2><div class="langs two">${[['quality', '畫質'], ['perf', '效能']].map(([k, n]) => `<button class="btn ${k === (o.gfx || 'quality') ? '' : 'yellow'}" aria-pressed="${k === (o.gfx || 'quality')}" data-go="gfx:${k}">${n}</button>`).join('')}</div><p>${o.eco ? '省電模式開啟中，以每秒 30 幀為準。' : o.gfx === 'perf' ? '降低畫質，優先維持每秒 60 幀。' : '畫面最細緻，手機跑不順時會自動調降。'}</p></article>
     <article class="opt row"><div><h2>省電模式</h2><p>降為每秒 30 幀並簡化畫質，手機較省電、不易發燙。</p></div><button class="switch ${o.eco ? 'on' : ''}" role="switch" aria-checked="${!!o.eco}" aria-label="省電模式" data-go="eco"><i></i><span>${o.eco ? '開' : '關'}</span></button></article>`, 'opts');
   },
-  redo(go) { const y = $('#menu').scrollTop; this.settings(); $('#menu').scrollTop = y; const b = $(`#menu [data-go="${go}"]`); if (b) b.focus({ preventScroll: true }); },
+  redo(go) { const y = this.scroller().scrollTop; this.settings(); this.scroller().scrollTop = this.foldY = y; const b = $(`#menu [data-go="${go}"]`); if (b) b.focus({ preventScroll: true }); },
   lang(id) { Save.d.opt.lang = id; Save.write(); Lang.set(id); this.redo('lang:' + id); },
   vol(a) { const o = Save.d.opt, k = a.slice(0, 3), x = a[3]; o[k] = clamp(x === '-' ? o[k] - 1 : x === '+' ? o[k] + 1 : +x, 0, 5); Save.write(); Sound.apply(); if (k === 'bgm') Sound.sample(); else Sound.ok(); this.redo('vol:' + a); },
   gfx(k) { const o = Save.d.opt; o.gfx = k; if (k === 'perf') o.eco = false; Save.write(); G3.low = G3.pn = G3.ps = 0; Game.resize(); this.redo('gfx:' + k); }, // 效能要 60fps，和省電的 30fps 不能同時用

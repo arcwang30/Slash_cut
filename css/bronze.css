@@ -26,6 +26,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .adbtn{background:linear-gradient(180deg,#ffe9a8,#d9a02b 24%,#9a6a10 66%,#c08a1f) padding-box,var(--bz) border-box}
 .link{color:var(--mint)}
 :is(.natabs,.achtabs,.tabs,.shoptabs,.langs) .btn{border-width:5px;border-radius:13px;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.menu,.pane,.titles{overscroll-behavior:none}
+.menu:has(>.pane){overflow:hidden;padding-bottom:0}.pane{flex:1;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;gap:inherit;margin:-20px -24px 0;padding:20px 24px 32px}
 .natabs{top:100px;z-index:2;background:linear-gradient(#0f4a3f 84%,transparent);margin:-20px -24px -8px;padding:14px 22px 16px}
 .albumpage .prog{position:sticky;top:100px;z-index:2;margin:-14px -24px -8px;padding:12px 24px 18px;background:linear-gradient(#0f4a3f 76%,transparent)}
 /* 國籍頁籤：蜀綠、魏藍、吳紅、全部紫 (--t)。沒選的壓暗，選中的全亮加金框 */

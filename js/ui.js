@@ -12,9 +12,15 @@ const starRow = n => '<span class="stars" role="img" aria-label="' + n + ' 顆�
 const UI = {
   gear: {},
   show(html, cls = '') {
-    const m = $('#menu'); m.className = 'menu ' + cls; m.innerHTML = html; m.hidden = false; m.scrollTop = 0;
-    this.paint(m);
+    const m = $('#menu'); m.className = 'menu ' + cls; m.innerHTML = html; m.hidden = false; m.scrollTop = this.foldY = 0;
+    this.fold(); clearTimeout(this.foldT); this.foldT = setTimeout(() => this.fold(), 50); this.paint(m); // 翻譯或後補的內容會讓頁面變長，稍後再檢查一次
   },
+  /* 內容放不下時，只讓頁首與頁籤以外的部分捲動；iPhone 拉過頭時頁首才不會跟著跑 */
+  fold() {
+    const m = $('#menu'), bar = m.firstElementChild; if (!bar || !bar.matches('.bar') || m.querySelector(':scope>.pane') || m.scrollHeight <= m.clientHeight + 1) return;
+    const L = [...m.children].filter(e => !e.matches('.bar,.natabs,.achtabs,.shoptabs,.prog,.modal')), p = document.createElement('div'); p.className = 'pane'; L[0].before(p); p.append(...L); p.scrollTop = this.foldY;
+  },
+  scroller() { return $('#menu>.pane') || $('#menu'); },
   paint(m) {
     const L = [...m.querySelectorAll('canvas[data-gen]')], one = v => { if (v.dataset.fit) return v.dataset.wait = G3.hero.paint(v, gen(v.dataset.gen)) ? '' : '1'; v.width = v.height = 320; const c = v.getContext('2d'); c.translate(160, 172); c.scale(.82, .82); Art.drawGeneral(c, gen(v.dataset.gen), { t: .8, swing: 1, dir: 1, expr: v.dataset.expr || 'cool' }); }; L.splice(0, 3).forEach(one);
     const next = () => { const v = L.shift(); if (v && v.isConnected) { one(v); setTimeout(next, 16); } }; setTimeout(next, 60); // 頭像多時一張一張畫，畫面才不會卡住
@@ -73,10 +79,10 @@ const UI = {
 
   /* 武將整備：依國籍分頁，點頭像看 3D 模型。出戰、招募或看完模型回來時，留在原本的分頁與捲動位置 */
   roster(tab) {
-    const d = Save.d, T = [['all', '全部'], ...Object.entries(NATIONS).map(([k, n]) => [k, n.name])], old = $('#menu .natabs') ? $('#menu').scrollTop : this.rosterY || 0, keep = tab == null; if (tab) this.rosterTab = tab; const cur = this.rosterTab || 'all', of = k => GENERALS.filter(g => k === 'all' || g.nation === k); this.rosterY = 0;
-    this.show(`${this.head('武將整備', 'hub')}<div class="natabs">${T.map(([k, n]) => `<button class="btn" style="--t:${k === 'all' ? '#7b4bb3' : NATIONS[k].color}" aria-pressed="${k === cur}" data-go="roster:${k}"><span>${n}</span><small data-raw>${of(k).filter(g => d.owned.includes(g.id)).length}/${of(k).length}</small></button>`).join('')}</div><div class="list">${of(cur).map(g => this.card(g, d.general === g.id ? '<span class="tag">出戰中</span>' : d.owned.includes(g.id) ? `<button class="btn" data-go="use:${g.id}">出戰</button>` : `<button class="btn yellow" data-go="hire:${g.id}" ${d.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`, true)).join('')}</div>`); if (keep) $('#menu').scrollTop = old;
+    const d = Save.d, T = [['all', '全部'], ...Object.entries(NATIONS).map(([k, n]) => [k, n.name])], old = $('#menu .natabs') ? this.scroller().scrollTop : this.rosterY || 0, keep = tab == null; if (tab) this.rosterTab = tab; const cur = this.rosterTab || 'all', of = k => GENERALS.filter(g => k === 'all' || g.nation === k); this.rosterY = 0;
+    this.show(`${this.head('武將整備', 'hub')}<div class="natabs">${T.map(([k, n]) => `<button class="btn" style="--t:${k === 'all' ? '#7b4bb3' : NATIONS[k].color}" aria-pressed="${k === cur}" data-go="roster:${k}"><span>${n}</span><small data-raw>${of(k).filter(g => d.owned.includes(g.id)).length}/${of(k).length}</small></button>`).join('')}</div><div class="list">${of(cur).map(g => this.card(g, d.general === g.id ? '<span class="tag">出戰中</span>' : d.owned.includes(g.id) ? `<button class="btn" data-go="use:${g.id}">出戰</button>` : `<button class="btn yellow" data-go="hire:${g.id}" ${d.coins < CFG.unlockCost ? 'disabled' : ''}>招募 ${CFG.unlockCost} 金</button>`, true)).join('')}</div>`); if (keep) this.scroller().scrollTop = old;
   },
-  look(id) { this.rosterY = $('#menu').scrollTop; G3.viewer = null; this.viewer(id); G3.viewer.from = 'roster'; },
+  look(id) { this.rosterY = this.scroller().scrollTop; G3.viewer = null; this.viewer(id); G3.viewer.from = 'roster'; },
   use(id) { Save.d.general = id; Save.write(); this.roster(); },
   hire(id) { const d = Save.d; if (d.coins >= CFG.unlockCost && !d.owned.includes(id)) { d.coins -= CFG.unlockCost; d.owned.push(id); Save.write(); Sound.item(); } this.roster(); },
   shop() { const d = Save.d; this.show(`${this.head('冒險商店', 'hub')}<div class="list">${SHOP.map(i => `<article class="ware"><canvas data-item="${i.icon}" aria-hidden="true"></canvas><div><h2>${i.name}</h2><p>${i.desc}</p><small>持有 ${d.inv[i.id]}</small></div><button class="btn yellow" data-go="buy:${i.id}" ${d.coins < i.cost ? 'disabled' : ''}>${i.cost} 金</button></article>`).join('')}</div><p class="note">現金儲值 (IAP) 尚未接上。金幣可從關卡與每日回饋取得。</p>`); },
