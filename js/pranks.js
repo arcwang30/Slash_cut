@@ -9,7 +9,7 @@ const PRANKS_SAY = { helmet: ['看不到我～', '這樣就安全了！', '我�
 Object.assign(Game, {
   startAct(q) {
     const r = this.run, pool = prankPool(r.idx, r.stage), nw = newPrank(r.idx); let k = nw && !r.taught ? nw : pick(nw ? pool.concat(nw) : pool); // 本關新招一定先出場，之後機率也加倍
-    if (k === 'sneeze' && this.left() < 4) k = pool[0]; if (k === nw) r.taught = true;
+    if (k === 'sneeze' && this.left() < 4) k = pool.find(p => p !== 'sneeze'); if (k === nw) r.taught = true;
     Object.assign(q, { act: k, actT: -(r.P.foresee || 0), side: Math.random() < .5 ? -1 : 1, dur: k === 'sneeze' ? PRANKS[k].dur : PRANKS[k].dur * (r.P.hush || 1), pk: {} });
     r.prankTip = PRANKS[k].tip && (Save.d.pranks[k] || 0) < 2 ? k : null; if (r.prankTip) { Save.d.pranks[k] = (Save.d.pranks[k] || 0) + 1; Save.write(); }
   },
@@ -119,4 +119,5 @@ if (window.G3) {
 }
 
 /* ---------- 關卡說明：預告本關新搗亂 ---------- */
-{ const brief = UI.brief; UI.brief = function (k) { brief.call(this, k); const n = this.stage(k).mode ? null : newPrank(+k), d = $('#menu .scroll dl'); if (n && d) d.insertAdjacentHTML('beforeend', `<dt>新搗亂</dt><dd><b>${PRANKS[n].name}</b><br>${PRANKS[n].tip || PRANKS[n].desc}</dd>`); }; }
+{ const brief = UI.brief; UI.brief = function (k) { brief.call(this, k); const n = this.stage(k).mode ? null : newPrank(+k), d = $('#menu .scroll dl'); if (n && d) d.insertAdjacentHTML('beforeend', `<dt>新搗亂</dt><dd><b>${PRANKS[n].name}</b><br>${PRANKS[n].tip || PRANKS[n].desc}</dd>`);
+  if (d && !this.stage(k).mode) { if (+k + 1 === CFG.thickFrom) d.insertAdjacentHTML('beforeend', '<dt>新髮質</dt><dd><b>粗髮</b><br>同一撮要剪兩刀</dd>'); if (+k + 1 === ORDERS.beard.from) d.insertAdjacentHTML('beforeend', `<dt>新訂單</dt><dd><b>${ORDERS.beard.name}</b><br>鬍子一撮都別剪到</dd>`); } }; }

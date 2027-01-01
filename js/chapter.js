@@ -29,6 +29,8 @@ const CHAP_LEN = 10, CHAPTERS = [
     ['最後一顆頭。剪刀，準備好了嗎？', '最後のひと頭。ハサミの準備はいいか？', 'One last head to go. Are your scissors ready?']] }
 ];
 CHAPTERS.forEach(c => STR.push(c.no, c.name, c.sub, ...c.story)); // 交給 lang.js 翻譯
+STR.push(...CHAPTERS.map(c => [`${c.no[0]}起的關卡會出現`, `${c.no[1]}以降のステージで出現`, `Appears from ${c.no[2]} onward`])); // 髮型圖鑑：這款從第幾章起出現
+STR.push(['粗髮', '太い髪', 'Thick Hair'], ['同一撮要剪兩刀', '同じ房を2回斬る', 'Cut each tuft twice'], ['新訂單', '新しい注文', 'New order'], ['鬍子一撮都別剪到', 'ヒゲは一房も切らないこと', "Don't touch a single whisker"]);
 STR.push(['通過第 {0} 關開放', '第{0}章クリアで解放', 'Clear Stage {0} to unlock'], ['{0}開放！', '{0} 開幕！', '{0} Unlocked!'], ['前往{0}', '{0}へ進む', 'Go to {0}'], ['章末決戰', '幕の決戦', 'Chapter Boss'], ['出戰！', '出陣！', 'FIGHT!'], ['看章節故事', '幕のあらすじを見る', 'Chapter story'], ['章節故事', '幕のあらすじ', 'Chapter Story'], ['全章過關！', '全ステージクリア！', 'Chapter cleared!']);
 
 const Chapter = {

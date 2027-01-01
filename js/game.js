@@ -61,7 +61,7 @@ const Game = {
   },
   order(q, n) { // 配一張訂單；每關第一位固定剃光當暖身，第三位一定有指定髮型
     const T = q.tufts, kept = id => { const K = T.filter(ORDERS[id].keep); return T.filter(t => K.some(k => k === t || Math.hypot(k.x - t.x, k.y - t.y) < k.r * .45 + 16)); }; // 和要留的疊在一起、分不開的也一起留
-    const can = (this.run.stage.orders || ORDER_MIX).filter(id => { const k = kept(id).length; return id === 'all' || k && T.length - k >= 3; }); // 只抽這個髮型做得到的訂單
+    const can = (this.run.stage.orders || ORDER_MIX).filter(id => { const k = kept(id).length; return id === 'all' || k && T.length - k >= 3 && (ORDERS[id].from || 0) <= this.run.idx + 1; }); // 只抽這個髮型做得到的訂單
     const id = n === 1 || !can.length ? 'all' : pick(n === 3 && can.some(o => o !== 'all') ? can.filter(o => o !== 'all') : can), keep = kept(id);
     keep.forEach(t => { t.keep = true; t.hp = 1; }); q.goal = keep.map(t => ({ ...t }));
     return Object.assign(q, { order: id, mood: this.moodMax() });

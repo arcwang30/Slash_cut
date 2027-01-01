@@ -12,7 +12,7 @@ const GRAIN = [[1, 0], [-1, 0], [0, -1], [0, 1]];
   /* ---------- 髮質 ---------- */
   Game.soldier = function () {
     const q = soldier.call(this), r = this.run, n = r.made; if (r.mode !== 'story' || n < 2) return q;
-    const fit = k => k !== 'curl' || q.tufts.filter(t => t.kind === 'puff').length > q.tufts.length * .6, L = Object.keys(TEXTURES).filter(k => TEXTURES[k].from <= r.idx + 1 && fit(k)), nw = newTex(r.idx); if (!L.length) return q;
+    const fit = k => k !== 'curl' || q.tufts.filter(t => t.kind === 'puff').length > q.tufts.length * .6, L = (r.stage.texs || Object.keys(TEXTURES)).filter(k => TEXTURES[k].from <= r.idx + 1 && fit(k)), nw = newTex(r.idx); if (!L.length) return q;
     const k = nw && !r.texTaught && L.includes(nw) ? nw : Math.random() < (r.stage.tex ?? TEX_RATE) ? pick(nw && L.includes(nw) ? L.concat(nw) : L) : null; if (!k) return q; if (k === nw) r.texTaught = true; // 新髮質一定會在開頭登場
     q.tex = k; if (k === 'oil') q.color = pick(TEXTURES.oil.colors); if (k === 'wire') { q.color = pick(TEXTURES.wire.colors); q.knock = q.soft = 0; }
     q.tufts.forEach(t => { t.tex = k; t.hp = k === 'curl' && !t.keep && !r.P.heavy ? TEXTURES.curl.hp : 1; }); return q;

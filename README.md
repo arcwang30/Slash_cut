@@ -31,8 +31,8 @@
 | `js/story2.js`、`story2-ja.js`、`story2-en.js` | 第 21～50 關劇情 (中日英，三份順序相同) |
 | `js/musou.js` | 十五位武將的專屬無雙。招式看武將的 `mu`，數值看 `MUSOU` |
 | `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭「敲 3 下變軟再剪」）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
-| `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
-| `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
+| `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率、獎勵、每關上限看 `STYLE_RULE`，分五章開放 |
+| `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS`，每關的組合看 `STAGE_MIX`；時限用 `tools/stage-bot.js` 估算 |
 | `js/navbar.js` | 底部導覽列（商店、武將、軍寮、圖鑑、成就），下一層頁面的中間那格改成「返回」 |
 | `js/facility.js` | 店面佈置（房間、理髮椅、燈籠、招牌），只改外觀、單獨購買。款式與價格看 `FACILITY` |
 | `js/rooms.js` | 五種房間的 3D 造型。總覽圖用 `tools/room-studio.js` 產生 |

@@ -145,14 +145,16 @@
   const { startSkill, tickSkill, move, down, endSkill, endAct, overlay, beaten } = Game;
   const ALLY = { guanyu: ['halberd', '關羽助陣!'], zhangfei: ['rocks', '張飛大吼!'], zhaoyun: ['charge', '趙雲助陣!'] }, FACES = {};
   const face = id => FACES[id] || (FACES[id] = Object.assign(new Image(), { src: `assets/face-${id}.webp` }));
+  const debut = (q, idx) => q.boss.skill !== 'mix' && STAGES.findIndex(s => s.boss.skill === q.boss.skill) === idx; // 這一招第一次登場的關卡
   Game.startSkill = function (q, kind) {
     let k = kind || q.boss.skill, ally = null, call = kind ? null : q.boss.call; const n = q.mixN = (q.mixN || 0) + (kind ? 0 : 1);
     if (k === 'mix') k = q.boss.mix[(n - 1) % q.boss.mix.length];
     if (k === 'oath') { ally = ['guanyu', 'zhangfei', null][(n - 1) % 3]; if (ally && ally === this.run.g.id) ally = 'zhaoyun'; [k, call] = ally ? ALLY[ally] : ['flood', '淚流成河!']; if (ally) face(ally); } // 玩家自己是關羽或張飛時，由趙雲代打
     const r = this.run, had = r.pops.length; startSkill.call(this, q, k); if (q.sk) { q.sk.ally = ally; q.sk.axe = !!q.boss.axe; q.sk.tears = call === '淚流成河!'; } if (call) { const p = r.pops.slice(had).find(p => p.s === SKILL[k].name); if (p) p.s = call; }
+    if (!kind && n === 1 && q.sk && debut(q, r.idx)) q.sk.slow = SKILL.debut; // 新招第一次出手放慢，讓玩家看懂
   };
   Game.beaten = function (q, text) { beaten.call(this, q, text); if (q.stun > 0 && q.sk) q.sk.block = false; }; // 暈眩時馬上就能剪
-  Game.tickSkill = function (q, dt) { tickSkill.call(this, q, dt * (q.boss && q.boss.quick || 1)); };
+  Game.tickSkill = function (q, dt) { tickSkill.call(this, q, dt * (q.boss && q.boss.quick || 1) * (q.sk.slow || 1)); };
   Game.endSkill = function (q) { if (q) { q.veil = 0; if (q.sk && q.sk.k === 'heal') q.tufts.forEach(t => { if (t.healT != null) { t.healT = null; t.pop = 1; } }); } endSkill.call(this, q); };
   const hook = (g, fn, p) => { const q = g.run && g.run.q, s = q && q.sk, B = s && BOSS_SK[s.k]; if (B && B[fn] && g.stroke && g.live() && g.run.state === 'cut' && !g.run.musouT) B[fn].call(g, q, s, SKILL[s.k], p, g.stroke); };
   Game.move = function (p) { move.call(this, p); hook(this, 'move', p); };

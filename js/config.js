@@ -5,7 +5,7 @@ const CFG = {
   hpMax: 6,              // 吃愛心的上限；要高於 初始 3 + 武將加成 + 道具
   bladeRadius: 11,       // 刀刃判定半徑
   bossHairHp: 2,         // BOSS 每撮頭髮要剪幾刀
-  thickFrom: 4,          // 第幾關起士兵出現要剪兩刀的粗髮
+  thickFrom: 6,          // 第幾關起士兵出現要剪兩刀的粗髮
   thickRate: 0.3,        // 粗髮比例
   comboWindow: 2.2,      // 幾秒內沒剪到頭髮就斷 COMBO
   gaugePerCut: 1.5,      // 每撮頭髮累積的無雙值 (滿 100)
@@ -87,6 +87,7 @@ const ADS = { reviveHp: 2, reviveTime: 20, testSec: 5 };   // 看廣告復活後
 const TUTORIAL = { gold: 500 };   // 第一次完成新手教學的獎勵；課程內容在 tutorial.js
 const SKILL = {
   first: 1.8, every: [6.5, 9],   // 登場或換層後幾秒出第一招、之後每幾秒一次
+  debut: .6,                     // 新招式登場的那一關，第一次出手的速度倍率
   stun: 2.4, bonus: 1500,        // 破解後的暈眩秒數與加分
   thunder: { name: '落雷之術!', tip: '快離開發光的地方！', warn: 1.35, min: .95, half: 52, burn: 2 },                // warn 預告秒數 (每層縮短)、half 落雷半寬、burn 燒掉自己幾撮
   halberd: { name: '方天畫戟!', tip: '往箭頭方向劃，彈開畫戟！', warn: 1.75, min: 1.15, swipe: 120 },               // swipe 要劃多長 (px)
@@ -121,7 +122,7 @@ const ORDERS = {
   right:  { name: '只剪右邊', say: '只剪右邊就好！',   keep: t => t.x < 0 },
   fringe: { name: '留瀏海',   say: '瀏海要留著喔！',   keep: t => t.front && t.y < 0 },
   top:    { name: '留頭頂',   say: '頭頂別動！',       keep: t => Math.abs(t.x) < 45 && t.y < -50 },
-  beard:  { name: '留鬍子',   say: '鬍子是我的命！',   keep: t => t.y > 40 && t.kind === 'spike' }
+  beard:  { from: 10, name: '留鬍子',   say: '鬍子是我的命！',   keep: t => t.y > 40 && t.kind === 'spike' }
 };
 const ORDER_MIX = ['all', 'all', 'left', 'right', 'fringe', 'top', 'beard', 'beard'];
 
@@ -148,20 +149,20 @@ const MUSOU = {
 const PRANKS = {
   sway:    { from: 1,  dur: 3,   name: '晃頭',       desc: '頭會左右晃，看準再劃' },
   scratch: { from: 2,  dur: 2.2, name: '抓癢',       tip: '別劃到他的手！' },
-  sleep:   { from: 3,  dur: 2.6, name: '打瞌睡',     desc: '頭會往旁邊倒，跟著調整角度' },
-  helmet:  { from: 5,  dur: 4,   name: '戴頭盔偷躲', tip: '往上劃，掀掉頭盔！', swipe: 110 },
-  guard:   { from: 7,  dur: 4,   name: '雙手護頭',   tip: '點兩下，把手拍開！', taps: 2 },
-  spin:    { from: 9,  dur: 3.6, name: '轉椅子',     tip: '往箭頭方向劃，轉回來！', swipe: 130 },
-  sneeze:  { from: 4,  dur: 1.75, name: '打噴嚏',    tip: '「哈…」的時候快放手！', at: 1.2, near: 190, blow: 3 },   // at 幾秒後噴、near 手指多近算手滑、blow 噴掉幾撮
-  phone:   { from: 6,  dur: 3.6, name: '偷看手機',   tip: '點一下手機，沒收！', r: 46, cost: 500 },
-  stand:   { from: 8,  dur: 2.8, name: '突然站起來', tip: '往下劃，叫他坐好！', up: 150, swipe: 110, say: ['我去上個廁所！', '我想起有急事！', '敵軍來了？！'] },
-  bee:     { from: 10, dur: 5.2, name: '頭上有蜜蜂', tip: '蜜蜂停下來再劃！', fly: 1.5, rest: 1.1, hit: 44, sting: 26 }
+  sleep:   { from: 5,  dur: 2.6, name: '打瞌睡',     desc: '頭會往旁邊倒，跟著調整角度' },
+  helmet:  { from: 11, dur: 4,   name: '戴頭盔偷躲', tip: '往上劃，掀掉頭盔！', swipe: 110 },
+  guard:   { from: 13, dur: 4,   name: '雙手護頭',   tip: '點兩下，把手拍開！', taps: 2 },
+  spin:    { from: 27, dur: 3.6, name: '轉椅子',     tip: '往箭頭方向劃，轉回來！', swipe: 130 },
+  sneeze:  { from: 7,  dur: 1.75, name: '打噴嚏',    tip: '「哈…」的時候快放手！', at: 1.2, near: 190, blow: 3 },   // at 幾秒後噴、near 手指多近算手滑、blow 噴掉幾撮
+  phone:   { from: 9,  dur: 3.6, name: '偷看手機',   tip: '點一下手機，沒收！', r: 46, cost: 500 },
+  stand:   { from: 21, dur: 2.8, name: '突然站起來', tip: '往下劃，叫他坐好！', up: 150, swipe: 110, say: ['我去上個廁所！', '我想起有急事！', '敵軍來了？！'] },
+  bee:     { from: 31, dur: 5.2, name: '頭上有蜜蜂', tip: '蜜蜂停下來再劃！', fly: 1.5, rest: 1.1, hit: 44, sting: 26 }
 };
 /* 髮質 (texture.js)。from = 第幾關起出現 */
 const TEXTURES = {
-  curl: { from: 2, name: '捲髮',   tip: '在頭髮上畫圈，一次剪一片！', color: '#ffb3e0', hp: 3, turn: 5.2, cut: 7, reach: 60 },   // hp 直劃要幾刀、turn 轉多少弧度算一圈、cut 一圈剪幾撮、reach 圈外多遠也算
-  oil:  { from: 5, name: '油頭',   tip: '慢慢劃才不會滑刀！',         color: '#9ff0ff', fast: 900, colors: ['#1d1a2b', '#3b1f14', '#14263f'] },   // fast 每秒超過幾 px 就滑刀
-  wire: { from: 8, name: '鋼絲頭', tip: '敲 3 下，變軟再剪！',        color: '#ffd91f', knock: 3, soft: 5, near: 200, colors: ['#8fa3b8', '#b08d57', '#7d8794'] }   // knock 敲幾下變軟、soft 軟幾秒、near 離頭多近算敲到
+  curl: { from: 4, name: '捲髮',   tip: '在頭髮上畫圈，一次剪一片！', color: '#ffb3e0', hp: 3, turn: 5.2, cut: 7, reach: 60 },   // hp 直劃要幾刀、turn 轉多少弧度算一圈、cut 一圈剪幾撮、reach 圈外多遠也算
+  oil:  { from: 8, name: '油頭',   tip: '慢慢劃才不會滑刀！',         color: '#9ff0ff', fast: 900, colors: ['#1d1a2b', '#3b1f14', '#14263f'] },   // fast 每秒超過幾 px 就滑刀
+  wire: { from: 17,name: '鋼絲頭', tip: '敲 3 下，變軟再剪！',        color: '#ffd91f', knock: 3, soft: 5, near: 200, colors: ['#8fa3b8', '#b08d57', '#7d8794'] }   // knock 敲幾下變軟、soft 軟幾秒、near 離頭多近算敲到
 };
 const TEX_RATE = .45;      // 特殊髮質的比例
 /* 最後一刀：hit 幾秒後圓圈重疊、win 前後容許秒數、time 幾秒後恢復正常、slow 慢動作速度 */
@@ -180,58 +181,114 @@ const FACILITY = {
 /* n = 士兵人數, sec = 秒數, act = 搗亂頻率 (每幾秒一次), spd = 晃動速度 */
 const STAGES = [
   { name: '黃巾之亂', n: 8,  sec: 60,  act: 6.0, spd: 1.0, hair: ['afro', 'ronin'], orders: ['all', 'all', 'top', 'fringe'],                     boss: { name: '張角', look: 'zhangjiao', phases: 2, skill: 'thunder' } },
-  { name: '汜水關',   n: 9,  sec: 70,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', look: 'huaxiong', phases: 2 } },
-  { name: '虎牢關',   n: 11,  sec: 85,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', look: 'lubu', phases: 3, skill: 'halberd' } },
-  { name: '徐州',     n: 12,  sec: 90, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', look: 'yuanshu', phases: 3 } },
-  { name: '下邳',     n: 13,  sec: 95, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', look: 'chengong', phases: 3 } },
-  { name: '官渡',     n: 15,  sec: 112, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', look: 'yuanshao', phases: 3 } },
+  { name: '汜水關',   n: 9,  sec: 60,  act: 5.0, spd: 1.1, hair: ['afro', 'spiky', 'ronin'], orders: ['all', 'fringe', 'top', 'left'],             boss: { name: '華雄', look: 'huaxiong', phases: 2 } },
+  { name: '虎牢關',   n: 11,  sec: 88,  act: 4.6, spd: 1.2, hair: ['spiky', 'pomp', 'afro'], orders: ['all', 'fringe', 'left', 'right'],              boss: { name: '呂布', look: 'lubu', phases: 3, skill: 'halberd' } },
+  { name: '徐州',     n: 12,  sec: 98, act: 4.4, spd: 1.2, hair: ['long', 'pomp', 'ronin'],              boss: { name: '袁術', look: 'yuanshu', phases: 3 } },
+  { name: '下邳',     n: 13,  sec: 88, act: 4.2, spd: 1.3, hair: ['long', 'beard', 'spiky'],             boss: { name: '陳宮', look: 'chengong', phases: 3 } },
+  { name: '官渡',     n: 15,  sec: 122, act: 4.0, spd: 1.3, hair: ['tower', 'beard', 'afro'],             boss: { name: '袁紹', look: 'yuanshao', phases: 3 } },
   { name: '新野',     n: 16,  sec: 118, act: 3.8, spd: 1.4, hair: ['pomp', 'long', 'beard'],              boss: { name: '曹仁', look: 'caoren', phases: 3 } },
-  { name: '長坂坡',   n: 17, sec: 126, act: 3.6, spd: 1.5, hair: ['spiky', 'tower', 'long'],             boss: { name: '夏侯恩', look: 'xiahouen', phases: 3 } },
-  { name: '赤壁',     n: 18, sec: 138, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', look: 'caimao', phases: 4 } },
-  { name: '潼關',     n: 20, sec: 150, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', look: 'machao', phases: 4 } },
-  { name: '定軍山',   n: 21, sec: 156, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', look: 'xiahouyuan', phases: 4 } },
-  { name: '五丈原',   n: 22, sec: 168, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', look: 'simayi', phases: 5, skill: 'clone' } },
-  // 第五章：tex = 特殊髮質的比例 (沒寫用 TEX_RATE)、thin = 第二層起只長回多少頭髮
-  { name: '長安',     n: 18, sec: 150, act: 2.9, spd: 1.9, tex: .45, hair: ['afro', 'pomp', 'beard'],              boss: { name: '董卓', look: 'dongzhuo', phases: 5 } },
-  { name: '宛城',     n: 19, sec: 156, act: 2.8, spd: 2.0, tex: .5,  hair: ['spiky', 'ronin', 'beard'],            boss: { name: '典韋', look: 'dianwei', phases: 4, skill: 'twin' } },
-  { name: '樊城',     n: 20, sec: 160, act: 2.7, spd: 2.0, tex: .5,  hair: ['long', 'tower', 'afro'],              boss: { name: '龐德', look: 'pangde', phases: 4, skill: 'flood' } },
-  { name: '夷陵',     n: 20, sec: 164, act: 2.6, spd: 2.1, tex: .55, hair: ['spiky', 'pomp', 'long', 'beard'],     boss: { name: '陸遜', look: 'luxun', phases: 5, skill: 'fire' } },
-  { name: '南中',     n: 18, sec: 160, act: 2.6, spd: 2.1, tex: .55, hair: ['afro', 'tower', 'beard'],             boss: { name: '孟獲', look: 'menghuo', phases: 7, thin: .5 } },
-  { name: '街亭',     n: 21, sec: 172, act: 2.5, spd: 2.2, tex: .6,  hair: ['long', 'pomp', 'spiky', 'afro'],      boss: { name: '張郃', look: 'zhanghe', phases: 5, skill: 'dodge' } },
-  { name: '劍閣',     n: 22, sec: 178, act: 2.4, spd: 2.3, tex: .65, hair: ['tower', 'spiky', 'beard', 'long'],    boss: { name: '姜維', look: 'jiangwei', phases: 5, skill: 'read' } },
-  { name: '銅雀臺',   n: 22, sec: 180, act: 2.3, spd: 2.4, tex: .7,  hair: ['tower', 'afro', 'pomp', 'beard', 'long'], boss: { name: '左慈', look: 'zuoci', phases: 6, skill: 'magic' } },
+  { name: '長坂坡',   n: 17, sec: 124, act: 3.6, spd: 1.5, hair: ['spiky', 'tower', 'long'],             boss: { name: '夏侯恩', look: 'xiahouen', phases: 3 } },
+  { name: '赤壁',     n: 18, sec: 112, act: 3.4, spd: 1.6, hair: ['afro', 'beard', 'pomp', 'long'],      boss: { name: '蔡瑁', look: 'caimao', phases: 4 } },
+  { name: '潼關',     n: 20, sec: 158, act: 3.2, spd: 1.7, hair: ['spiky', 'beard', 'tower'],            boss: { name: '馬超', look: 'machao', phases: 4 } },
+  { name: '定軍山',   n: 21, sec: 162, act: 3.0, spd: 1.8, hair: ['long', 'beard', 'spiky', 'tower'],    boss: { name: '夏侯淵', look: 'xiahouyuan', phases: 4 } },
+  { name: '五丈原',   n: 22, sec: 176, act: 2.7, spd: 2.0, hair: ['tower', 'beard', 'pomp', 'long'],     boss: { name: '司馬懿', look: 'simayi', phases: 5, skill: 'clone' } },
+  // thin = 第二層起只長回多少頭髮
+  { name: '長安',     n: 18, sec: 138, act: 2.9, spd: 1.9, hair: ['afro', 'pomp', 'beard'],              boss: { name: '董卓', look: 'dongzhuo', phases: 5 } },
+  { name: '宛城',     n: 19, sec: 142, act: 2.8, spd: 2.0, hair: ['spiky', 'ronin', 'beard'],            boss: { name: '典韋', look: 'dianwei', phases: 4, skill: 'twin' } },
+  { name: '樊城',     n: 20, sec: 156, act: 2.7, spd: 2.0, hair: ['long', 'tower', 'afro'],              boss: { name: '龐德', look: 'pangde', phases: 4, skill: 'flood' } },
+  { name: '夷陵',     n: 20, sec: 194, act: 2.6, spd: 2.1, hair: ['spiky', 'pomp', 'long', 'beard'],     boss: { name: '陸遜', look: 'luxun', phases: 5, skill: 'fire' } },
+  { name: '南中',     n: 18, sec: 176, act: 2.6, spd: 2.1, hair: ['afro', 'tower', 'beard'],             boss: { name: '孟獲', look: 'menghuo', phases: 7, thin: .5 } },
+  { name: '街亭',     n: 21, sec: 162, act: 2.5, spd: 2.2, hair: ['long', 'pomp', 'spiky', 'afro'],      boss: { name: '張郃', look: 'zhanghe', phases: 5, skill: 'dodge' } },
+  { name: '劍閣',     n: 22, sec: 178, act: 2.4, spd: 2.3, hair: ['tower', 'spiky', 'beard', 'long'],    boss: { name: '姜維', look: 'jiangwei', phases: 5, skill: 'read' } },
+  { name: '銅雀臺',   n: 22, sec: 202, act: 2.3, spd: 2.4, hair: ['tower', 'afro', 'pomp', 'beard', 'long'], boss: { name: '左慈', look: 'zuoci', phases: 6, skill: 'magic' } },
   /* 第 21～50 關：每 5 關一章，每章第 1 關放鬆、最後一關最難。boss 可加：quick 招式加速倍率、call 招式改名、mix 輪流的招式、fuss 搗亂間隔倍率、hp 每撮要剪幾刀 */
-  { name: '白馬',     n: 18, sec: 140, act: 2.9, spd: 2.0, tex: .5,  hair: ['spiky', 'pomp', 'afro'],             boss: { name: '顏良', look: 'yanliang', phases: 4 } },
-  { name: '延津',     n: 19, sec: 162, act: 2.8, spd: 2.1, tex: .5,  hair: ['ronin', 'beard', 'spiky'],           boss: { name: '文醜', look: 'wenchou', phases: 4, skill: 'twin' } },
-  { name: '界橋',     n: 20, sec: 196, act: 2.7, spd: 2.1, tex: .55, hair: ['long', 'pomp', 'ronin'],             boss: { name: '公孫瓚', look: 'gongsun', phases: 5, skill: 'charge' } },
-  { name: '襄陽',     n: 20, sec: 176, act: 2.6, spd: 2.2, tex: .55, hair: ['tower', 'spiky', 'beard'],           boss: { name: '孫堅', look: 'sunjian', phases: 5, skill: 'tiger' } },
-  { name: '鳳儀亭',   n: 21, sec: 176, act: 2.5, spd: 2.3, tex: .6,  hair: ['long', 'afro', 'pomp', 'tower'],     boss: { name: '貂蟬', look: 'diaochan', phases: 5, skill: 'dance' } },
-  { name: '神亭嶺',   n: 19, sec: 156, act: 2.8, spd: 2.1, tex: .55, hair: ['spiky', 'ronin', 'afro'],            boss: { name: '太史慈', look: 'taishici', phases: 4, skill: 'arrows' } },
-  { name: '漢水',     n: 20, sec: 176, act: 2.7, spd: 2.2, tex: .55, hair: ['beard', 'pomp', 'long'],             boss: { name: '徐晃', look: 'xuhuang', phases: 5, skill: 'halberd', quick: 1.1, call: '開山大斧!', axe: true } },
-  { name: '逍遙津',   n: 21, sec: 182, act: 2.6, spd: 2.2, tex: .6,  hair: ['long', 'spiky', 'tower'],            boss: { name: '凌統', look: 'lingtong', phases: 5, skill: 'dodge' } },
-  { name: '濡須口',   n: 21, sec: 176, act: 2.5, spd: 2.3, tex: .6,  hair: ['ronin', 'beard', 'afro'],            boss: { name: '周泰', look: 'zhoutai', phases: 7, thin: .6, hp: 3 } },
-  { name: '江陵',     n: 22, sec: 178, act: 2.4, spd: 2.4, tex: .65, hair: ['pomp', 'long', 'tower', 'beard'],    boss: { name: '呂蒙', look: 'lvmeng', phases: 6, skill: 'stealth' } },
-  { name: '長沙',     n: 20, sec: 168, act: 2.7, spd: 2.2, tex: .6,  hair: ['beard', 'spiky', 'long'],            boss: { name: '黃忠', look: 'huangzhong', phases: 5, skill: 'arrows', quick: 1.22 } },
-  { name: '落鳳坡',   n: 21, sec: 184, act: 2.6, spd: 2.3, tex: .6,  hair: ['afro', 'ronin', 'long'],             boss: { name: '龐統', look: 'pangtong', phases: 5, skill: 'chain' } },
-  { name: '雒城',     n: 22, sec: 190, act: 2.5, spd: 2.3, tex: .65, hair: ['tower', 'pomp', 'spiky'],            boss: { name: '張任', look: 'zhangren', phases: 5, skill: 'read' } },
-  { name: '漢中',     n: 22, sec: 206, act: 2.4, spd: 2.4, tex: .65, hair: ['tower', 'afro', 'beard'],            boss: { name: '張魯', look: 'zhanglu', phases: 6, skill: 'talisman' } },
-  { name: '成都',     n: 23, sec: 184, act: 2.3, spd: 2.4, tex: .7,  hair: ['pomp', 'afro', 'long', 'beard'],     boss: { name: '劉璋', look: 'liuzhang', phases: 6, fuss: .4 } },
-  { name: '穰城',     n: 21, sec: 184, act: 2.6, spd: 2.3, tex: .6,  hair: ['long', 'ronin', 'pomp'],             boss: { name: '賈詡', look: 'jiaxu', phases: 5, skill: 'poison' } },
-  { name: '柴桑',     n: 22, sec: 190, act: 2.5, spd: 2.4, tex: .65, hair: ['pomp', 'beard', 'tower'],            boss: { name: '魯肅', look: 'lusu', phases: 5, skill: 'clone' } },
-  { name: '三江口',   n: 23, sec: 192, act: 2.4, spd: 2.4, tex: .65, hair: ['beard', 'spiky', 'afro'],            boss: { name: '黃蓋', look: 'huanggai', phases: 6, skill: 'fire' } },
-  { name: '冀城',     n: 23, sec: 204, act: 2.3, spd: 2.5, tex: .7,  hair: ['long', 'tower', 'ronin'],            boss: { name: '王異', look: 'wangyi', phases: 6, skill: 'twin', quick: 1.18 } },
-  { name: '銀坑洞',   n: 24, sec: 220, act: 2.2, spd: 2.6, tex: .7,  hair: ['afro', 'spiky', 'tower', 'beard'],   boss: { name: '祝融夫人', look: 'zhurong', phases: 6, skill: 'dagger' } },
-  { name: '藤甲谷',   n: 22, sec: 184, act: 2.5, spd: 2.4, tex: .65, hair: ['afro', 'beard', 'ronin'],            boss: { name: '兀突骨', look: 'wutugu', phases: 6, skill: 'rattan' } },
-  { name: '五溪',     n: 23, sec: 206, act: 2.4, spd: 2.5, tex: .65, hair: ['spiky', 'afro', 'long'],             boss: { name: '沙摩柯', look: 'shamoke', phases: 6, skill: 'tiger', quick: 1.18 } },
-  { name: '會稽',     n: 23, sec: 208, act: 2.3, spd: 2.5, tex: .7,  hair: ['tower', 'long', 'pomp'],             boss: { name: '于吉', look: 'yuji', phases: 6, skill: 'mix', mix: ['thunder', 'talisman'] } },
-  { name: '青囊谷',   n: 24, sec: 200, act: 2.2, spd: 2.6, tex: .7,  hair: ['beard', 'afro', 'tower'],            boss: { name: '華佗', look: 'huatuo', phases: 6, skill: 'heal' } },
-  { name: '斜谷',     n: 24, sec: 200, act: 2.1, spd: 2.7, tex: .75, hair: ['ronin', 'spiky', 'beard', 'pomp'],   boss: { name: '魏延', look: 'weiyan', phases: 7, skill: 'mix', mix: ['halberd', 'read'] } },
-  { name: '陰平',     n: 23, sec: 206, act: 2.4, spd: 2.5, tex: .7,  hair: ['beard', 'long', 'afro'],             boss: { name: '鄧艾', look: 'dengai', phases: 6, skill: 'rocks' } },
-  { name: '成都兵變', n: 24, sec: 244, act: 2.3, spd: 2.6, tex: .7,  hair: ['pomp', 'tower', 'long'],             boss: { name: '鍾會', look: 'zhonghui', phases: 7, skill: 'mix', mix: ['clone', 'chain'] } },
-  { name: '洛陽',     n: 25, sec: 238, act: 2.2, spd: 2.6, tex: .75, hair: ['long', 'spiky', 'tower', 'ronin'],   boss: { name: '曹丕', look: 'caopi', phases: 7, skill: 'ice' } },
-  { name: '建業',     n: 25, sec: 232, act: 2.1, spd: 2.7, tex: .75, hair: ['beard', 'pomp', 'afro', 'tower'],    boss: { name: '孫權', look: 'sunquan', phases: 7, skill: 'mix', mix: ['fire', 'tiger'] } },
-  { name: '桃園',     n: 26, sec: 248, act: 2.0, spd: 2.8, tex: .8,  hair: ['tower', 'afro', 'pomp', 'beard', 'long', 'spiky'], boss: { name: '劉備', look: 'liubei', phases: 8, skill: 'oath' } }
+  { name: '白馬',     n: 18, sec: 130, act: 2.9, spd: 2.0, hair: ['spiky', 'pomp', 'afro'],             boss: { name: '顏良', look: 'yanliang', phases: 4 } },
+  { name: '延津',     n: 19, sec: 172, act: 2.8, spd: 2.1, hair: ['ronin', 'beard', 'spiky'],           boss: { name: '文醜', look: 'wenchou', phases: 4, skill: 'twin' } },
+  { name: '界橋',     n: 20, sec: 180, act: 2.7, spd: 2.1, hair: ['long', 'pomp', 'ronin'],             boss: { name: '公孫瓚', look: 'gongsun', phases: 5, skill: 'charge' } },
+  { name: '襄陽',     n: 20, sec: 178, act: 2.6, spd: 2.2, hair: ['tower', 'spiky', 'beard'],           boss: { name: '孫堅', look: 'sunjian', phases: 5, skill: 'tiger' } },
+  { name: '鳳儀亭',   n: 21, sec: 210, act: 2.5, spd: 2.3, hair: ['long', 'afro', 'pomp', 'tower'],     boss: { name: '貂蟬', look: 'diaochan', phases: 5, skill: 'dance' } },
+  { name: '神亭嶺',   n: 19, sec: 160, act: 2.8, spd: 2.1, hair: ['spiky', 'ronin', 'afro'],            boss: { name: '太史慈', look: 'taishici', phases: 4, skill: 'arrows' } },
+  { name: '漢水',     n: 20, sec: 168, act: 2.7, spd: 2.2, hair: ['beard', 'pomp', 'long'],             boss: { name: '徐晃', look: 'xuhuang', phases: 5, skill: 'halberd', quick: 1.1, call: '開山大斧!', axe: true } },
+  { name: '逍遙津',   n: 21, sec: 202, act: 2.6, spd: 2.2, hair: ['long', 'spiky', 'tower'],            boss: { name: '凌統', look: 'lingtong', phases: 5, skill: 'dodge' } },
+  { name: '濡須口',   n: 21, sec: 178, act: 2.5, spd: 2.3, hair: ['ronin', 'beard', 'afro'],            boss: { name: '周泰', look: 'zhoutai', phases: 7, thin: .6, hp: 3 } },
+  { name: '江陵',     n: 22, sec: 176, act: 2.4, spd: 2.4, hair: ['pomp', 'long', 'tower', 'beard'],    boss: { name: '呂蒙', look: 'lvmeng', phases: 6, skill: 'stealth' } },
+  { name: '長沙',     n: 20, sec: 214, act: 2.7, spd: 2.2, hair: ['beard', 'spiky', 'long'],            boss: { name: '黃忠', look: 'huangzhong', phases: 5, skill: 'arrows', quick: 1.22 } },
+  { name: '落鳳坡',   n: 21, sec: 148, act: 2.6, spd: 2.3, hair: ['afro', 'ronin', 'long'],             boss: { name: '龐統', look: 'pangtong', phases: 5, skill: 'chain' } },
+  { name: '雒城',     n: 22, sec: 168, act: 2.5, spd: 2.3, hair: ['tower', 'pomp', 'spiky'],            boss: { name: '張任', look: 'zhangren', phases: 5, skill: 'read' } },
+  { name: '漢中',     n: 22, sec: 204, act: 2.4, spd: 2.4, hair: ['tower', 'afro', 'beard'],            boss: { name: '張魯', look: 'zhanglu', phases: 6, skill: 'talisman' } },
+  { name: '成都',     n: 23, sec: 212, act: 2.3, spd: 2.4, hair: ['pomp', 'afro', 'long', 'beard'],     boss: { name: '劉璋', look: 'liuzhang', phases: 6, fuss: .4 } },
+  { name: '穰城',     n: 21, sec: 170, act: 2.6, spd: 2.3, hair: ['long', 'ronin', 'pomp'],             boss: { name: '賈詡', look: 'jiaxu', phases: 5, skill: 'poison' } },
+  { name: '柴桑',     n: 22, sec: 202, act: 2.5, spd: 2.4, hair: ['pomp', 'beard', 'tower'],            boss: { name: '魯肅', look: 'lusu', phases: 5, skill: 'clone' } },
+  { name: '三江口',   n: 23, sec: 192, act: 2.4, spd: 2.4, hair: ['beard', 'spiky', 'afro'],            boss: { name: '黃蓋', look: 'huanggai', phases: 6, skill: 'fire' } },
+  { name: '冀城',     n: 23, sec: 246, act: 2.3, spd: 2.5, hair: ['long', 'tower', 'ronin'],            boss: { name: '王異', look: 'wangyi', phases: 6, skill: 'twin', quick: 1.18 } },
+  { name: '銀坑洞',   n: 24, sec: 212, act: 2.2, spd: 2.6, hair: ['afro', 'spiky', 'tower', 'beard'],   boss: { name: '祝融夫人', look: 'zhurong', phases: 6, skill: 'dagger' } },
+  { name: '藤甲谷',   n: 22, sec: 192, act: 2.5, spd: 2.4, hair: ['afro', 'beard', 'ronin'],            boss: { name: '兀突骨', look: 'wutugu', phases: 6, skill: 'rattan' } },
+  { name: '五溪',     n: 23, sec: 214, act: 2.4, spd: 2.5, hair: ['spiky', 'afro', 'long'],             boss: { name: '沙摩柯', look: 'shamoke', phases: 6, skill: 'tiger', quick: 1.18 } },
+  { name: '會稽',     n: 23, sec: 194, act: 2.3, spd: 2.5, hair: ['tower', 'long', 'pomp'],             boss: { name: '于吉', look: 'yuji', phases: 6, skill: 'mix', mix: ['thunder', 'talisman'] } },
+  { name: '青囊谷',   n: 24, sec: 206, act: 2.2, spd: 2.6, hair: ['beard', 'afro', 'tower'],            boss: { name: '華佗', look: 'huatuo', phases: 6, skill: 'heal' } },
+  { name: '斜谷',     n: 24, sec: 220, act: 2.1, spd: 2.7, hair: ['ronin', 'spiky', 'beard', 'pomp'],   boss: { name: '魏延', look: 'weiyan', phases: 7, skill: 'mix', mix: ['halberd', 'read'] } },
+  { name: '陰平',     n: 23, sec: 198, act: 2.4, spd: 2.5, hair: ['beard', 'long', 'afro'],             boss: { name: '鄧艾', look: 'dengai', phases: 6, skill: 'rocks' } },
+  { name: '成都兵變', n: 24, sec: 242, act: 2.3, spd: 2.6, hair: ['pomp', 'tower', 'long'],             boss: { name: '鍾會', look: 'zhonghui', phases: 7, skill: 'mix', mix: ['clone', 'chain'] } },
+  { name: '洛陽',     n: 25, sec: 256, act: 2.2, spd: 2.6, hair: ['long', 'spiky', 'tower', 'ronin'],   boss: { name: '曹丕', look: 'caopi', phases: 7, skill: 'ice' } },
+  { name: '建業',     n: 25, sec: 242, act: 2.1, spd: 2.7, hair: ['beard', 'pomp', 'afro', 'tower'],    boss: { name: '孫權', look: 'sunquan', phases: 7, skill: 'mix', mix: ['fire', 'tiger'] } },
+  { name: '桃園',     n: 26, sec: 234, act: 2.0, spd: 2.8, hair: ['tower', 'afro', 'pomp', 'beard', 'long', 'spiky'], boss: { name: '劉備', look: 'liubei', phases: 8, skill: 'oath' } }
 ];
+
+/* 每關會出現的搗亂與髮質。原則：一關最多一種新東西，有新 BOSS 招式的關卡小兵不出新花樣；每關挑 3～5 種搗亂、1～2 種髮質。
+   第一次登場的關卡看 PRANKS、TEXTURES、ORDERS 的 from 與 CFG.thickFrom，要和這張表一致 */
+const STAGE_MIX = `
+sway
+sway scratch
+sway scratch
+sway scratch | curl
+sway scratch sleep | curl
+scratch sleep sway | curl
+sway sleep sneeze | curl
+scratch sleep sneeze | oil curl
+sway sneeze phone | oil
+scratch sleep sneeze phone | curl oil
+sway phone helmet | curl
+scratch sleep helmet | oil
+sneeze helmet guard | curl oil
+sway phone guard | oil
+sleep sneeze helmet guard | curl
+scratch phone helmet | curl oil
+sway sneeze guard | wire
+sleep phone helmet guard | wire curl
+scratch sneeze helmet guard | oil wire
+sway sneeze phone helmet guard | curl wire
+sleep helmet stand | oil
+scratch phone guard stand | wire
+sway sneeze stand | curl oil
+sleep phone helmet stand | curl wire
+scratch sneeze guard stand | oil wire
+sway phone helmet stand | curl
+sneeze guard spin | oil wire
+scratch phone stand spin | curl wire
+sleep helmet guard spin | curl oil
+sway sneeze phone stand spin | oil wire
+scratch helmet bee | curl oil
+sneeze phone spin bee | oil
+sway guard stand bee | wire
+sleep phone helmet bee | curl wire
+scratch stand spin bee | curl oil
+sway sneeze guard bee | wire oil
+phone helmet stand spin | curl
+sleep sneeze guard bee | oil wire
+scratch phone stand bee | curl wire
+sneeze helmet guard spin bee | oil wire
+sway phone spin bee | curl oil
+scratch sneeze helmet stand | wire
+sleep guard spin bee | oil wire
+sneeze phone helmet bee | curl oil
+scratch guard stand spin bee | curl wire
+sway phone helmet spin | oil
+sleep sneeze guard stand bee | curl oil
+scratch phone helmet spin bee | oil wire
+sway sneeze guard stand bee | curl wire
+helmet guard stand spin bee | oil wire`.trim().split('\n');
+const TEX_CH = [.2, .3, .4, .5, .6];   // 各章特殊髮質的比例
+STAGES.forEach((s, i) => { const [p, t] = STAGE_MIX[i].split(' | '); s.pranks = p.split(' '); s.texs = t ? t.split(' ') : []; s.tex = TEX_CH[i / 10 | 0]; });
 
 const CHALLENGES = [
   { id: 'rush',  name: '千人斬快剪', goal: '1 分鐘內完成 20 位士兵理髮', lose: '時間內未達 20 位',
@@ -345,7 +402,9 @@ const STYLES = [
   { id: 'trophy', rar: 3, fin: 94, name: '黃金剪刀頭', say: '天下第一的手藝！', color: '#2b2440' },
   { id: 'angry',   rar: 1, name: '客訴頭', say: '還我頭髮！', color: '#2b2440' }
 ];
-const STYLE_RULE = { gold: [20, 60, 150], bigCut: 7, fresh: .5, poor: [1, 0, 0], good: [62, 30, 8], great: [40, 40, 20] };   // gold 首次獎勵；其餘 = N / R / SR 的機率比重
+/* gold 首次獎勵；perStage 每關最多拿到幾款新髮型；fresh 優先給沒收集過的機率；poor / good / great = N / R / SR 的機率比重。
+   剃光的造型分五章開放：同稀有度依 STYLES 的順序輪流分到第 1～5 章 (album.js 的 styleCh) */
+const STYLE_RULE = { gold: [20, 60, 150], bigCut: 7, perStage: 2, fresh: .25, poor: [1, 0, 0], good: [72, 24, 4], great: [55, 35, 10] };
 
 const ITEMS = {
   bomb:  { w: 30, name: '炸彈',   text: '轟隆!!' },
