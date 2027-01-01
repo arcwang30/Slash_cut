@@ -33,15 +33,15 @@ window.Bake3D = (T, ramp, tint) => { // tint(rim, spec) → 使用頂點色的�
       c.updateMatrix(); const L = M.clone().multiply(c.matrix), m = c.material; let gone = false;
       if (c.isMesh && !m.transparent) { gone = true; dead.push(c);
         if (isInk(m)) put(anchor, 'ink', { g: c.geometry, M: L, w: m.uniforms.w.value }, null);
-        else if (plain(m)) { const u = m.userData.u, r = u ? u.uRim.value : -1, s = u ? u.uSpec.value : 0; put(anchor, 'c' + r + ',' + s + c.castShadow, { g: c.geometry, M: L, col: m.color }, { r, s }, c.castShadow); }
-        else put(anchor, m.uuid + c.castShadow, { g: c.geometry, M: L }, m, c.castShadow);
+        else if (plain(m)) { const u = m.userData.u, r = u ? u.uRim.value : -1, s = u ? u.uSpec.value : 0; put(anchor, 'c' + r + ',' + s + c.castShadow + (c.userData.dim || ''), { g: c.geometry, M: L, col: m.color }, { r, s }, c.castShadow); }
+        else put(anchor, m.uuid + c.castShadow + (c.userData.dim || ''), { g: c.geometry, M: L }, m, c.castShadow);
       } else if (c.isMesh && under) { L.decompose(c.position, c.quaternion, c.scale); anchor.add(c); }
       walk(c, anchor, L, under || gone);
     } };
     walk(root, root, new T.Matrix4(), false); dead.forEach(c => c.parent && c.parent.remove(c));
     B.forEach((b, anchor) => b.forEach(({ list, mat, cast }, key) => {
       const ink = key === 'ink', col = !ink && !mat.isMaterial, g = merge(list, { ink, col, uv: !ink && !col }); if (shared) g.userData.shared = true;
-      const m = new T.Mesh(g, ink ? INKS[0] : col ? tints[mat.r + ',' + mat.s] || (tints[mat.r + ',' + mat.s] = tint(mat.r, mat.s)) : mat); m.castShadow = !ink && cast; m.receiveShadow = !ink; m.matrixAutoUpdate = false; m.userData.live = true; m.raycast = () => {}; anchor.add(m);
+      const m = new T.Mesh(g, ink ? INKS[0] : col ? tints[mat.r + ',' + mat.s] || (tints[mat.r + ',' + mat.s] = tint(mat.r, mat.s)) : mat); m.castShadow = !ink && cast; m.receiveShadow = !ink && !key.endsWith('dim'); m.matrixAutoUpdate = false; m.userData.live = true; m.raycast = () => {}; anchor.add(m);
     }));
     const prune = o => { for (const c of [...o.children]) { if (c.isBone || stop.has(c) || c.isMesh || !c.visible) { if (!c.isMesh) prune(c); continue; } prune(c); if (c.type === 'Group' && !c.children.length) o.remove(c); } }; prune(root); return root;
   };

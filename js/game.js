@@ -133,7 +133,7 @@ const Game = {
   cutTuft(q, t, s) {
     const r = this.run; t.alive = false; r.cuts++; r.combo++; r.best = Math.max(r.best, r.combo); r.comboT = CFG.comboWindow + (r.P.combo || 0); const pts = CFG.scorePerTuft * (1 + Math.min(4, Math.floor(r.combo / 15)));
     r.score += pts; if (s) { s.n++; s.pts = (s.pts || 0) + pts; }
-    if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); } }
+    if (!r.musouT) { const g = r.gauge; r.gauge = Math.min(100, g + CFG.gaugePerCut * (r.P.gauge || 1)); if (g < 100 && r.gauge >= 100) { this.pop('無雙 OK!', 150, H - 160, 34, '#ff7ab0'); Sound.item(); Sound.boom(); } }
     const w = this.toWorld(q, t.x, t.y);
     for (let i = 0; i < (lite() ? 2 : 4); i++) r.bits.push({ x: w.x, y: w.y, color: q.color, vx: rnd(-240, 240), vy: rnd(-300, 60), rot: rnd(0, 6), vr: rnd(-9, 9), life: .7 });
     Sound.cut(r.combo); if (Math.random() < .22) this.pop(pick(['嚓嚓!', '鏘!', '喀嚓!', '唰!']), w.x + rnd(-30, 30), w.y - 30, 32, '#fff');
@@ -267,9 +267,9 @@ const Game = {
     if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2, s = r.combo + ''; c.save(); c.translate(90, 238 + OY); c.scale(z, z); Art.se(c, s, 0, 0, s.length > 2 ? 72 : 88, { fill: r.combo >= 30 ? '#ffb45a' : '#f7e2ac', stroke: '#2c1e0d', lw: 16 }); Art.se(c, 'COMBO', 0, 56, 28, { fill: '#7fe0c0', stroke: '#2c1e0d', lw: 9 }); c.restore(); }
     if (r.bolt && !r.over) Art.se(c, '無敵 ' + r.bolt.toFixed(1), mirror, 146, 30, { fill: '#f7e2ac', stroke: '#2c1e0d' });
     // 下方：無雙／來客
-    const y = H - 116, full = r.gauge >= 100, x = 104, w = 424, k = r.gauge / 100; c.fillStyle = '#082a24'; c.fillRect(-20, H - 48, W + 40, 90); c.fillStyle = '#c99a55'; c.fillRect(-20, H - 48, W + 40, 5); c.fillStyle = '#2c1e0d'; c.fillRect(-20, H - 43, W + 40, 2);
-    Art.tile(c, x, y, w, 50, '#06211e', { r: 25, b: 7 }); if (k > 0) { c.save(); c.beginPath(); c.roundRect(x + 7, y + 7, w - 14, 36, 18); c.clip(); c.fillStyle = grad(y + 7, 36, full && Math.sin(this.t * 14) > 0 ? ['#fff3c0', '#f0b83c', '#a8690f'] : ['#d6ffec', '#46c295', '#17765a']); c.fillRect(x + 7, y + 7, 14 + (w - 28) * k, 36); c.restore(); }
-    if (full && !r.musouT) Art.se(c, '點左邊發動無雙!', x + w / 2 + 14, y + 25, 27, { stroke: '#2c1e0d', fill: '#fff4dc', w: 340 });
+    const y = H - 116, full = r.gauge >= 100, x = 104, w = 424, k = r.gauge / 100, hot = full && !r.musouT; r.hot = hot ? Math.min(1, (r.hot || 0) + .04) : 0; if (hot) this.blazeBack(c, r.hot); c.fillStyle = '#082a24'; c.fillRect(-20, H - 48, W + 40, 90); c.fillStyle = '#c99a55'; c.fillRect(-20, H - 48, W + 40, 5); c.fillStyle = '#2c1e0d'; c.fillRect(-20, H - 43, W + 40, 2);
+    if (hot) this.blaze(c, r.hot); Art.tile(c, x, y, w, 50, '#06211e', { r: 25, b: 7 }); if (k > 0) { c.save(); c.beginPath(); c.roundRect(x + 7, y + 7, w - 14, 36, 18); c.clip(); c.fillStyle = grad(y + 7, 36, hot ? ['#fff7b0', '#ffb51e', '#e8480c'] : ['#d6ffec', '#46c295', '#17765a']); c.fillRect(x + 7, y + 7, 14 + (w - 28) * k, 36); if (hot) this.blazeShine(c, x, y, w); c.restore(); }
+    if (hot) Art.se(c, '◀ 點燃無雙！', x + w / 2 + 22, y + 25, 32, { stroke: '#7a1504', fill: '#fff', lw: 10, w: 320, scale: calm ? 1 : 1 + Math.sin(this.t * 7) * .04 });
     Art.se(c, '來客', 22, H - 20, 25, { align: 'left', fill: '#f0d9a0', lw: 0, w: 78 });
     if (r.q && r.q.order && !r.q.out && r.state !== 'intro') this.orderCard(c, r);
     if (r.mode !== 'boss') { const m = r.mode === 'count' ? 6 : clamp(r.stage.n - r.done - 1, 0, 6); for (let i = 0; i < m; i++) Art.miniFace(c, 122 + i * 56, H - 17, .16, r.queue[i]); if (r.mode === 'story' && !r.boss && m < 6) Art.se(c, 'BOSS', 138 + m * 56 + 14, H - 20, 24, { fill: '#ff9a5a', lw: 0 }); }

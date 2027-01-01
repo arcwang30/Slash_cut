@@ -1,4 +1,5 @@
-/* 剪完一位客人後的提示：完成瞬間爆出星星與光圈、訂單蓋章，接著用箭頭、手勢與字幕提醒玩家把客人推走。
+/* 剪完一位客人後的提示「客人殘影」：完成瞬間爆出星星與光圈、訂單蓋章，接著客人連椅子左右晃，殘影滑向兩邊，
+   箭頭和手勢跟著推。字幕沒有底框，才不會被當成按鈕。晃動與殘影在 3D 畫面裡 (最下面)。
    頭的後方有旋轉的光芒 (3D，不會蓋住臉)。等越久提示越強烈。無雙中會自動推走，不顯示。BOSS 剪完直接過關，只有星星和光芒。 */
 { const { shorn, orderCard } = Game, STAR = ['#ffd91f', '#ffffff', '#5ce1ff', '#ff7ab0', '#8dff9a'];
   const star = (c, x, y, r, a, col) => { c.beginPath(); for (let i = 0; i < 8; i++) { const k = a + i * Math.PI / 4, d = i % 2 ? r * .36 : r; c.lineTo(x + Math.cos(k) * d, y + Math.sin(k) * d); } c.closePath(); Art.ink(c, col, 4); };
@@ -16,16 +17,12 @@
       for (let i = 0; i < 6; i++) { const k = (t * .9 + i / 6) % 1, a = i * 2.4 + Math.floor(t * .9 + i / 6), z = Math.sin(k * Math.PI); star(c, h.x + Math.cos(a) * 150, h.y - 40 + Math.sin(a) * 120, 15 * z, 0, '#fff7c2'); } // 頭邊持續閃亮
     }
     if (u <= 0 || q.boss) return; c.save(); c.globalAlpha = u; // BOSS 剪完會直接過關，不必推
-    // 2. 左右兩側發光，箭頭往外流動
-    [-1, 1].forEach(s => {
-      const x0 = s < 0 ? 0 : W, g = c.createRadialGradient(0, 0, 10, 0, 0, 150), a = .5 + beat * .18 + late * .15; g.addColorStop(0, bad ? `rgba(255,70,60,${a})` : `rgba(255,200,20,${a})`); g.addColorStop(1, 'rgba(255,200,20,0)'); c.save(); c.translate(x0, 500 + OY); c.scale(1, 2.1); c.fillStyle = g; c.fillRect(-150, -150, 300, 300); c.restore();
-      for (let i = 0; i < 3; i++) { const k = calm ? .5 : (t * 1.5 + i / 3) % 1, x = W / 2 + s * (150 + k * 112), z = (.8 + k * .35) * (1 + late * .15); c.save(); c.globalAlpha = u * Math.sin(k * Math.PI) ** .6; c.translate(x, 500 + OY); c.scale(s * z, z); Art.poly(c, [[-24, -52], [6, -52], [38, 0], [6, 52], [-24, 52], [8, 0]]); Art.ink(c, i % 2 ? '#fff' : main, 8); c.restore(); }
-    });
-    // 3. 字幕 + 滑動的手
-    const pop = u < 1 ? 1.5 - u * .5 : 1 + Math.max(0, beat) * (.03 + late * .05), y = 742 + OY; c.save(); c.translate(W / 2, y); c.scale(pop, pop); Art.tile(c, -250, -52, 500, 104, bad ? 'dark' : 'red', { r: 20, b: 8 }); Art.text(c, bad ? '客訴！先推走客人' : '剪好了！推走客人', 0, -10, Lang.i ? 32 : 42, { fill: bad ? '#fff' : '#ffd91f' }); Art.text(c, '左右劃，換下一位', 0, 27, 21, { lw: 0 }); c.restore();
-    const k = calm ? .5 : (t * .62) % 1, d = Math.floor(t * .62) % 2 && !calm ? -1 : 1, e = clamp((k - .12) / .6, 0, 1), m = e * e * (3 - 2 * e), hx = W / 2 + d * lerp(-110, 130, m), hy = 812 + OY, al = Math.min(1, k * 9, (1 - k) * 6);
-    c.globalAlpha = u * al; if (m > .03) { const x1 = W / 2 - d * 110, g = c.createLinearGradient(x1, 0, hx, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, main); c.strokeStyle = g; c.lineWidth = 26; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, hy); c.lineTo(hx + d * .1, hy); c.stroke(); }
-    c.translate(hx, hy); c.rotate(d * .16 - .2); c.scale(.82, .82); Art.ell(c, 0, 0, 24, 24); c.fillStyle = 'rgba(255,47,125,.55)'; c.fill(); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 42, 62, 54, 20); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-9, 30, 18, 24, 6); c.fillStyle = '#fff'; c.fill(); c.restore();
+    // 2. 左右箭頭：客人晃向哪邊，哪邊就亮
+    const w = calm ? 0 : this.cueRock(r), d = w < 0 ? -1 : 1, mid = h.y + 50;
+    [-1, 1].forEach(s => { const on = calm ? 1 : clamp(.4 + s * w * .9, .3, 1), z = (1 + late * .15) * (.9 + on * .15); c.save(); c.globalAlpha = u * on; c.translate(W / 2 + s * (205 + on * 10), mid); c.scale(s * z, z); c.lineCap = c.lineJoin = 'round'; const a = () => { c.beginPath(); c.moveTo(-62, 30); c.quadraticCurveTo(-10, -34, 42, -2); c.moveTo(14, -32); c.lineTo(44, -1); c.lineTo(8, 20); c.stroke(); }; c.strokeStyle = INK; c.lineWidth = 20; a(); c.strokeStyle = bad ? '#ff8a7e' : on > .7 ? '#ffe45c' : '#fff'; c.lineWidth = 10; a(); c.restore(); });
+    // 3. 推的手勢 + 沒有底框的字
+    const ty = Math.min(868 + OY, H - (r.hot ? 232 : 152)), pop = u < 1 ? 1.5 - u * .5 : 1 + Math.max(0, beat) * (.03 + late * .05); Art.se(c, bad ? '客訴！先推走客人' : '推他一把！', W / 2, ty, 40, { fill: bad ? '#ff9a8e' : '#fff', stroke: '#2c1e0d', lw: 12, w: 470, scale: pop });
+    c.translate(W / 2 + w * 118, Math.max(ty - 158, 604 + OY)); c.rotate(w * .3); c.scale(1.05, 1.05); c.beginPath(); c.roundRect(-13, -8, 26, 74, 13); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-26, 42, 62, 54, 20); Art.ink(c, '#fff', 6); c.beginPath(); c.roundRect(-9, 30, 18, 24, 6); c.fillStyle = '#fff'; c.fill(); c.restore();
     if (st > 1.8 + (r.cueN || 0) * 1.6 && !bad) { r.cueN = (r.cueN || 0) + 1; Sound.tone(988, .12, 'triangle', .1, 1318); } // 等太久時輕聲提醒
   };
   // 4. 訂單卡蓋上「合格」
@@ -53,5 +50,22 @@ if (window.G3) {
     const t = calm ? 0 : Game.t, late = on && !q.boss ? clamp((r.st - 1.8) / 1.2, 0, 1) : 0, u = h.k, pop = u < 1 ? 1 + Math.sin(u * Math.PI) * .22 : 1, beat = calm ? 0 : Math.sin(t * (5 + late * 4)) * (.035 + late * .035), a = u * (1 - h.out);
     h.visible = true; h.scale.setScalar(h.s * (u * pop + beat) * (1 + late * .1 + h.out * .7) + .001); h.quaternion.copy(this.cam.quaternion); h.back.rotation.z = -t * .35; h.front.rotation.z = t * (.55 + late * .5);
     h.glow.material.opacity = a; h.back.material.opacity = a * .8; h.front.material.opacity = a * (.85 + beat * 2); h.updateMatrixWorld(true);
+  };
+}
+/* 客人晃動與殘影：剪完時把客人拍進一張 GPU 貼圖 (不讀回，不會卡)，再用兩張半透明的平面滑向兩邊 */
+Game.cueRock = r => { const u = r.st - .3; return u <= 0 ? 0 : Math.sin(u * 2.6 + Math.max(0, r.st - 1.8) * 1.2) * Math.min(1, u * 4); }; // -1～1，等越久晃越快
+if (window.G3) {
+  const T = THREE, { sync } = G3, FW = 640, FH = 760, MAX = 46;
+  const shot = (g, m) => {
+    const R = g.r, S = g.ghost || (g.ghost = (() => { const t = new T.WebGLRenderTarget(320, 380); t.texture.encoding = R.outputEncoding; t.texture.generateMipmaps = false; const c = new T.OrthographicCamera(-FW / 2, FW / 2, FH / 2, -FH / 2, 1, 4000), geo = new T.PlaneGeometry(FW, FH), P = [1, 2].map(i => { const p = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t.texture, transparent: true, depthWrite: false, toneMapped: false })); p.renderOrder = 6 - i; p.visible = false; g.scene.add(p); return p; }); return { t, c, P }; })());
+    const off = [], col = new T.Color(), al = R.getClearAlpha(), bg = g.scene.background; R.getClearColor(col); g.scene.children.forEach(x => { if (x !== m && !x.isLight && !x.isBone && x.visible) { off.push(x); x.visible = false; } });
+    S.mid = m.position.y - 110 * m.scale.y; S.c.position.set(m.position.x, S.mid, m.position.z + 1500); S.c.updateMatrixWorld(); g.scene.background = null; R.shadowMap.needsUpdate = false; R.setClearColor(0, 0); R.setRenderTarget(S.t); R.clear(); R.render(g.scene, S.c); R.setRenderTarget(null); R.setClearColor(col, al); g.scene.background = bg; off.forEach(x => x.visible = true); return S;
+  };
+  G3.sync = function (dt) {
+    sync.call(this, dt); const r = Game.run, q = r && r.q, S = this.ghost; if (S) S.P.forEach(p => p.visible = false); if (!r) return;
+    r.leaving.forEach(o => { const m = o.cueX && this.guests.get(o); if (m) { m.position.x += o.cueX * Math.max(0, 1 - o.outT * 5); m.updateMatrixWorld(true); } }); // 推走時從晃到的位置接著滑出去
+    if (calm || !q || q.boss || r.state !== 'done' || r.musouT || r.cut || r.over || this.lost || r.st < .3) return; const m = this.guests.get(q); if (!m) return;
+    if (q.ghostN !== 1) { q.ghostN = 1; if (!eco()) shot(this, m); } const w = Game.cueRock(r), a = Math.abs(w), d = w < 0 ? -1 : 1, x0 = m.position.x; m.position.x += q.cueX = w * MAX; m.rotation.z -= w * .05; m.updateMatrixWorld(true);
+    if (this.ghost && !eco()) this.ghost.P.forEach((p, i) => { p.visible = a > .05; p.position.set(x0 + d * a * (85 + i * 80), this.ghost.mid, m.position.z - 70 - i * 8); p.rotation.z = -w * .07; p.material.opacity = a * (.72 - i * .26); p.updateMatrixWorld(true); });
   };
 }

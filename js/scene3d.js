@@ -230,6 +230,8 @@
     m: null, id: '',
     open(g) { const wr = Decor.wearFor(g), k = Decor.toolFor(g), id = g.id + k + wr.key; if (this.id === id) return; this.close(); const m = this.m = makeGeneral(g, k, wr); m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); if (!plain(g)) { m.rotation.y = -.32; G3.snap(picKey(g), () => m, PIC, true); } const f = this.f = Art.fitGeneral(g), s = this.s = new T.Scene(), c = this.c = new T.OrthographicCamera(-160 / f.z, 160 / f.z, f.y / f.z, (f.y - 320) / f.z, 1, 3000); this.id = id; m.pose(1.1, { swing: 1, dir: 1, expr: 'cool', now: 1 }); G3.lights(s); s.add(m); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0); },
     draw(v, yaw) { if (G3.lost) return; this.m.rotation.y = yaw; const o = G3.grab(this.s, this.c, 640), x = v.getContext('2d'); if (v.width !== 640) v.width = v.height = 640; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 640, 640); x.drawImage(o, 0, 0); o.width = o.height = 1; },
+    /* 眨眼：閉眼、張眼各補畫一次，不必每格都畫，手機不會因此變熱 */
+    wink(v, yaw) { const face = b => { if (!this.m || !v.isConnected) return; this.m.head.userData.face({ expr: 'cool', t: 1.1, still: 1, blink: b }); this.draw(v, yaw()); }; face(true); setTimeout(() => face(false), 130); },
     /* 先貼上現成的頭像；有穿裝飾、還沒算過圖的武將先用原本的樣子頂著，回傳 false 請呼叫端接著 open + draw */
     paint(v, g) { const ok = plain(g) || !!G3.snaps[picKey(g)], raw = !ok && faceOf(g), pic = raw || generalPic(g), f = raw ? fitOf(g.id, raw) : Art.fitGeneral(g), x = v.getContext('2d'); v.width = v.height = 640; x.translate(320, f.y * 2); x.scale(f.z * 2, f.z * 2); x.drawImage(pic, -280, -250, 560, 560); return !raw; },
     close() { if (!this.m) return; G3.free(this.m); this.m = this.s = null; this.id = ''; G3.tidy(); }

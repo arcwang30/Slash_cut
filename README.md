@@ -16,7 +16,7 @@
 | `css/bronze.css` | 介面風格「青銅玉璽」：顏色、青銅框與軍寮、武將卡的排法，蓋在 `css/style.css` 的版面上。遊戲中的框在 `js/art.js` 的 `tile`、`ring`、`fret` |
 | `js/art.js` | 2D 繪圖工具：文字、對話框、介面圖示、髮型的髮束配置 |
 | `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，動作看 `moves.js`，表情看 `FEEL` |
-| `js/moves.js` | 15 位武將的待機、揮剪、歡呼、驚嚇，以及對話手勢；總覽圖用 `tools/moves-sheet.js` 畫 |
+| `js/moves.js` | 15 位武將的待機、揮剪、歡呼、驚嚇，以及對話手勢；總覽圖用 `tools/moves-sheet.js` 畫，有沒有擋住臉用 `tools/face-check.js` 檢查 |
 | `js/bake.js` | 把不會各自活動的零件合併成少數網格，降低手機的繪製負擔與發熱 |
 | `js/chars-more.js` | 九位新武將的髮型、工具、裙裝與配件。新增武將先看這裡 |
 | `js/ads.js` | 看廣告復活、看廣告多拿金幣。目前是測試廣告，正式廣告接在 `Ads.provider` |
@@ -61,7 +61,8 @@
 | `js/chapter.js` | 五個章節：章節選擇、章節內 10 關、新章開放與章節故事（中日英）。圖檔由 `tools/chapter-studio.js` 的 `Chap.sheets()` 輸出成 `assets/chap-*.webp` |
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
 | `js/bosses.js` | 第 1～20 關 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
-| `js/pushcue.js` | 剪完後的提示：合格印章、星星、箭頭與滑動手勢 |
+| `js/pushcue.js` | 剪完後的提示「客人殘影」：合格印章、星星，客人左右晃、殘影與推的手勢 |
+| `js/blaze.js` | 無雙滿值「烈火燎原」：按鈕與無雙條燒起來。樣式樣板在 `tools/cue-studio.js` |
 | `js/ui.js` | 選單流程與本機存檔 |
 | `js/audio.js` | 合成音效與配樂 |
 | `js/voice.js` | 武將喊聲（男／女）。音色看 `VOICES`，台詞看 `SHOUTS`，換真人配音填 `VOICE_FILES` |
