@@ -73,6 +73,12 @@
     const a = slab(moon, 8, steel), b = slab(moon, 8, steel); a.position.y = b.position.y = 226; b.rotation.y = Math.PI; g.add(cyl(9, 520, '#8c1d2f', 0, 0, 0), a, b, plate([[-17, 262], [0, 352], [17, 262], [0, 246]], 10, steel), box(46, 16, 16, gold, 0, 226, 0), box(46, 16, 16, gold, 0, 262, 0), cyl(14, 24, gold, 0, 196, 0), cyl(14, 24, gold, 0, -252, 0), spike(20, 60, '#e8392f', V(0, 160, 0), V(0, -1, 0))); return g;
   };
 
+  const makeAxe = () => { // 徐晃的開山大斧
+    const g = new T.Group(), steel = '#eef4fb', gold = '#ffc51f', s = new T.Shape(); s.moveTo(6, 276); s.lineTo(40, 284); s.quadraticCurveTo(92, 322, 132, 334); s.quadraticCurveTo(168, 236, 132, 132); s.quadraticCurveTo(92, 146, 40, 184); s.lineTo(6, 192); s.closePath();
+    const e = new T.Shape(); e.moveTo(132, 334); e.quadraticCurveTo(168, 236, 132, 132); e.quadraticCurveTo(140, 236, 132, 334);
+    g.add(cyl(11, 540, '#6b3a1e', 0, 10, 0), slab(s, 16, '#8fa3b8'), slab(e, 22, steel), box(44, 108, 26, gold, 0, 234, 0), spike(24, 62, steel, V(-22, 234, 0), V(-1, 0, 0)), spike(15, 46, steel, V(0, 286, 0), V(0, 1, 0)), cyl(16, 24, gold, 0, 164, 0), cyl(16, 24, gold, 0, -252, 0)); return g;
+  };
+
   /* ---------- 理髮店場景 ---------- */
   const makeShop = () => {
     const S = new T.Group(), fy = -390; S.wall = new T.MeshBasicMaterial({ map: paint(1024, 1024, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 1024, 1024); Art.rays(c, 512, 512, 900, 18, "#e6e6e6", .08); }) }); S.cloth = new T.MeshToonMaterial({ gradientMap: ramp, side: T.DoubleSide }); S.sun = new T.MeshBasicMaterial();
@@ -121,6 +127,7 @@
     guest(q) {
       let m = this.guests.get(q); if (!m) { m = makeGuest(q); this.guests.set(q, m); this.scene.add(m); } m.seen = true;
       if (m.src !== q.tufts) { m.tufts.forEach(x => m.head.remove(x)); m.tufts.clear(); m.src = q.tufts; q.tufts.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); m.stubble.material.color.set(q.color); }
+      if (q.regrown) { q.regrown.forEach(t => { const x = makeTuft(t, q.color); m.head.add(x); m.tufts.set(t, x); }); q.regrown = null; } // 回春術：長回來的頭髮
       return m;
     },
     screen(v) { const p = v.clone().project(this.cam); return { x: (p.x + 1) * W / 2, y: (1 - p.y) * H / 2, k: this.D / Math.max(200, this.eye.distanceTo(v)) }; },
@@ -134,7 +141,7 @@
       const e = o.expr || 'normal', k = 1 - Math.exp(-dt * 11), sleep = q.act === 'sleep' && q.actT > .55; m.position.set((1 - (q.slide ?? 1)) * 560 + (q.ox || 0), 410 * SEAT.s * (q.boss ? 1.1 : 1) * (q.sc || 1) - 390, q.oz || 0); m.scale.setScalar(SEAT.s * (q.boss ? 1.1 : 1) * (q.sc || 1)); m.rotation.set(0, (1 - (q.slide ?? 1)) * -3, 0);
       if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
       m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
-      m.tufts.forEach((x, f) => { if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); Decor.tint(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
+      m.tufts.forEach((x, f) => { x.visible = !f.alive || !q.veil; if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); Decor.tint(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
       const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act(e, t);
       if (m.groom) m.groom(q.fin || 0); else if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
       m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
@@ -184,7 +191,7 @@
       c.lineCap = 'round'; c.lineWidth = 5; c.strokeStyle = b.col; c.globalAlpha = Math.min(1, (.9 - u) * 3); b.L.forEach(([x, y, vx, vy, r, w], i) => { c.save(); c.translate(p.x + x + vx * u, p.y + y + vy * u + 620 * u * u); c.rotate(r + w * u); if (b.fx[i].fx) { b.fx[i].rot = r + w * u; b.fx[i].life = .9 - u; Decor.bit(c, b.fx[i]); return c.restore(); } c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(0, -8, 10, 2); c.stroke(); c.restore(); }); c.globalAlpha = 1;
     },
     swingHalberd(s, t) { // 呂布的畫戟：舉起蓄力 → 橫掃；被彈開就旋轉飛走
-      let m = this.halberd; if (!s) { if (m) m.visible = false; return; } if (!m) { m = this.halberd = bake(makeHalberd()); this.scene.add(m); } m.visible = true;
+      const A = this.arms || (this.arms = {}), id = s && s.axe ? 'axe' : 'ji'; for (const k in A) A[k].visible = false; if (!s) return; let m = A[id]; if (!m) { m = A[id] = bake(s.axe ? makeAxe() : makeHalberd()); this.scene.add(m); } m.visible = true;
       const d = s.d, k = clamp((s.t - s.warn + .16) / .3, 0, 1), w = Math.min(1, s.t / .3); if (s.parry) { const u = s.t - s.parry; m.position.set(-d * (120 + u * 900), 40 + u * 700, 230); m.rotation.set(0, 0, d * (.5 + u * 16)); return; }
       m.position.set(-d * lerp(330, 150, w) + d * k * 560 + (k ? 0 : Math.sin(t * 60) * 3), -95, 200); m.rotation.set(-.1, 0, d * lerp(lerp(0, .2, w), -1.1, k)); m.scale.x = d;
     },
@@ -200,11 +207,11 @@
     draw() { this.r.shadowMap.needsUpdate = this.odd = !this.odd; this.r.render(this.scene, this.cam); }, // 影子隔一幀算一次，看不出差別
     free(m) { const tx = m.head.userData.tex; tx.dispose(); tx.image.width = tx.image.height = 1; m.head.userData.own.forEach(x => x.dispose()); m.traverse(o => { [].concat(o.material || []).forEach(x => { if (x.map && !x.map.kept) x.map.dispose(); }); if (o.geometry && ![SPH, SPS, CONE, CYL].includes(o.geometry) && !shared(o.geometry)) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); }); },
     shoot(p) { // 照片用：同一位客人剪髮前、後各拍一張，取景相同才好對比 (資料見 photo.js)
-      const N = 720, top = Math.max(235, ...p.before.map(t => t.r * (t.kind === 'spike' ? 1.6 : 1.1) - t.y + 16)), wide = Math.max(...p.before.map(t => Math.abs(t.x) + t.r * 1.2)), S = Math.max(370, top + 135, wide * 2.05), c = new T.OrthographicCamera(-S / 2, S / 2, top, top - S, 1, 3000); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
+      const N = 720, top = Math.max(235, ...p.before.map(t => t.r * (t.kind === 'spike' ? 1.6 : 1.1) - t.y + 16)), wide = Math.max(...p.before.map(t => Math.abs(t.x) + t.r * (t.kind === 'flame' || t.kind === 'feather' ? 1.75 : 1.2))), S = Math.max(370, top + 135, wide * 2.05), c = new T.OrthographicCamera(-S / 2, S / 2, top, top - S, 1, 3000); c.position.set(0, 60, 1200); c.lookAt(0, 0, 0);
       const out = [0, 1].map(after => {
         const s = new T.Scene(), m = makeGuest({ ...p.look, color: after ? p.color : p.color0 }), col = after ? p.color : p.color0; this.lights(s); m.scratch(false); m.stubble.material.color.set(col); m.head.userData.eyes.forEach(e => e.visible = false);
         (after ? p.after : p.before).forEach(t => m.head.add(makeTuft(t, col))); if (m.groom) m.groom(after); else if (after) m.head.add(makeFinal(p.final, col));
-        m.head.userData.face({ expr: after ? (p.angry ? 'angry' : p.look.boss && !BOSS_LOOK[p.look.boss.look].smile ? 'cool' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0, done: !!after }); m.rotation.y = after ? -.2 : .2;
+        m.head.userData.face({ expr: after ? (p.angry ? 'angry' : p.look.boss && !BOSS_LOOK[p.look.boss.look].smile ? 'cool' : 'happy') : p.look.boss ? 'angry' : 'normal', t: 1, still: 1, brow: p.look.brow, thick: p.look.thick, stache: p.look.stache, scar: after ? p.scar : 0, done: !!after }); m.rotation.y = after ? -.2 : .2;
         s.add(m); const o = this.grab(s, c, N, true); this.free(m); return o;
       }); return out;
     },

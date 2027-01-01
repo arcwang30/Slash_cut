@@ -178,7 +178,7 @@ window.Chars3D = K => {
     const eyes = [-1, 1].map(s => { const e = new T.Group(), b = ball(27, memo('eyem', () => mat({ map: eyeTex(), rim: 0, spec: .4 })), 0, 0, 0, 4); b.children.forEach(k => k.raycast = () => {}); b.rotation.y = 0; e.add(b); e.position.set(s * 38, 0, 88); e.visible = false; g.add(e); return e; });
     const bub = new T.Mesh(new T.SphereGeometry(1, 20, 16), new T.MeshToonMaterial({ color: '#c6edff', transparent: true, opacity: .72, gradientMap: ramp })); bub.add(oval(.22, .3, .1, new T.MeshBasicMaterial({ color: '#ffffff' }), -.4, .45, .8, 0)); bub.visible = false; g.add(bub); let sig = '';
     g.userData = { skin: sk, tex: tx, own: [fm.material, bub.material], eyes, face(p) {
-      const t = p.t || 0, e = p.expr || 'normal', live = e === 'hurt' || e === 'scared', blink = ((t + (o.seed || 0)) % 3.7) < .13; bub.visible = e === 'sleep'; const r = 17 + Math.sin(t * 3) * 9; bub.scale.setScalar(r); bub.position.set(12, -34, 98 + r * .7);
+      const t = p.t || 0, e = p.expr || 'normal', live = e === 'hurt' || e === 'scared', blink = !p.still && ((t + (o.seed || 0)) % 3.7) < .13; bub.visible = e === 'sleep'; const r = 17 + Math.sin(t * 3) * 9; bub.scale.setScalar(r); bub.position.set(12, -34, 98 + r * .7);
       const lx = Math.round((p.lookX || 0) * 5) / 5, ly = Math.round((p.lookY || 0) * 5) / 5, k = [e, blink, lx, ly, p.scar, p.brow, p.done, live ? Math.floor(t * 8) % 60 : 0].join(); if (k === sig) return; sig = k; // 有變化才重畫，省手機頻寬
       const c = cv.getContext('2d'); c.setTransform(FT / 256, 0, 0, FT / 256, 0, 0); c.clearRect(0, 0, 256, 256); c.translate(128, 128); paintFace(c, { skin, ...o, ...p, lookX: lx, lookY: ly, blink }); tx.needsUpdate = true;
     } };

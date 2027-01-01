@@ -24,7 +24,9 @@ const TITLES = [
   { id: 'star',     name: '五星店長',     how: '劇情模式拿到 60 顆星',  need: 60,   now: starsAll },
   { id: 'rich',     name: '黃金店長',     how: '店面設施全部升滿',      need: 9,    now: () => Object.values(Save.d.fac).reduce((a, b) => a + b, 0) },
   { id: 'crew',     name: '招賢納士',     how: '招募全部 15 位武將',    need: 15,   now: () => Save.d.owned.length },
-  { id: 'album',    name: '髮型博士',     how: '集滿 50 款髮型',        need: 50,   now: () => Object.keys(Save.d.album).length }
+  { id: 'album',    name: '髮型博士',     how: '集滿 50 款髮型',        need: 50,   now: () => Object.keys(Save.d.album).length },
+  { id: 'peach',    name: '桃園理髮師',   how: '通過第 50 關',          need: 1,    now: () => +!!Save.d.stars[49] },
+  { id: 'style100', name: '造型宗師',     how: '集滿 100 款髮型',       need: 100,  now: () => Object.keys(Save.d.album).length }
 ];
 const Honor = {
   got: t => t.now() >= t.need,

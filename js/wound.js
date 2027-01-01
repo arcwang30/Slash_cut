@@ -3,11 +3,11 @@
 {
   const LEN = .85, overlay = Game.overlay;
   /* 紅光強度 0～1 */
-  Game.ouch = function (r) { return r.ouchT == null ? 0 : clamp(1 - (this.t - r.ouchT) / LEN, 0, 1); };
+  Game.hurtK = function (r) { return r.ouchT == null ? 0 : clamp(1 - (this.t - r.ouchT) / LEN, 0, 1); };
   Game.overlay = function (c, r) {
     if (r.hpSeen != null && r.hp < r.hpSeen) { r.ouchT = this.t; r.wound = r.cutAt; r.cutAt = null; }
     r.hpSeen = r.hp;
-    const k = this.ouch(r); if (k > 0) this.drawOuch(c, r.wound, k);
+    const k = this.hurtK(r); if (k > 0) this.drawOuch(c, r.wound, k);
     overlay.call(this, c, r);
   };
   Game.drawOuch = function (c, w, k) {

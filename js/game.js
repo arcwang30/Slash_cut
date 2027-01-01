@@ -67,7 +67,7 @@ const Game = {
     return Object.assign(q, { order: id, mood: this.moodMax() });
   },
   moodMax() { return CFG.mood + (this.run.P.mood || 0); },
-  grow(style, rate) { const T = Art.makeHair(style); T.forEach(t => t.hp = Math.random() < rate ? CFG.bossHairHp : 1); return T; },
+  grow(style, rate) { const T = Art.makeHair(style); const b = style.startsWith('boss_') && this.run && this.run.stage.boss; T.forEach(t => t.hp = Math.random() < rate ? b && b.hp || CFG.bossHairHp : 1); return T; },
   pose0() { return { x: 0, y: 0, rot: 0, act: null, actT: 0, nextAct: rnd(...CFG.firstAct), scar: 0, hurtT: 0, say: '', sayT: 0, slide: 1, fin: 0, wob: 0 }; },
   makeBoss() {
     const b = this.run.stage.boss;
@@ -262,7 +262,7 @@ const Game = {
     Art.se(c, r.score.toLocaleString('en-US'), 16, 20, 35, { align: 'left', lw: 0, fill: '#2c1e0d', w: 178 }); Art.se(c, r.mode === 'count' ? `完成 ${r.done}/${r.stage.n}` : r.mode === 'boss' ? '限時魔王' : `剩餘 ${this.remaining()} 人`, 16, 46, 20, { align: 'left', fill: '#2c1e0d', lw: 0, w: 170 });
     Art.ell(c, mirror, 62, 50, 50); c.fillStyle = low ? '#b5330f' : '#07302a'; c.fill(); Art.ring(c, mirror, 62, 126); Art.se(c, Math.ceil(r.time) + '', mirror, 62, r.time >= 100 ? 42 : 52, { lw: 0, fill: '#fbf3da', scale: low ? 1 + Math.sin(this.t * 12) * .08 : 1 });
     // 生命：5 把以內一把一把畫；6 把以上改成「剪刀 ×數字」，剪刀不縮小也不超出框
-    const many = r.hp > 5, n = Math.min(5, Math.max(r.hp0, r.hp)), g = 31.6, pw = many ? 112 : n * g + 18; Art.tile(c, W - 10 - pw, 4, pw, 50, this.ouch(r) > .25 ? '#c4160f' : '#06211e', { r: 25, b: 4, shadow: 0 });
+    const many = r.hp > 5, n = Math.min(5, Math.max(r.hp0, r.hp)), g = 31.6, pw = many ? 112 : n * g + 18; Art.tile(c, W - 10 - pw, 4, pw, 50, this.hurtK(r) > .25 ? '#c4160f' : '#06211e', { r: 25, b: 4, shadow: 0 });
     if (many) { Art.scissorIcon(c, W - 94, 38, .155, true); Art.se(c, '×' + r.hp, W - 50, 30, 34, { lw: 0, fill: '#f7e2ac' }); } else for (let i = 0; i < n; i++) Art.scissorIcon(c, W - 36 - i * g, 38, .155, i < r.hp);
     if (r.combo >= 3) { const z = 1 + Math.max(0, r.comboT - (CFG.comboWindow + (r.P.combo || 0)) + .12) * 2, s = r.combo + ''; c.save(); c.translate(90, 238 + OY); c.scale(z, z); Art.se(c, s, 0, 0, s.length > 2 ? 72 : 88, { fill: r.combo >= 30 ? '#ffb45a' : '#f7e2ac', stroke: '#2c1e0d', lw: 16 }); Art.se(c, 'COMBO', 0, 56, 28, { fill: '#7fe0c0', stroke: '#2c1e0d', lw: 9 }); c.restore(); }
     if (r.bolt && !r.over) Art.se(c, '無敵 ' + r.bolt.toFixed(1), mirror, 146, 30, { fill: '#f7e2ac', stroke: '#2c1e0d' });

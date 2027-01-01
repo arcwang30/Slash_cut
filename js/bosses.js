@@ -1,4 +1,4 @@
-/* 20 位 BOSS 的專屬造型：剪前 = 太久沒剪的亂髮，剪後 = 正常帥氣的髮型。設計圖在 design/bosses-before-after.png。
+/* BOSS 的專屬造型 (第 1～20 關；第 21 關以後在 bosses2.js)：剪前 = 太久沒剪的亂髮，剪後 = 正常帥氣的髮型。設計圖在 design/bosses-before-after.png。
    config.js 的 boss.look 對應這裡的 id。臉部平面圖座標：中心 (0,0)、y 向下、寬約 ±97；3D 零件座標：頭中心為原點、y 向上、臉朝 +z。
    title 剪後髮型的名稱 (要加進 lang.js)；eye = [寬, 上高, 下高, 眼尾上揚]、ir 瞳孔大小；head = 臉型 (jaw 越大下巴越尖，wx 臉寬)
    before(a) 可以剪的髮束：a(x, y, 半徑, 形狀, 前排?, 角度)；after(S, g, h) 剪好的髮型；beard、hat、paint 的最後一個參數 = 剪好了沒；trim 剪後短鬍的深淺；smile 剪後開懷大笑 */
@@ -131,11 +131,12 @@ const BOSS_LOOK = (() => {
       after(S, g, h) { g.add(C.cap(h, 1.36, -.46)); LR.forEach(s => part(S, s, [[.03, .5, .4], [.04, .82, .2], [.05, 1.1, -.04]], 21, 14)); LR.forEach(s => { C.flow(S, s * 1.3, .7, -.5, 12, { tip: v3(s * 3, -80, 14), lift: 7 }); C.flow(S, s * 1.52, .7, -.5, 18, { tip: v3(s * 6, -92, 2), lift: 7 }); }); for (let i = 0; i < 11; i++) { const q = 1.75 + i * .278, e = C.onHead(q, -.4, 102); S.lock([C.onHead(q, .85), C.onHead(q, .2, 107), e, e.clone().add(v3(e.x * .1, -76, e.z * .1)), e.clone().add(v3(e.x * .12, -140 - i % 3 * 8, -4))], 27, 10); } const t = new C.T.Group(); t.position.set(0, 112, -16); t.add(C.mesh(new C.T.SphereGeometry(25, 22, 16), h)); g.add(t); },
       beard(g, z, n) { stache(g, z, '#e4e6ee', n ? 40 : 76, n ? 5 : 8); goatee(g, z, '#e4e6ee', n ? 40 : 122, n ? 6 : 11, n ? 0 : 1); }, hat(g, z, n) { if (n) g.add(z.limb(z.V(-52, 122, -10), z.V(52, 112, -10), 4, '#3fb8a0'), z.ball(8, '#3fb8a0', 54, 112, -10, 2)); } }
   };
+  Object.assign(L, BOSS_MORE({ LR, BROW, v3, crown, sides, fringe, row, backNeat, burns, part, slick, trim, upLocks, band, goatee, stache, jawBeard })); // 第 21～50 關 (bosses2.js)
   for (const k in L) { // 共用的五官設定
     const p = L[k]; p.head.jaw += .1; Object.assign(p, { colors: [p.color], brow: p.brow || p.color, brows: p.brows || BROW.sword, sclera: '#fffdf8', noBlush: 1, mouth: () => false }); const own = p.paint;
     p.paint = (c, H, e, done) => {
       H.line([-8, 35, -4, 41, 2, 38], 2.6, H.dk); H.line([5, -6, 11, 14, 8, 33], 2, H.dk); if (done && p.trim) trim(c, p.color, p.trim); if (own) own(c, H, done);
-      if (!done) { LR.forEach(s => H.rg(s * 37, 27, 22, 'rgba(70,45,80,1)', .38, .45)); H.rg(0, 78, 58, 'rgba(60,45,60,1)', .3, .5); }   // 剪前：黑眼圈、鬍渣
+      if (!done) { LR.forEach(s => H.rg(s * 37, 27, 22, 'rgba(70,45,80,1)', .38, .45)); if (!p.lady) H.rg(0, 78, 58, 'rgba(60,45,60,1)', .3, .5); }   // 剪前：黑眼圈、鬍渣
     };
   }
   const make = Art.makeHair; Art.makeHair = function (style) {

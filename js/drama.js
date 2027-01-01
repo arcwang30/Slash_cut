@@ -15,7 +15,7 @@ const Drama = {
     this.k = k; this.end = !!q; this.next = next; this.g = gen(Save.d.general); this.L = this.script(k, this.g.id, this.end); this.i = -1; this.t = 0;
     const stage = STAGES[k]; this.boss = stage.boss.name; this.hud = $('#hud').hidden; $('#hud').hidden = true;
     this.q = q ? { ...q, tufts: [], ...Game.pose0(), fin: 1, slide: 1, out: 0, angry: false } : Object.assign(Object.create(Game), { run: { stage, idx: k, P: {} } }).makeBoss(); if (!q) this.q.slide = 0;
-    G3.tour = G3.viewer = null; G3.ready = 0; this.on = true; if (!q) { Sound.taiko(.6); Sound.push(); }
+    G3.tour = G3.viewer = null; G3.ready = 0; (G3.debris || []).forEach(d => d.life = 0); this.on = true; if (!q) { Sound.taiko(.6); Sound.push(); }
     UI.show(`<button class="taparea" data-go="talk" aria-label="下一句"></button><section class="talk"><b></b><p></p><i aria-hidden="true">▼</i></section><button class="btn yellow skiptalk" data-go="hush">略過</button>`, 'veil drama'); this.step(); $('.drama .taparea').focus({ preventScroll: true });
   },
   write(n) { const s = this.L[this.i].text, p = $('.talk p'), r = document.createElement('span'); r.style.visibility = 'hidden'; r.textContent = s.slice(n); p.replaceChildren(s.slice(0, n), r); this.shown = n; }, // 還沒出現的字先佔位，換行才不會跳動

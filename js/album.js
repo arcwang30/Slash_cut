@@ -35,7 +35,7 @@ Object.assign(UI, {
     this.modal(n ? `${this.rar(s.rar)}<canvas class="bigstyle" data-style="${id}" aria-hidden="true"></canvas><h2>${s.name}</h2><p class="quote">${s.say}</p><p>剪出 ${n} 次</p><button class="btn" data-go="shut">返回</button>` : `${this.rar(s.rar)}<div class="q big" data-raw>?</div><h2>未收集</h2><p>${how}</p><p>首次獎勵 ${STYLE_RULE.gold[s.rar - 1]} 金</p><button class="btn" data-go="shut">返回</button>`); this.paintStyles();
   },
   shut() { const m = $('#menu .modal'); if (m) m.remove(); },
-  paintStyles() { // 一張一張畫，50 款一次畫完手機會卡住；離開圖鑑就停
+  paintStyles() { // 一張一張畫，100 款一次畫完手機會卡住；離開圖鑑就停
     const draw = v => { v.width = v.height = v.className ? 480 : 240; v.getContext('2d').drawImage(G3.portrait(styleOf(v.dataset.style)), 0, 0, v.width, v.height); }, L = [...document.querySelectorAll('#menu canvas[data-style]:not([width])')]; L.filter(v => v.className).forEach(draw); clearTimeout(this.styleT);
     const next = () => { const v = L.find(v => !v.hasAttribute('width') && v.isConnected); if (!v) return; draw(v); this.styleT = setTimeout(next, 16); }; next();
   }
