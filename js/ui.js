@@ -58,18 +58,14 @@ const UI = {
   },
   modal(h) { const x = document.createElement('div'); x.className = 'modal'; x.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${h}</div>`; const m = $('#menu'); x.style.cssText = `top:${m.scrollTop}px;height:${m.clientHeight}px;bottom:auto`; m.append(x); /* 清單捲動後也要蓋在目前看到的畫面上；背後的清單由 css 鎖住不捲 */ x.querySelector('button')?.focus({ preventScroll: true }); },
 
-  map() {
-    const d = Save.d;
-    this.show(`${this.head('三國剃頭戰記', 'hub')}<div class="levels">${STAGES.map((s, i) => { const open = d.unlocked || i === 0 || d.stars[i - 1]; return `<button class="level ${open ? 'open' : 'lock'}${i > 19 ? ' s2' : ''}" style="${i > 19 ? `--x:${i % 5 * 25}%;--y:${((i - 20) / 5 | 0) * 20}%` : `--x:${i % 4 / 3 * 100}%;--y:${(i / 4 | 0) * 25}%`}" ${open ? `data-go="brief:${i}"` : 'disabled'}><small>${i + 1}</small><b>${s.name}</b>${open ? starRow(d.stars[i] || 0) : '<span class="locked">未解鎖</span>'}</button>`; }).join('')}</div>${d.unlocked || !CFG.demoUnlock ? '' : '<button class="link" data-go="unlock">試玩用：解鎖全部關卡</button>'}`);
-    const now = document.querySelectorAll('#menu .level')[STAGES.findIndex((s, i) => !d.stars[i])]; if (now) now.scrollIntoView({ block: 'center' }); // 直接捲到第一個還沒過的關卡
-  },
+  // map (章節選擇)、chap (章節內 10 關) 在 chapter.js
   unlock() { Save.d.unlocked = true; Save.write(); this.map(); },
   /* 挑戰任務暫時沒有入口 (軍寮按鈕改成「成就」，見 achieve.js)，頁面先留著 */
   challenge() { this.show(`${this.head('挑戰任務', 'hub')}<div class="list">${CHALLENGES.map(c => `<article class="scroll"><h2>${c.name}</h2><dl><dt>任務目標</dt><dd>${c.goal}</dd><dt>失敗條件</dt><dd>${c.lose}，或生命歸零</dd></dl><button class="btn" data-go="brief:${c.id}">接下任務</button></article>`).join('')}</div>`); },
   stage(k) { return CHALLENGES.find(c => c.id === k) || STAGES[+k]; },
   brief(k) {
     const s = this.stage(k), ch = !!s.mode; this.gear = {}; this.cur = k;
-    this.show(`${this.head(ch ? '挑戰任務' : '第 ' + (+k + 1) + ' 關', ch ? 'challenge' : 'map')}<article class="scroll"><h2>${s.name}</h2>${ch ? '' : starRow(Save.d.stars[k] || 0)}<dl><dt>任務目標</dt><dd>${ch ? s.goal : `剪完 ${s.n} 位士兵，再剪好 BOSS「${s.boss.name}」`}</dd><dt>限制時間</dt><dd>${s.sec} 秒</dd><dt>失敗條件</dt><dd>${ch ? s.lose : '時間到'}，或生命歸零</dd></dl></article>
+    this.show(`${this.head(ch ? '挑戰任務' : '第 ' + (+k + 1) + ' 關', ch ? 'challenge' : 'chap:' + Chapter.of(+k))}<article class="scroll"><h2>${s.name}</h2>${ch ? '' : starRow(Save.d.stars[k] || 0)}<dl><dt>任務目標</dt><dd>${ch ? s.goal : `剪完 ${s.n} 位士兵，再剪好 BOSS「${s.boss.name}」`}</dd><dt>限制時間</dt><dd>${s.sec} 秒</dd><dt>失敗條件</dt><dd>${ch ? s.lose : '時間到'}，或生命歸零</dd></dl></article>
     <h2 class="sub">攜帶道具</h2><div class="gear">${SHOP.map(i => `<button aria-pressed="false" data-gear="${i.id}" ${Save.d.inv[i.id] ? '' : 'disabled'}><canvas data-item="${i.icon}" aria-hidden="true"></canvas><b>${i.name}</b><small>持有 ${Save.d.inv[i.id]}</small></button>`).join('')}</div><button class="btn big wide" data-go="play">開剪！</button>`);
   },
   play() { const k = this.cur, s = this.stage(k); for (const i in this.gear) if (this.gear[i]) Save.d.inv[i]--; Save.write(); this.hide(); Game.start(s, s.mode ? -1 : +k, gen(Save.d.general), this.gear); this.gear = {}; },

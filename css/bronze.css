@@ -168,3 +168,32 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 .menu:has(>.modal){overflow:hidden}.menu>.modal{z-index:4}
 .deal .panel canvas{width:190px;height:190px;display:block;margin:0 auto -4px}.deal .panel canvas[data-item]{width:112px;height:112px}
 .deal .what{margin:0}.deal .what b{display:block;font:900 30px/1.3 var(--display);color:var(--gold)}.deal .what small{display:block;font-size:19px}.deal .two .btn{font-size:23px}
+/* 章節：五色戰旗 */
+.menu.chappage,.menu.chapin{gap:14px;padding-bottom:20px}
+.chaps{flex:1;display:flex;flex-direction:column;gap:12px}
+.chap{position:relative;flex:1 0 148px;max-height:210px;min-height:0;border:7px solid transparent;border-radius:18px;padding:0;overflow:hidden;text-align:left;color:#fff4dc;background:linear-gradient(var(--d),var(--d)) padding-box,var(--bz) border-box;box-shadow:0 5px 10px rgba(0,0,0,.5)}
+.chap.now{box-shadow:0 0 0 5px #ffd23c,0 0 20px rgba(255,210,60,.55)}
+.cbg{position:absolute;inset:0;background:linear-gradient(90deg,var(--d),color-mix(in srgb,var(--d) 92%,transparent) 36%,color-mix(in srgb,var(--c) 25%,transparent) 84%),url(../assets/chap-bg.webp) 0 var(--y)/200% 500%}
+.cface{position:absolute;right:-6px;bottom:-16px;width:186px;height:186px;background:url(../assets/chap-face.webp) var(--x) var(--y)/200% 500%}
+.cicon{display:block;width:112px;height:112px;background:url(../assets/chap-icon.webp) var(--x) 0/500% 100%}
+.chap .cicon{position:absolute;left:12px;top:50%;margin-top:-56px}
+.ctext{position:absolute;left:138px;right:128px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;text-shadow:0 0 5px var(--d),0 0 5px var(--d),0 2px 0 var(--d)}
+.ctext small{font:900 20px/1.1 var(--display);color:#ffd98a}.ctext b{font:900 33px/1.12 var(--display)}
+.cbar{width:158px;height:13px;border:2px solid #e8cb8a;border-radius:9px;background:rgba(0,0,0,.6);overflow:hidden}.cbar i{display:block;height:100%;background:#ffd23c}.cbar.full i{background:#7fe0c0}
+.cnum{font-weight:900;font-size:19px;color:#ffd23c;white-space:nowrap}
+.chap.lock{background:linear-gradient(#1a2421,#1a2421) padding-box,linear-gradient(#7d7462,#4b4536) border-box;color:#a4b3ac}.chap.lock .cbg,.chap.lock .cicon{filter:grayscale(1) brightness(.5)}.chap.lock .cface{filter:brightness(.1)}.chap.lock .ctext{text-shadow:0 0 5px #0c1311,0 0 5px #0c1311}.chap.lock .ctext :is(small,.cnum){color:#a4b3ac}.chap.lock .cnum{white-space:normal}
+.ctabs{display:flex;justify-content:space-between;align-items:center;height:84px;flex:none}.ctabs button{width:84px;height:84px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}.ctabs .cicon{width:72px;height:72px}.ctabs button:disabled .cicon{filter:grayscale(1) brightness(.5)}.ctabs [aria-current]{box-shadow:0 0 0 4px #ffd23c,0 0 14px rgba(255,210,60,.6)}.ctabs [aria-current] .cicon{width:80px;height:80px}
+.csub{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;color:#ffe6bd;text-align:left;padding:2px 4px;font:900 23px/1.25 var(--display)}.csub small{flex:none;font-size:18px;color:#7fe0c0;border-bottom:2px solid}
+.chapin .levels{gap:13px 12px;flex:1;max-height:800px;grid-template-rows:repeat(3,minmax(158px,1fr)) minmax(150px,.95fr)}.chapin .level{height:auto}.level.now{box-shadow:0 0 0 5px #ffd23c,0 0 16px rgba(255,210,60,.6)}.level .go{font:900 21px/1.25 var(--display);color:#ffd23c;text-shadow:0 0 5px #04160f,0 0 5px #04160f}
+.level.final{grid-column:1/-1;align-items:flex-start;padding:26px 190px 12px 22px;overflow:hidden}.level.final small{top:0;left:0}.level.final .duel{font:900 20px/1.2 var(--display);color:#ffd98a;text-shadow:0 0 5px #04160f,0 0 5px #04160f}.level.final b{font-size:34px;text-align:left}
+.level.final.open{background:linear-gradient(90deg,rgba(4,22,18,.88),rgba(4,22,18,.55) 50%,rgba(4,22,18,0)) padding-box,url(../assets/chap-bg.webp) 100% var(--y)/200% 500% padding-box,var(--bz) border-box}.level.final .cface{width:178px;height:178px;right:4px;bottom:-22px}.level.final.lock .cface{filter:brightness(.1)}.level.final>:not(.cface):not(small){position:relative}
+.menu.chapnew{align-items:center;justify-content:center;gap:0;padding-top:20px;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(240,217,160,.09) 0 11deg,transparent 11deg 22.5deg),#06211e;text-align:center}
+.chapnew h1{font:900 40px/1.2 var(--display);color:#ffd23c;text-shadow:0 3px 0 #2c1e0d;margin-bottom:16px}
+.flagpole{width:460px;height:22px;border-radius:11px;background:var(--bz);box-shadow:0 4px 8px rgba(0,0,0,.5);position:relative;z-index:1;flex:none}
+.cflag{width:424px;margin-top:-6px;padding:26px 30px 92px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff4dc;background:linear-gradient(var(--c),var(--d) 78%);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 58px),0 100%);transform-origin:50% 0;animation:unfurl .6s cubic-bezier(.3,1.3,.5,1) both}
+.cicon.big{width:168px;height:168px}.cflag small{font:900 26px/1 var(--display);color:#ffd98a}.cflag h2{font:900 50px/1.15 var(--display);text-shadow:0 3px 0 var(--d),0 0 8px var(--d)}
+.cstory{display:flex;flex-direction:column;gap:12px;margin-top:8px}.cstory p{font-weight:700;font-size:23px;line-height:1.45;text-wrap:balance;text-shadow:0 1px 4px var(--d);animation:storyin .5s calc(.6s + var(--i)*.55s) both}.cstory p:last-child{font-weight:900;color:#ffe08a}
+.chapnew .btn{margin-top:22px;flex:none}
+@keyframes unfurl{from{transform:scaleY(0)}}@keyframes storyin{from{opacity:0;transform:translateY(10px)}}
+[lang=ja] .ctext b{font-size:28px}[lang=ja] .cflag h2{font-size:38px}[lang=en] .ctext b{font-size:25px}[lang=en] .cflag h2{font-size:36px}[lang=en] .cstory p{font-size:21px}[lang=en] .csub{font-size:20px}[lang=en] .csub small{font-size:16px}
+.chapin .level.final.lock{background:linear-gradient(#24332e,#141f1c) padding-box,linear-gradient(#7d7462,#4b4536) border-box}.level.final.lock .duel{color:#a4b3ac}

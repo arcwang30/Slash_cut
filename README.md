@@ -15,7 +15,8 @@
 | `js/config.js` | 關卡、髮型訂單、武將、道具、商店、台詞、所有手感數值。調整企劃只改這裡 |
 | `css/bronze.css` | 介面風格「青銅玉璽」：顏色、青銅框與軍寮、武將卡的排法，蓋在 `css/style.css` 的版面上。遊戲中的框在 `js/art.js` 的 `tile`、`ring`、`fret` |
 | `js/art.js` | 2D 繪圖工具：文字、對話框、介面圖示、髮型的髮束配置 |
-| `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，揮剪動作看 `SLASH` |
+| `js/chars3d.js` | 3D 角色：骨架、IK、動作、貼圖。體格看 `BUILD`，動作看 `moves.js`，表情看 `FEEL` |
+| `js/moves.js` | 15 位武將的待機、揮剪、歡呼、驚嚇，以及對話手勢；總覽圖用 `tools/moves-sheet.js` 畫 |
 | `js/bake.js` | 把不會各自活動的零件合併成少數網格，降低手機的繪製負擔與發熱 |
 | `js/chars-more.js` | 九位新武將的髮型、工具、裙裝與配件。新增武將先看這裡 |
 | `js/ads.js` | 看廣告復活、看廣告多拿金幣。目前是測試廣告，正式廣告接在 `Ads.provider` |
@@ -44,6 +45,7 @@
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
 | `tools/stage-studio.js` | 關卡選擇的底紋與戰役縮圖（設計用，不隨遊戲載入）。第 1～20 關輸出成 `assets/stages.webp`，第 21～50 關用 `Stg.scenes2()` 輸出成 `assets/stages2.webp` |
 | `tools/boss-30.js`、`boss-30-looks.js` | 第 21～50 關 BOSS 的剪前剪後樣板（不隨遊戲載入） |
+| `tools/chapter-studio.js` | 章節選擇的三組設計樣板（不隨遊戲載入） |
 | `tools/face-studio.js` | 產生 15 位武將的預設頭像 `assets/face-*.webp`（改了武將造型後要重新產生） |
 | `tools/logo-names.html` | 日文「散髪無双」與英文名稱的 LOGO 樣板；`Logo.game()` 產生三種語言的 `assets/logo-*.webp` |
 | `tools/mem-probe.js` | 量測貼圖、畫布與模型佔用的記憶體，並自動連續遊玩（開發用） |
@@ -54,6 +56,9 @@
 | `js/story.js` | 劇情台詞：每位武將的對話、特別對話、過關感想（中文，第 1～20 關；表情與說話順序也看這裡） |
 | `js/story-ja.js`、`js/story-en.js` | 劇情的日文與英文，結構同 `story.js`，改台詞時三份要一起改 |
 | `js/drama.js` | 店內 3D 小劇場：鏡頭、對話框、略過與重看 |
+| `js/feel.js` | 依台詞內容決定對話表情；總覽圖用 `tools/talk-sheet.js` 畫 |
+| `js/taunt.js` | 輸給 BOSS 時的調侃與武將回嘴（中日英） |
+| `js/chapter.js` | 五個章節：章節選擇、章節內 10 關、新章開放與章節故事（中日英）。圖檔由 `tools/chapter-studio.js` 的 `Chap.sheets()` 輸出成 `assets/chap-*.webp` |
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
 | `js/bosses.js` | 第 1～20 關 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
 | `js/pushcue.js` | 剪完後的提示：合格印章、星星、箭頭與滑動手勢 |

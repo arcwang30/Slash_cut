@@ -142,10 +142,10 @@
       if (q.out) { const u = q.outT / .7; m.position.x += q.out * (u * 160 + u * u * 700); m.position.y += Math.sin(Math.min(u, 1) * Math.PI) * 70; m.position.z += u * 120; m.rotation.set(0, q.out * u * 13, -q.out * u * .5); }
       m.rx = lerp(m.rx || 0, sleep ? -.42 : q.nod || 0, k); m.head.position.set((q.x || 0) * .8, -(q.y || 0), 0); m.head.rotation.set(m.rx, (q.x || 0) * .0105, -(q.rot || 0));
       m.tufts.forEach((x, f) => { x.visible = !f.alive || !q.veil; if (f.alive) x.scale.setScalar(Math.max(.001, f.r / f.r0 * f.pop)); else { m.tufts.delete(f); this.scene.attach(x); Decor.tint(x); this.debris.push({ m: x, v: V((x.position.x > 0 ? 1 : -1) * rnd(90, 380), rnd(220, 560), rnd(150, 620)), w: V(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), life: 1.4 }); } });
-      const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act(e, t);
+      const hd = q.hand || q.grip; m.scratch(hd, q.side, hd && hd.x, hd && -hd.y, q.wob); m.act({ shock: 'scared', cry: 'scared', shout: 'hurt' }[e] || e, t);
       if (m.groom) m.groom(q.fin || 0); else if (q.fin && !m.fin) { m.fin = makeFinal(q.final, q.color); m.head.add(m.fin); } if (m.fin) { m.fin.scale.setScalar(q.fin < 1 ? Math.max(.01, q.fin * 1.35) : 1 + Math.sin(t * 5) * .04); m.fin.rotation.y = Math.sin(t * 2) * .35; }
       m.head.userData.eyes.forEach((y, i) => { y.visible = e === 'hurt'; const p = 1 + Math.sin(Math.min(1, (1.1 - q.hurtT) * 5) * 2.2) * .5; y.position.z = 62 + p * 28; y.scale.setScalar(p * (i ? 1.1 : .9)); });
-      m.head.userData.face({ expr: e, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, done: !!q.fin, lookX: o.lx, lookY: o.ly });
+      m.head.userData.face({ expr: e, open: o.open, t, brow: q.brow, thick: q.thick, stache: q.stache, scar: q.scar, done: !!q.fin, lookX: o.lx, lookY: o.ly });
     },
     sync(dt) {
       const r = Game.run, t = Game.t, S = this.shop; this.guests.forEach(m => m.seen = false); S.stripe.offset.y = -t * .35; S.noren.forEach((n, i) => n.rotation.x = Math.sin(t * 1.6 + i * .7) * .13); S.lamps.forEach((l, i) => l.rotation.z = Math.sin(t * 1.3 + i) * .05);
@@ -154,7 +154,7 @@
       if (typeof Drama !== "undefined" && Drama.on) { g = this.general(Drama.g); Drama.stage(this, g, dt, t, eye, look); }
       else if (!r && vw) {
         vw.t += dt; vw.idle = vw.drag ? 0 : vw.idle + dt; if (vw.idle > 10) vw.yaw += dt * .35 * Math.min(1, vw.idle - 10); /* 10 秒沒操作才開始轉 */ g = this.general(gen(vw.id)); this.pal(["shu", "wei", "wu"].indexOf(gen(vw.id).nation)); this.amb.color.set("#ffffff"); g.position.set(0, 177, 0); g.rotation.set(0, vw.yaw, 0); const c = vw.t % 1.5; const cy = Math.floor(vw.t / 1.5); if (vw.act !== "slash") vw.n = -1; else if (vw.n !== cy) { vw.n = cy; Voice.say(gen(vw.id), cy % 3 === 2 ? "heavy" : "attack"); }
-        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .42) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, expr: { slash: "angry", happy: "happy", scared: "scared" }[vw.act] || "cool" }); eye.set(0, 42, this.D * 1.2); look.y = -24; /* 上下置中：頭飾不碰頁首、鞋子不碰按鈕 */
+        g.pose(t, { swing: vw.act === "slash" ? Math.min(1, c / .62) : 1, dir: Math.floor(vw.t / 1.5) % 2 ? -1 : 1, full: !calm, act: vw.act, expr: "cool", face: vw.act === "slash" ? "angry" : vw.act === "idle" ? "cool" : MOOD[vw.id][vw.act === "happy" ? 0 : 1] }); eye.set(0, 42, this.D * 1.2); look.y = -24; /* 上下置中：頭飾不碰頁首、鞋子不碰按鈕 */
       } else if (!r) {
         g = this.general(GENERALS.find(x => x.id === Save.d.general) || GENERALS[0]); this.pal(0); this.amb.color.set('#ffffff'); g.position.set(0, H / 2 - (HERO.y + OY), HERO.z); g.rotation.set(0, 0, 0); g.pose(t, { swing: calm || this.tour ? 1 : Math.min(1, (t % 2.4) / .5), dir: Math.floor(t / 2.4) % 2 ? -1 : 1, expr: this.tour ? 'happy' : 'angry' });
         const q = this.tour ? this.tourQ || (this.tourQ = { tufts: [], color: '#2b2440', skin: '#ffd9b8', cape: '#74c0fc' }) : this.demo || (this.demo = this.newDemo()); this.pose(q, this.guest(q), dt, t, { expr: this.tour ? 'happy' : 'scared', lx: .7, ly: -.7 }); if (!this.tour && !(Decor.tryon && Decor.solo())) this.demoCut(q, t); const a = calm ? .15 : Math.sin(t * .6) * .1; eye.set(Math.sin(a) * this.D, 230, Math.cos(a) * this.D); look.y = this.tour ? 84 : 166; eye.y += look.y; if (this.tour) this.tourCam(t, eye, look); else if (Decor.tryon) Decor.cam(t, eye, look);
