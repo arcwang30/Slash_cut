@@ -33,7 +33,8 @@
 | `js/texture.js` | 髮質（捲髮、油頭、鋼絲頭「敲 3 下變軟再剪」）與「最後一刀」。數值看 `TEXTURES`、`LAST` |
 | `js/album.js` | 爆笑髮型圖鑑與抽選。髮型看 `STYLES`，機率與獎勵看 `STYLE_RULE` |
 | `js/pranks.js` | 客人搗亂的動作與判定。登場關卡、秒數看 `PRANKS` |
-| `js/facility.js` | 店面升級（理髮椅、燈籠、招牌）。價格與加成看 `FACILITY` |
+| `js/facility.js` | 店面佈置（房間、理髮椅、燈籠、招牌），只改外觀、單獨購買。款式與價格看 `FACILITY` |
+| `js/rooms.js` | 五種房間的 3D 造型。總覽圖用 `tools/room-studio.js` 產生 |
 | `js/decor.js` | 裝飾道具（工具外觀、刀光飛髮、圍布椅子）。清單與價格看 `DECOR`，只改外觀 |
 | `js/wardrobe.js` | 武將配件與服裝（只改外觀，15 位都能穿） |
 | `js/honor.js` | 稱號（成就條件看 `TITLES`）與照片相框（`FRAMES`） |
@@ -70,7 +71,7 @@
 | `js/options.js` | 設定（語言、音量、畫質／效能、省電）與 CREDIT 名單 |
 | `js/wound.js` | 失誤紅光：扣生命時畫面泛紅，砍傷客人時多一道紅色刀痕 |
 | `js/shears.js` | 開場的「雙龍金剪」 |
-| `js/confirm.js` | 購買確認視窗：招募、道具、裝飾、店面升級都先確認再扣金幣 |
+| `js/confirm.js` | 購買確認視窗：招募、道具、裝飾、店面佈置都先確認再扣金幣 |
 | `js/portrait.js` | 手機固定直式：鎖定方向，橫放時暫停並提示轉直 |
 | `js/pwa.js`、`sw.js`、`manifest.webmanifest` | 安裝按鈕、離線快取、App 名稱與圖示設定 |
 

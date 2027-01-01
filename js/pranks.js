@@ -13,7 +13,7 @@ Object.assign(Game, {
     Object.assign(q, { act: k, actT: -(r.P.foresee || 0), side: Math.random() < .5 ? -1 : 1, dur: k === 'sneeze' ? PRANKS[k].dur : PRANKS[k].dur * (r.P.hush || 1), pk: {} });
     r.prankTip = PRANKS[k].tip && (Save.d.pranks[k] || 0) < 2 ? k : null; if (r.prankTip) { Save.d.pranks[k] = (Save.d.pranks[k] || 0) + 1; Save.write(); }
   },
-  endAct(q) { const r = this.run; q.act = null; q.nextAct = r.stage.act * rnd(.7, 1.3) * (q.boss ? .6 : 1) * Fac.calm(); },
+  endAct(q) { const r = this.run; q.act = null; q.nextAct = r.stage.act * rnd(.7, 1.3) * (q.boss ? .6 : 1); },
   outwit(q, text, x, y) { const r = this.run; r.score += PRANK_BONUS * (r.P.outwit || 1); r.gauge = Math.min(100, r.gauge + (r.musouT ? 0 : 5)); this.pop(text, clamp(x, 130, 410), y, 52, '#8dff9a', false, 1); Sound.ok(); this.endAct(q); },
 
   pk_sway(q, T, spd) { const a = Math.sin(T * 3.4 * spd); return [a * 62, 0, a * .16]; },

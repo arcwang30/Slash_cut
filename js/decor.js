@@ -4,7 +4,7 @@
 const Decor = {
   tryon: null,
   get d() { const D = Save.d; return D.deco || (D.deco = { own: [], tool: '', fx: '', cape: '', chair: '' }); },
-  on(slot) { if (window.G3 && G3.tour) return ''; const t = this.tryon; return t && t.slot === slot ? t.id : this.d[slot] || ''; }, // 店面升級頁要看得到原本的椅子
+  on(slot) { if (window.G3 && G3.tour) return ''; const t = this.tryon; return t && t.slot === slot ? t.id : this.d[slot] || ''; }, // 店面佈置頁要看得到原本的椅子
   toolFor(g) { return g.id === Save.d.general && !(typeof Movie !== 'undefined' && Movie.scene) ? this.on('tool') : ''; }, // 只換出戰武將手上的工具；開場動畫維持招牌武器
   wearFor(g) { // 出戰武將身上的配件與服裝
     if (g.id !== Save.d.general) return { key: '' }; const w = { head: this.on('head'), back: this.on('back'), suit: this.on('suit') }; w.key = w.head || w.back || w.suit ? `${w.head}|${w.back}|${w.suit}` : ''; return w;

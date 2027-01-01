@@ -56,8 +56,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:none}
 .prog span,.adbar{border:4px solid transparent;border-radius:99px;background:linear-gradient(#041514,#041514) padding-box,var(--bz) border-box;height:28px}
 .prog i,.adbar i{border-radius:99px;background:linear-gradient(180deg,#d6ffec,#46c295 35%,#17765a)}
 .bar2{border:3px solid #8a6330;background:#041514;color:#fff}.bar2 i{background:linear-gradient(180deg,#5fcfa6,#17765a)}.bar2 u{font-size:15px;line-height:18px;text-shadow:0 1px 2px #000}
-.pips i{border:3px solid #a8783a;background:#041514}.pips i.on{background:linear-gradient(180deg,#d6ffec,#46c295 35%,#17765a)}
-.fac .nx b,.card .mu b{background:#a33413;color:#fff4dc}.fac h2 em{color:var(--mint)}
+.fac.own .tabs{display:flex}.fac.own .picks{display:grid;grid-template-columns:repeat(4,1fr)}.fac.own .picks.n6{grid-template-columns:repeat(3,1fr)}
+.card .mu b{background:#a33413;color:#fff4dc}.fac h2 em{color:var(--mint)}
 
 /* 武將卡：兩欄，上面是銅鏡 */
 .list:has(>.card){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin:0 -4px}
