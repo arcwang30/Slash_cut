@@ -1,6 +1,7 @@
-/* BOSS 登場「三聲戰鼓」：熄燈、兩聲鼓 → 黑影與紅眼 → 第三聲鼓落雷亮燈、名字寫出 → 絕招預告。點畫面可以略過，不扣關卡時間。
+/* BOSS 登場「三聲戰鼓」：熄燈、兩聲鼓 → 黑影與紅眼 → 第三聲鼓落雷亮燈、名字寫出 → 絕招預告 → 「開剪！」重擊大字。點畫面可以略過登場 (仍會播「開剪！」)，不扣關卡時間。
    game.js 的 bossin 狀態呼叫 bossIn (時間與聲音)，scene3d.js 呼叫 drawEntrance (畫面)。 */
 const ENTRANCE = { music: .05, drum: [.05, .383], dark: .68, eyes: .85, flash: 1.383, card: 1.88, end: 3.5, endPlain: 2.85, skip: .35 }; // 秒；music = 短曲 (assets/music/boss.aac) 開始，鼓聲、落雷都對準它的拍子；endPlain = 沒有絕招的 BOSS
+const GO = { lead: .17, hit: .22, open: .45, end: 1.1, word: [['開', '剪', '！'], ['散髪', '開始', '！'], ["LET'S", ' CUT', '!']] }; // 開剪宣告 (秒)：登場結束前 lead 秒開始；hit 大字相撞；open 起可以剪；end 消失。宣告期間不扣時間，BOSS 不出招
 STR.push(['桃園結義', '桃園の誓い', 'PEACH GARDEN OATH'], ['絕招預告', '必殺技に注意', 'SPECIAL MOVE'], ['輪流使出多種絕招！', 'いろいろな技を順番に使う！', 'Uses several moves in turn!'], ['雙戟連揮，要彈開兩次！', '二連撃！2回はじき返せ！', 'Two swings! Deflect both!'], ['義兄弟輪流助陣！', '義兄弟が順番に助太刀！', 'Sworn brothers join in turn!']);
 {
   const S = Math.sin, C = Math.cos, E = ENTRANCE, GOLD = '#ffd91f', DK = '#1a0608'; let pic = null;
@@ -13,16 +14,23 @@ STR.push(['桃園結義', '桃園の誓い', 'PEACH GARDEN OATH'], ['絕招預�
   const strike = (c, x0, y0, x1, y1, seed) => { c.beginPath(); for (let i = 0; i <= 9; i++) { const k = i / 9, x = lerp(x0, x1, k) + (i && i < 9 ? S(i * 12.9 + seed) * 52 : 0), y = lerp(y0, y1, k); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.lineJoin = 'miter'; [[30, 'rgba(255,190,60,.45)'], [13, '#ffe27a'], [5, '#fff']].forEach(([w, col]) => { c.lineWidth = w; c.strokeStyle = col; c.stroke(); }); };
   Object.assign(Game, {
     bossIn(r, q, dt) {
-      const t = r.st, was = t - dt, at = x => was < x && t >= x, end = q.boss.skill ? E.end : E.endPlain; q.slide = t >= E.dark - .15 ? 1 : 0;
-      if (t <= dt * 1.5) { pic = null; r.skipIn = false; Music.sting(Math.max(0, E.music - t)); } // 新的一場
-      if (r.skipIn) { r.skipIn = false; q.slide = 1; pic = null; r.shake = 0; this.bossGo(.35); return; }
+      let t = r.st, was = t - dt, fade = 1.2; const at = x => r.go == null && was < x && t >= x, end = q.boss.skill ? E.end : E.endPlain; q.slide = t >= E.dark - .15 ? 1 : 0;
+      if (t <= dt * 1.5) { pic = null; r.skipIn = false; r.go = null; Music.sting(Math.max(0, E.music - t)); } // 新的一場
+      if (r.skipIn) { r.skipIn = false; q.slide = 1; r.shake = 0; r.st = was = t = end; fade = .35; }
       E.drum.forEach(x => { if (at(x)) { Sound.taiko(1); Sound.tone(62, .5, 'sine', .5, 34); if (!calm) r.shake = .16; } });
       if (at(E.eyes)) { Sound.tone(70, .5, 'sawtooth', .12, 130); Sound.hiss(300, .45, .2, 900); }
       if (at(E.flash)) { Sound.boom(); Sound.taiko(1); Sound.hiss(6000, .5, .55, 400); if (!calm) r.shake = .4; }
       if (q.boss.skill && at(E.card)) Sound.taiko(.5);
-      if (t > end) { pic = null; this.bossGo(1.2); }
+      if (r.go == null) { if (t >= end - GO.lead) { pic = null; r.go = 0; r.held = null; Music.stingOff(fade); Sound.swish(); } }
+      else if (r.go >= GO.open) { Music.duck(1, .8); this.set('cut'); if (r.held) { const p = r.held; r.held = null; this.down(p); } } // 手指已經按著：直接接著剪
     },
-    bossGo(fade) { Music.stingOff(fade); Music.duck(1, fade); this.set('cut'); }, // 開打：短曲淡出，戰鬥曲回到原本音量
+    drawGo(c, t) { // 紅色筆刷橫掃，兩半大字從左右撞在一起
+      const y = 600 + OY, out = clamp((GO.end - t) * 5, 0, 1), ez = k => 1 - (1 - clamp(k, 0, 1)) ** 3, hit = t - GO.hit, w = 700 * ez(t / .16); c.fillStyle = `rgba(14,6,34,${.45 * clamp(t * 9, 0, 1) * out})`; c.fillRect(-20, -20, W + 40, H + 40); c.save(); c.globalAlpha = out; c.translate(W / 2, y); c.rotate(-.07);
+      c.save(); c.beginPath(); c.moveTo(-350, -92); for (let i = 0; i <= 14; i++) c.lineTo(-350 + w * i / 14, -92 + S(i * 2.3) * 9); for (let i = 0; i < 6; i++) c.lineTo(-350 + w + (i % 2 ? 44 : -14), -92 + i * 37); for (let i = 14; i >= 0; i--) c.lineTo(-350 + w * i / 14, 96 + C(i * 1.9) * 9); c.closePath(); c.save(); c.translate(0, 12); c.fillStyle = DK; c.fill(); c.restore(); c.fillStyle = '#d81e1e'; c.fill(); c.fillStyle = GOLD; c.fillRect(-350, -72, w, 7); c.fillRect(-350, 69, w, 7); c.restore();
+      const L = GO.word[Lang.i] || GO.word[0]; SERIF = true; c.font = fontOf(100); const m = L.map(s => c.measureText(s).width - (s === '！' ? 45 : 0)), sum = m[0] + m[1] + m[2], z = Math.min(172, 47000 / sum), d = calm ? 0 : 420 * (1 - ez((t - .06) / .16)), q = calm || hit < 0 ? 1 : 1 + .16 * Math.exp(-hit * 13); SERIF = false; c.scale(q, q); c.globalAlpha = out * clamp((t - .06) * 12, 0, 1);
+      let x = -sum / 2; L.forEach((s, i) => { Art.se(c, s, (x + m[i] / 2) * z / 100 + (i ? d : -d), 2, z, { fill: i === 2 ? GOLD : '#fff4dc', stroke: DK, lw: z * .19 }); x += m[i]; }); c.restore();
+      if (hit < 0 || calm) return; if (hit < .5) for (let i = 0; i < 2; i++) { const R = 90 + hit * (900 - i * 260); c.save(); c.globalAlpha = 1 - hit / .5; Art.ell(c, W / 2, y, R, R); c.lineWidth = 16 - i * 8; c.strokeStyle = GOLD; c.stroke(); c.restore(); } if (hit < .18) { c.fillStyle = `rgba(255,250,225,${.7 * (1 - hit / .18)})`; c.fillRect(-20, -20, W + 40, H + 40); }
+    },
     drawEntrance(c, r, q) {
       const t = r.st, end = q.boss.skill ? E.end : E.endPlain, out = clamp((end - t) * 5, 0, 1), name = Lang.tr(q.boss.name);
       if (t < E.flash) {
@@ -48,8 +56,18 @@ STR.push(['桃園結義', '桃園の誓い', 'PEACH GARDEN OATH'], ['絕招預�
       Art.se(c, I.names.map(x => Lang.tr(x).replace(/[!！]$/, '')).join(Lang.i === 2 ? ' / ' : '・'), 0, -20, 42, { fill: '#ffb45a', stroke: '#2c1e0d', lw: 8, w: 450 }); Art.se(c, Lang.tr(I.tip), 0, 36, 31, { fill: '#fff4dc', lw: 0, w: 450 }); c.restore();
     }
   });
-  const down = Game.down, draw = G3.draw;
-  Game.down = function (p) { const r = this.run; if (r && r.state === 'bossin' && !r.paused && !r.over) { if (r.st > E.skip) r.skipIn = true; return; } down.call(this, p); };
+  const { down, move, up, update, overlay } = Game, draw = G3.draw;
+  Game.update = function (dt) {
+    const r = this.run; if (r && r.go != null && !r.paused && !r.over) {
+      const was = r.go; r.go += dt; if (was < GO.hit && r.go >= GO.hit) { Sound.boom(); Sound.taiko(1); Sound.hiss(7000, .22, .4, 2500); if (!calm) r.shake = .3; }
+      if (r.state !== 'bossin') { r.time += dt; if (r.q) r.q.nextAct = Math.max(r.q.nextAct || 0, .8); } if (r.go >= GO.end) r.go = null;
+    }
+    update.call(this, dt);
+  };
+  Game.overlay = function (c, r) { overlay.call(this, c, r); if (r.go != null && !r.over) this.drawGo(c, r.go); };
+  Game.move = function (p) { const r = this.run; if (r && r.state === 'bossin') { if (r.held) r.held = p; return; } move.call(this, p); };
+  Game.up = function (...a) { if (this.run) this.run.held = null; up.apply(this, a); };
+  Game.down = function (p) { const r = this.run; if (r && r.state === 'bossin' && !r.paused && !r.over) { if (r.go != null) r.held = p; else if (r.st > E.skip) r.skipIn = true; return; } down.call(this, p); };
   G3.draw = function () { // 黑影只在登場時拍一次：只留 BOSS 一人、塗黑
     const r = Game.run, q = r && r.q, m = r && r.state === 'bossin' && q.slide && r.st < E.flash && !(pic && pic.q === q) && this.guests.get(q);
     if (m) {
