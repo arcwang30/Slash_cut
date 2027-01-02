@@ -63,6 +63,8 @@
 | `js/chapter.js` | 五個章節：章節選擇、章節內 10 關、新章開放與章節故事（中日英）。圖檔由 `tools/chapter-studio.js` 的 `Chap.sheets()` 輸出成 `assets/chap-*.webp` |
 | `js/tutorial.js` | 新手教學：六課內容、過關條件與說明頁。獎勵在 `config.js` 的 `TUTORIAL` |
 | `js/bosses.js` | 第 1～20 關 BOSS 的專屬造型：五官、臉型、剪前亂髮與剪後髮型。改造型看 `BOSS_LOOK` |
+| `js/entrance.js` | BOSS 登場「三聲戰鼓」：熄燈鼓聲、黑影紅眼、落雷現身、絕招預告 |
+| `js/glint.js` | 停手 3 秒沒剪到時，剩下的頭髮輕閃一次白光（剩 3 撮以下不閃） |
 | `js/pushcue.js` | 剪完後的提示「客人殘影」：合格印章、星星，客人左右晃、殘影與推的手勢 |
 | `js/blaze.js` | 無雙滿值「烈火燎原」：按鈕與無雙條燒起來。樣式樣板在 `tools/cue-studio.js`，提示手勢樣板在 `tools/hand-studio.js`，暫停圖示樣板在 `tools/pause-studio.js` |
 | `js/ui.js` | 選單流程與本機存檔 |

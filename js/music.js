@@ -17,7 +17,13 @@ const Music = {
     const ac = Sound.ac, s = this.src = ac.createBufferSource(), g = this.gain = ac.createGain(), L = TRACKS[id].loop; s.buffer = b; if (L) { s.loop = true; s.loopStart = L[0]; s.loopEnd = L[1]; }
     g.gain.value = TRACK_VOL[id]; s.connect(g).connect(Sound.music); s.start(0, from); this.at = ac.currentTime - from; s.onended = () => { if (this.src === s) this.src = null; };
   },
+  /* BOSS 登場的短曲：疊在戰鬥曲上播，期間把戰鬥曲壓低 */
+  async ready() { if (this.boss || !Sound.ac) return; const d = await (this.raw.boss || (this.raw.boss = fetch('assets/music/boss.aac').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(() => { this.raw.boss = null; }))); if (d && !this.boss) Sound.ac.decodeAudioData(d.slice(0), b => { this.boss = b; }, () => {}); },
+  duck(v, sec) { if (!this.src) return; const t = Sound.ac.currentTime, g = this.gain.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(TRACK_VOL[this.id] * v, t + sec); },
+  sting(wait = 0) { if (!this.boss || !this.want) return false; this.stingOff(.05); const ac = Sound.ac, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = this.boss; g.gain.value = .95; s.connect(g).connect(Sound.music); s.start(ac.currentTime + wait); this.sg = [s, g]; s.onended = () => { if (this.sg && this.sg[0] === s) this.sg = null; }; this.duck(.08, .12); return true; },
+  stingOff(fade = .8) { if (this.sg) { const [s, g] = this.sg, t = Sound.ac.currentTime; this.sg = null; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + .02); } },
   halt(fade = .15) {
+    this.stingOff(fade);
     const s = this.src; if (!s) return; const t = Sound.ac.currentTime; this.off = t - this.at; if (s.loop && this.off > s.loopEnd) this.off = s.loopStart + (this.off - s.loopStart) % (s.loopEnd - s.loopStart); this.src = null;
     this.gain.gain.setValueAtTime(this.gain.gain.value, t); this.gain.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + .02);
   },
@@ -30,7 +36,7 @@ Object.assign(Sound, { startBgm() { Music.start('battle', this.resumeBgm); this.
   Sound.init = function () { const first = !this.ac; init.call(this); if (first && this.ac && Music.id && Music.want) Music.play(Music.id); };
   Sound.sample = function () { if (!Music.src) sample.call(this); };   // 音樂正在播時，調音量直接聽得到
   const { start, finish } = Game;
-  Game.start = function (...a) { Music.id = ''; Sound.resumeBgm = false; start.apply(this, a); };
+  Game.start = function (...a) { Music.id = ''; Sound.resumeBgm = false; start.apply(this, a); Music.ready(); };
   Game.finish = function (win, why) { const was = this.run.over, W0 = Sound.win, L0 = Sound.lose; Sound.win = Sound.lose = () => {}; finish.call(this, win, why); Sound.win = W0; Sound.lose = L0; if (!was) Music.start(win ? 'win' : 'lose'); };
   const { title, hub, resume } = UI;
   UI.title = function () { const m = Music.id === 'title' && Music.src; const stop = Sound.stopBgm; if (m) Sound.stopBgm = () => {}; title.call(this); Sound.stopBgm = stop; Music.start('title'); ["title", "hub", "battle", "win", "lose"].forEach(k => Music.load(k)); };

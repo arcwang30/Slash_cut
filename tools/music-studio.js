@@ -50,6 +50,15 @@ const SONGS = {
     zheng: { from: 0, notes: `E4 1 B4 1 E5 1 G5 1 B5 4 E4 1 B4 1 E5 1 G5 1 B5 4 | C4 1 G4 1 C5 1 E5 1 G5 4 C4 1 G4 1 C5 1 E5 1 G5 4 | G4 1 B4 1 D5 1 G5 1 B5 4 G4 1 B4 1 D5 1 G5 1 B5 4 | D4 1 A4 1 D5 1 F#5 1 A5 4 D4 1 A4 1 D5 1 F#5 1 A5 4 | A4 1 C5 1 E5 1 A5 1 C6 1 A5 1 E5 1 C5 1 A4 1 C5 1 E5 1 A5 1 C6 1 A5 1 E5 1 C5 1 | B4 1 D#5 1 F#5 1 B5 1 D#6 1 B5 1 F#5 1 D#5 1 B4 1 D#5 1 F#5 1 A5 1 B5 1 D#6 1 F#6 1 B6 1` },
     pad: [0, 7], gong: [0, 6]
   },
+  boss: { // BOSS 登場 (js/entrance.js)：第 1 小節兩聲太鼓後漸強，第 2 小節 (1.33 秒) 對準落雷，第 3 小節 (2.67 秒) 收尾重擊
+    bpm: 180, intro: 0, level: .17, once: 3,
+    chords: 'E2 E2 E2', minor: 'E',
+    riff: { 1: '0..0..0.8...7.6.', 2: '0...............' },
+    drums: { 0: 'omen', 1: 'rage', 2: 'end' },
+    lead: { from: 0, voice: 'suona', double: 1, notes: `- 8 B4 2 C5 2 D#5 2 F#5 2 | E6 6 G6 2 F6 4 D#6 4 | E6 16` },
+    zheng: { from: 0, notes: `E4 1 - 3 E4 1 - 3 E4 1 F4 1 G4 1 B4 1 C5 1 D#5 1 F#5 1 B5 1 | E6 1 B5 1 G5 1 E5 1 E6 1 B5 1 G6 2 C6 2 F6 2 B5 2 D#6 2 | E6 16` },
+    pad: [0, 3], gong: [1]
+  },
   opening: { // 開場動畫 10 秒：每 1 秒換一位武將，9 秒 LOGO 重擊
     bpm: 120, intro: 0, level: .16, once: 3,
     chords: 'E2 E2 G2 A1 B1', minor: 'E A B',
@@ -126,13 +135,13 @@ const Studio = {
     };
     const BEAT = { // 每格一個十六分音符
       rock: ['K..kS..k.kK.S...', 'h.h.h.h.h.h.h.o.'], half: ['K.....k.S.....k.', 'h.h.h.h.h.h.h.h.'], groove: ['K..k..k.S..k..k.', 'h.hhh.h.h.hhh.o.'], fast: ['K.k.S.kkK.k.S.k.', 'h.h.h.h.h.h.h.h.'], drive: ['K.K.S.K.K.K.S.K.', 'o...o...o...o...'],
-      fill: ['K..kS..kSsS1223S', 'h.h.h.h.........'], taiko: ['T..t..T.T..tT.tt', '....r.......r...'], roll: ['T.t.T.t.TtTtSSSS', '................'], toll: ['T...............', '................'], opend: ['S.S.12S3K.......', 'o...............'], end: ['K...............', '................']
+      fill: ['K..kS..kSsS1223S', 'h.h.h.h.........'], taiko: ['T..t..T.T..tT.tt', '....r.......r...'], roll: ['T.t.T.t.TtTtSSSS', '................'], omen: ['T...T...t.t.TTSS', '................'], rage: ['K..KT.K.K.T.S1S3', 'o...o...o...o...'], toll: ['T...............', '................'], opend: ['S.S.12S3K.......', 'o...............'], end: ['K...............', '................']
     };
     const hit = (ch, t) => { if (ch === 'K') K.kick(t); if (ch === 'k') K.kick(t, .72); if (ch === 'S') K.snare(t); if (ch === 's') K.snare(t, .5); if (ch === 'T') K.taiko(t); if (ch === 't') K.taiko(t, .5); if (ch === 'r') K.rim(t); if (ch === 'h') K.hat(t, .8 + R() * .3); if (ch === 'o') K.hat(t, 1.2, 1); if ('123'.includes(ch)) K.tom(t, [0, 190, 140, 100][ch]); };
     const latest = (o, i) => { let v = null; for (const k in o) if (+k <= i) v = o[k]; return v; }, minor = (S.minor || '').split(' ');
     for (let i = b0; i < b1; i++) {
       const t0 = i * bar - off, root = this.midi(chords[i]), beat = latest(S.drums, i), B = BEAT[beat]; [...B[0]].forEach((c, k) => hit(c, t0 + k * Q)); [...B[1]].forEach((c, k) => hit(c, t0 + k * Q)); if (beat === 'fast' && i % 2 === 0) { K.taiko(t0, .5); K.taiko(t0 + Q * 6, .3); }
-      const sect = S.drums[i] && !/taiko|roll|fill|toll/.test(S.drums[i]); if (sect || S.drums[i - 1] === 'fill') K.crash(t0); if (beat === 'end') K.crash(t0, 1.2); if (S.gong.includes(i)) K.gong(t0);
+      const sect = S.drums[i] && !/taiko|roll|fill|toll|omen/.test(S.drums[i]); if (sect || S.drums[i - 1] === 'fill') K.crash(t0); if (beat === 'end') K.crash(t0, 1.2); if (S.gong.includes(i)) K.gong(t0);
       // 吉他與貝斯
       const rf = latest(S.riff, i); if (rf) for (let k = 0; k < 16; k++) { const c = rf[k]; if (c === '.') continue; let e = k + 1; while (e < 16 && rf[e] === '.') e++; const mute = c === 'm', add = mute ? 0 : c === 'z' ? -2 : parseInt(c, 13), long = S.once && i === n - 1, d = (e - k) * Q + (long ? 1.6 : 0); chord(t0 + k * Q, root + add + (root < 40 ? 12 : 0), d, mute, k % 4 ? .9 : 1); bass(t0 + k * Q, root + add - (root > 43 ? 12 : 0), Math.min(d, .5), k % 4 ? .5 : .62); }
       else bass(t0, root, bar * .5, .5);

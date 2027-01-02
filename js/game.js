@@ -77,7 +77,7 @@ const Game = {
   next() {
     const r = this.run;
     if (r.mode === 'count' ? r.done >= r.stage.n : r.bossDown) return this.finish(true);
-    if (r.mode === 'boss' || r.mode === 'story' && r.done >= r.stage.n) { r.q = this.makeBoss(); r.boss = true; this.set('bossin'); r.q.slide = 0; Sound.musou(); return; }
+    if (r.mode === 'boss' || r.mode === 'story' && r.done >= r.stage.n) { r.q = this.makeBoss(); r.boss = true; this.set('bossin'); r.q.slide = 0; return; }
     r.q = r.queue.shift(); r.queue.push(this.soldier()); const o = r.q.order; r.q.say = o === 'all' ? pick(LINES.enter) : ORDERS[o].say; r.q.sayT = o === 'all' ? 1.6 : 2.4; r.teach = o !== 'all' && !Save.d.orderSeen; this.set('enter');
   },
   set(s) { this.run.state = s; this.run.st = 0; },
@@ -194,7 +194,7 @@ const Game = {
     r.st += dt; r.invul = Math.max(0, r.invul - dt); r.bolt = Math.max(0, r.bolt - dt);
     const q = r.q;
     if (r.state === 'intro') { if (r.st > 1.5) this.next(); return; }
-    if (r.state === 'bossin') { q.slide = clamp((r.st - .9) * 2.5, 0, 1); if (r.st > 1.8) this.set('cut'); return; }
+    if (r.state === 'bossin') { this.bossIn(r, q, dt); return; }
     const crown = r.state === 'done' && q.boss; if (!crown) r.time -= dt; if (r.time <= 0) { r.time = 0; return this.finish(false, 'time'); }
     if (r.combo && (r.comboT -= dt) <= 0) r.combo = 0;
     if (r.state === 'enter') { q.slide = 1 - (1 - clamp(r.st / .3, 0, 1)) ** 3; if (r.st > .3) { q.slide = 1; this.set('cut'); } }
@@ -232,7 +232,7 @@ const Game = {
     c.globalAlpha = a; Art.poly(c, L.concat(R)); c.lineJoin = 'round'; c.strokeStyle = col; c.lineWidth = 15; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.globalAlpha = 1;
   },
   hairBar(c, r) {
-    const q = r.q; if (q.slide < 1 || q.fakes || r.state === 'done') return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
+    const q = r.q; if (q.slide < 1 || r.state === 'bossin' || q.fakes || r.state === 'done') return; const x = 180, y = 684 + OY, w = 180, k = q.tufts.length && r.state !== 'regrow' ? this.left() / q.tufts.length : r.state === 'done' ? 0 : 1;
     Art.tile(c, x - 6, y - 5, w + 12, 34, '#06211e', { r: 17, b: 5 }); if (k > 0) { const g = c.createLinearGradient(0, y, 0, y + 24); (q.boss ? ['#ffcf98', '#d35a25', '#a33413'] : ['#d6ffec', '#46c295', '#17765a']).forEach((f, i) => g.addColorStop([0, .35, 1][i], f)); c.beginPath(); c.roundRect(x, y + 1, Math.max(22, w * k), 22, 11); c.fillStyle = g; c.fill(); }
     Art.se(c, '髮量', x - 38, y + 12, 25, { stroke: '#2c1e0d', fill: '#f0d9a0', w: 56 });
     if (q.boss) for (let i = 0; i < q.boss.phases; i++) { const on = i >= q.phase - (r.state === 'done' ? 0 : 1); Art.tile(c, x + w + 12 + i * Math.min(25, 146 / q.boss.phases), y, 24, 24, on ? 'red' : '#06211e', { r: 12, b: 4, shadow: 0 }); }
@@ -273,7 +273,7 @@ const Game = {
     Art.se(c, '來客', 22, H - 20, 25, { align: 'left', fill: '#f0d9a0', lw: 0, w: 78 });
     if (r.q && r.q.order && !r.q.out && r.state !== 'intro') this.orderCard(c, r);
     if (r.mode !== 'boss') { const m = r.mode === 'count' ? 6 : clamp(r.stage.n - r.done - 1, 0, 6); for (let i = 0; i < m; i++) Art.miniFace(c, 122 + i * 56, H - 17, .16, r.queue[i]); if (r.mode === 'story' && !r.boss && m < 6) Art.se(c, 'BOSS', 138 + m * 56 + 14, H - 20, 24, { fill: '#ff9a5a', lw: 0 }); }
-    if (r.boss) Art.se(c, "BOSS " + r.stage.boss.name, 104, H - 20, 25, { align: "left", lw: 0, fill: '#ffb45a' });
+    if (r.boss && (r.state !== 'bossin' || r.st > ENTRANCE.flash)) Art.se(c, "BOSS " + r.stage.boss.name, 104, H - 20, 25, { align: "left", lw: 0, fill: '#ffb45a' });
     const b = document.getElementById('musou'); if (b.classList.contains('ready') !== full) { b.classList.toggle('ready', full); b.disabled = !full; }
   },
   banner(c, a, b, kind, k) { // 橫幅：上下回紋，字從兩側滑入
