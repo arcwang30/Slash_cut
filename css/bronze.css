@@ -231,6 +231,6 @@ html:lang(en) .list:has(>.card) .card h2{font-size:24px;flex-wrap:wrap;justify-c
 .seals button:first-child{justify-self:start}.seals button:last-child{justify-self:end}
 .seals svg{display:block;width:44px;height:44px;margin:0 auto 4px}.seals span{display:block;white-space:nowrap}
 .seals .main{width:206px;height:206px;border-width:14px;background:radial-gradient(circle at 50% 32%,#f0683a,#b53512 62%,#7d1f08) padding-box,var(--bz) border-box;text-shadow:0 4px 0 #5b1605}
-.seals b{display:block;width:2.1em;margin:0 auto;font-size:46px;line-height:1.08}.seals small{display:block;font-size:20px;color:#ffe08a;margin-top:6px}
+.seals b{display:block;width:2.1em;margin:0 auto;font-size:46px;line-height:1.08}
 [lang=ja] .seals b{width:auto;font-size:32px}[lang=en] .seals b{width:auto;font-size:54px}
 @media (min-aspect-ratio:52/100){.seals{margin-bottom:6px}}

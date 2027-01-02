@@ -18,14 +18,14 @@ const TITLES = [
   { id: 'crit',     name: '會心之手',     how: '累計 50 次會心一擊',    need: 50,   now: () => Stat.d.crits },
   { id: 'clean',    name: '零失誤名匠',   how: '零失誤通過一關',        need: 1,    now: () => Stat.d.clean },
   { id: 'angry',    name: '客訴之王',     how: '累計被客訴 10 次',      need: 10,   now: () => Stat.d.angry },
-  { id: 'lubu',     name: '呂布御用理髮師', how: '通過第 3 關',         need: 1,    now: () => +!!Save.d.stars[2] },
-  { id: 'peace',    name: '天下第一剪',   how: '通過第 12 關',          need: 1,    now: () => +!!Save.d.stars[11] },
-  { id: 'immortal', name: '仙人指名',     how: '通過第 20 關',          need: 1,    now: () => +!!Save.d.stars[19] },
+  { id: 'lubu',     name: '呂布御用理髮師', how: '通過第一章第 3 關',       need: 1,    now: () => +!!Save.d.stars[2] },
+  { id: 'peace',    name: '天下第一剪',   how: '通過第二章第 2 關',       need: 1,    now: () => +!!Save.d.stars[11] },
+  { id: 'immortal', name: '仙人指名',     how: '通過第二章第 10 關',       need: 1,    now: () => +!!Save.d.stars[19] },
   { id: 'star',     name: '五星店長',     how: '劇情模式拿到 60 顆星',  need: 60,   now: starsAll },
   { id: 'rich',     name: '黃金店長',     how: '收集 9 款店面裝飾',     need: 9,    now: () => Fac.count() },
   { id: 'crew',     name: '招賢納士',     how: '招募全部 15 位武將',    need: 15,   now: () => Save.d.owned.length },
   { id: 'album',    name: '髮型博士',     how: '集滿 50 款髮型',        need: 50,   now: () => Object.keys(Save.d.album).length },
-  { id: 'peach',    name: '桃園理髮師',   how: '通過第 50 關',          need: 1,    now: () => +!!Save.d.stars[49] },
+  { id: 'peach',    name: '桃園理髮師',   how: '通過第五章第 10 關',       need: 1,    now: () => +!!Save.d.stars[49] },
   { id: 'style100', name: '造型宗師',     how: '集滿 100 款髮型',       need: 100,  now: () => Object.keys(Save.d.album).length }
 ];
 const Honor = {

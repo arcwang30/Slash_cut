@@ -1,4 +1,5 @@
-/* 章節：50 關分成 5 章，每章 10 關，打完第 10 關開放下一章。UI.map = 章節選擇 (五色戰旗)、UI.chap(c) = 章節內 10 關、UI.chapNew(c) = 章節故事 (新章開放與重看共用)。
+/* 顯示的關數一律是每章 1～10 (程式裡的關卡編號仍是 0～49)。
+   章節：50 關分成 5 章，每章 10 關，打完第 10 關開放下一章。UI.map = 章節選擇 (五色戰旗)、UI.chap(c) = 章節內 10 關、UI.chapNew(c) = 章節故事 (新章開放與重看共用)。
    圖檔由 tools/chapter-studio.js 的 Chap.sheets() 輸出：chap-bg (左欄封面、右欄章末戰場)、chap-face (左欄剪前、右欄剪後)、chap-icon。
    Save.d.chap = 看過故事的章節數。文字寫成 [中, 日, 英]；日文的關卡叫「章」，所以章節叫「幕」。 */
 const CHAP_LEN = 10, CHAPTERS = [
@@ -31,7 +32,7 @@ const CHAP_LEN = 10, CHAPTERS = [
 CHAPTERS.forEach(c => STR.push(c.no, c.name, c.sub, ...c.story)); // 交給 lang.js 翻譯
 STR.push(...CHAPTERS.map(c => [`${c.no[0]}起的關卡會出現`, `${c.no[1]}以降のステージで出現`, `Appears from ${c.no[2]} onward`])); // 髮型圖鑑：這款從第幾章起出現
 STR.push(['粗髮', '太い髪', 'Thick Hair'], ['同一撮要剪兩刀', '同じ房を2回斬る', 'Cut each tuft twice'], ['新訂單', '新しい注文', 'New order'], ['鬍子一撮都別剪到', 'ヒゲは一房も切らないこと', "Don't touch a single whisker"]);
-STR.push(['通過第 {0} 關開放', '第{0}章クリアで解放', 'Clear Stage {0} to unlock'], ['{0}開放！', '{0} 開幕！', '{0} Unlocked!'], ['前往{0}', '{0}へ進む', 'Go to {0}'], ['章末決戰', '幕の決戦', 'Chapter Boss'], ['出戰！', '出陣！', 'FIGHT!'], ['看章節故事', '幕のあらすじを見る', 'Chapter story'], ['章節故事', '幕のあらすじ', 'Chapter Story'], ['全章過關！', '全ステージクリア！', 'Chapter cleared!']);
+STR.push(['通過{0}第 {1} 關開放', '{0}・第{1}章クリアで解放', 'Clear {0}, Stage {1} to unlock'], ['通過{0}第 {1} 關', '{0}・第{1}章をクリア', 'Clear {0}, Stage {1}'], ['{0}開放！', '{0} 開幕！', '{0} Unlocked!'], ['前往{0}', '{0}へ進む', 'Go to {0}'], ['章末決戰', '幕の決戦', 'Chapter Boss'], ['出戰！', '出陣！', 'FIGHT!'], ['看章節故事', '幕のあらすじを見る', 'Chapter story'], ['章節故事', '幕のあらすじ', 'Chapter Story'], ['全章過關！', '全ステージクリア！', 'Chapter cleared!']);
 
 const Chapter = {
   open: i => { const d = Save.d; return d.unlocked || !i || !!d.stars[i - 1] || !!d.stars[i]; }, // 第 i 關能不能玩
@@ -45,11 +46,11 @@ const Chapter = {
 Object.assign(UI, {
   map() {
     const now = Chapter.of(Math.max(0, Chapter.now())), d = Save.d;
-    this.show(`${this.head('三國剃頭戰記', 'hub')}<div class="chaps">${CHAPTERS.map((C, c) => { const open = Chapter.open(c * CHAP_LEN), n = Chapter.done(c), full = n === CHAP_LEN; return `<button class="chap ${open ? '' : 'lock'} ${open && c === now && !full ? 'now' : ''}" style="--c:${C.col};--d:${C.dk};--y:${c * 25}%" ${open ? `data-go="chap:${c}"` : 'disabled'}><i class="cbg"></i>${Chapter.face(c, full)}${Chapter.icon(c)}<span class="ctext"><small>${C.no[0]}</small><b>${C.name[0]}</b>${open ? `<em class="cbar ${full ? 'full' : ''}"><i style="width:${n * 10}%"></i></em><span class="cnum" data-raw>${n}/${CHAP_LEN}　★${Chapter.stars(c)}/50</span>` : `<span class="cnum">通過第 ${c * CHAP_LEN} 關開放</span>`}</span></button>`; }).join('')}</div>${d.unlocked || !CFG.demoUnlock ? '' : '<button class="link" data-go="unlock">試玩用：解鎖全部關卡</button>'}`, 'chappage');
+    this.show(`${this.head('三國剃頭戰記', 'hub')}<div class="chaps">${CHAPTERS.map((C, c) => { const open = Chapter.open(c * CHAP_LEN), n = Chapter.done(c), full = n === CHAP_LEN; return `<button class="chap ${open ? '' : 'lock'} ${open && c === now && !full ? 'now' : ''}" style="--c:${C.col};--d:${C.dk};--y:${c * 25}%" ${open ? `data-go="chap:${c}"` : 'disabled'}><i class="cbg"></i>${Chapter.face(c, full)}${Chapter.icon(c)}<span class="ctext"><small>${C.no[0]}</small><b>${C.name[0]}</b>${open ? `<em class="cbar ${full ? 'full' : ''}"><i style="width:${n * 10}%"></i></em><span class="cnum" data-raw>${n}/${CHAP_LEN}　★${Chapter.stars(c)}/50</span>` : `<span class="cnum">通過${CHAPTERS[c - 1].no[0]}第 ${CHAP_LEN} 關開放</span>`}</span></button>`; }).join('')}</div>${d.unlocked || !CFG.demoUnlock ? '' : '<button class="link" data-go="unlock">試玩用：解鎖全部關卡</button>'}`, 'chappage');
   },
   chap(c) {
     c = +c; if (!Chapter.open(c * CHAP_LEN)) return this.map(); if (!Chapter.seen(c)) return this.chapNew(c);
-    const d = Save.d, now = Chapter.now(), C = CHAPTERS[c], level = (i, last) => { const s = STAGES[i], open = Chapter.open(i), z = i > 19, pos = last ? `--y:${c * 25}%` : z ? `--x:${i % 5 * 25}%;--y:${((i - 20) / 5 | 0) * 20}%` : `--x:${i % 4 / 3 * 100}%;--y:${(i / 4 | 0) * 25}%`; return `<button class="level ${open ? 'open' : 'lock'}${z ? ' s2' : ''}${last ? ' final' : ''}${i === now && open ? ' now' : ''}" style="${pos}" ${open ? `data-go="brief:${i}"` : 'disabled'}>${last ? Chapter.face(c, d.stars[i]) : ''}<small data-raw>${i + 1}</small>${last ? '<span class="duel">章末決戰</span>' : ''}<b>${s.name}</b>${!open ? '<span class="locked">未解鎖</span>' : i === now ? '<span class="go">出戰！</span>' : starRow(d.stars[i] || 0)}</button>`; };
+    const d = Save.d, now = Chapter.now(), C = CHAPTERS[c], level = (i, last) => { const s = STAGES[i], open = Chapter.open(i), z = i > 19, pos = last ? `--y:${c * 25}%` : z ? `--x:${i % 5 * 25}%;--y:${((i - 20) / 5 | 0) * 20}%` : `--x:${i % 4 / 3 * 100}%;--y:${(i / 4 | 0) * 25}%`; return `<button class="level ${open ? 'open' : 'lock'}${z ? ' s2' : ''}${last ? ' final' : ''}${i === now && open ? ' now' : ''}" style="${pos}" ${open ? `data-go="brief:${i}"` : 'disabled'}>${last ? Chapter.face(c, d.stars[i]) : ''}<small data-raw>${i % CHAP_LEN + 1}</small>${last ? '<span class="duel">章末決戰</span>' : ''}<b>${s.name}</b>${!open ? '<span class="locked">未解鎖</span>' : i === now ? '<span class="go">出戰！</span>' : starRow(d.stars[i] || 0)}</button>`; };
     this.show(`${this.head(C.name[0], 'map')}<nav class="ctabs">${CHAPTERS.map((k, j) => { const ok = Chapter.open(j * CHAP_LEN); return `<button ${j === c ? 'aria-current="page"' : ''} aria-label="${k.no[0]}" ${ok ? `data-go="chap:${j}"` : 'disabled'}>${Chapter.icon(j)}</button>`; }).join('')}</nav><button class="csub" data-go="chapNew:${c}"><span>${C.sub[0]}</span><small>看章節故事</small></button><div class="levels">${Chapter.ids(c).map((i, j) => level(i, j === CHAP_LEN - 1)).join('')}</div>`, 'chapin');
   },
   chapNew(c) { // 第一次進入 = 開放演出；之後 = 重看故事

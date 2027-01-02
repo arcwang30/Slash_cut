@@ -39,9 +39,9 @@ const UI = {
   pick(id) { const d = Save.d; d.general = id; d.nation = gen(id).nation; if (!d.owned.includes(id)) d.owned.push(id); Save.write(); this.hub(); },
 
   hub() {
-    Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id; const at = Chapter.now(); // 下一個要打的關卡
+    Game.run = null; $('#hud').hidden = true; Sound.stopBgm(); const d = Save.d, g = gen(d.general); if (!g) return this.nation(); this.peek = g.id;
     this.show(`${this.head('武將軍寮', 'title')}<section class="hero" aria-label="按住左右滑動可旋轉武將"></section>
-    <nav class="seals"><button data-go="settings:hub"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="14.5" stroke-width="6" stroke-dasharray="6.6 4.79"/><circle cx="20" cy="20" r="9" stroke-width="7"/></svg><span>設定</span></button><button class="main" data-go="map"><b>劇情模式</b>${at >= 0 && at < STAGES.length ? `<small>第 ${at + 1} 關</small>` : ''}</button><button data-go="credit:hub"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M5 4H35V11H32V29H35V36H5V29H8V11H5ZM13 14V17H27V14ZM13 20V23H27V20ZM15 26V28.5H25V26Z"/></svg><span>CREDIT</span></button></nav>`); this.hero(0);
+    <nav class="seals"><button data-go="settings:hub"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="14.5" stroke-width="6" stroke-dasharray="6.6 4.79"/><circle cx="20" cy="20" r="9" stroke-width="7"/></svg><span>設定</span></button><button class="main" data-go="map"><b>劇情模式</b></button><button data-go="credit:hub"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M5 4H35V11H32V29H35V36H5V29H8V11H5ZM13 14V17H27V14ZM13 20V23H27V20ZM15 26V28.5H25V26Z"/></svg><span>CREDIT</span></button></nav>`); this.hero(0);
     const day = new Date().toLocaleDateString('sv'); if (d.day !== day) this.daily(day);
   },
   /* 軍寮的武將：按住左右滑動旋轉 3D 角色，點箭頭換人並立刻出戰。只列出已擁有的武將，只有一位時不顯示箭頭；招募在「武將整備」 */
@@ -73,7 +73,7 @@ const UI = {
   stage(k) { return CHALLENGES.find(c => c.id === k) || STAGES[+k]; },
   brief(k) {
     const s = this.stage(k), ch = !!s.mode; this.gear = {}; this.cur = k;
-    this.show(`${this.head(ch ? '挑戰任務' : '第 ' + (+k + 1) + ' 關', ch ? 'challenge' : 'chap:' + Chapter.of(+k))}<article class="scroll"><h2>${s.name}</h2>${ch ? '' : starRow(Save.d.stars[k] || 0)}<dl><dt>任務目標</dt><dd>${ch ? s.goal : `剪完 ${s.n} 位士兵，再剪好 BOSS「${s.boss.name}」`}</dd><dt>限制時間</dt><dd>${s.sec} 秒</dd><dt>失敗條件</dt><dd>${ch ? s.lose : '時間到'}，或生命歸零</dd></dl></article>
+    this.show(`${this.head(ch ? '挑戰任務' : '第 ' + (k % 10 + 1) + ' 關', ch ? 'challenge' : 'chap:' + Chapter.of(+k))}<article class="scroll"><h2>${s.name}</h2>${ch ? '' : starRow(Save.d.stars[k] || 0)}<dl><dt>任務目標</dt><dd>${ch ? s.goal : `剪完 ${s.n} 位士兵，再剪好 BOSS「${s.boss.name}」`}</dd><dt>限制時間</dt><dd>${s.sec} 秒</dd><dt>失敗條件</dt><dd>${ch ? s.lose : '時間到'}，或生命歸零</dd></dl></article>
     <h2 class="sub">攜帶道具</h2><div class="gear">${SHOP.map(i => `<button aria-pressed="false" data-gear="${i.id}" ${Save.d.inv[i.id] ? '' : 'disabled'}><canvas data-item="${i.icon}" aria-hidden="true"></canvas><b>${i.name}</b><small>持有 ${Save.d.inv[i.id]}</small></button>`).join('')}</div><button class="btn big wide" data-go="play">開剪！</button>`);
   },
   play() { const k = this.cur, s = this.stage(k); for (const i in this.gear) if (this.gear[i]) Save.d.inv[i]--; Save.write(); this.hide(); Game.start(s, s.mode ? -1 : +k, gen(Save.d.general), this.gear); this.gear = {}; },
