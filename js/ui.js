@@ -9,6 +9,7 @@ const $ = s => document.querySelector(s);
 const gen = id => GENERALS.find(g => g.id === id);
 const starRow = n => '<span class="stars" role="img" aria-label="' + n + ' 顆星">' + [0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}">★</i>`).join('') + '</span>';
 
+const starsOf = r => { const left = r.time / r.time0; return r.win ? 1 + (r.hits <= 1) + (r.hits === 0) + (left > .25) + (left > .4) : 0; };
 const UI = {
   gear: {},
   show(html, cls = '') {
@@ -96,7 +97,7 @@ const UI = {
   pause() { const r = Game.run; if (!r || r.over || r.paused) return; r.paused = true; Game.stroke = null; Sound.stopBgm(); this.show('', 'veil'); this.modal(`<h2>暫停</h2><button class="btn" data-go="resume">繼續剪</button><button class="btn blue" data-go="brief:${this.cur}">重新開始</button><button class="btn blue" data-go="hub">回軍寮</button>`); },
   resume() { this.hide(); if (Game.run) Game.run.paused = false; Sound.startBgm(); },
   result(r) {
-    const d = Save.d, key = r.idx < 0 ? r.stage.id : r.idx, left = r.time / r.time0, stars = r.win ? 1 + (r.hits <= 1) + (r.hits === 0) + (left > .25) + (left > .4) : 0; // 滿分 5 星：過關、失誤 1 次內、零失誤、剩餘時間 25%、40%
+    const d = Save.d, key = r.idx < 0 ? r.stage.id : r.idx, stars = starsOf(r); // 滿分 5 星：過關、失誤 1 次內、零失誤、剩餘時間 25%、40%
     const coin = Math.round((r.score / CFG.scorePerCoin + stars * 36) * (r.P.coin || 1)) + (r.loot || 0), first = r.score > (d.best[key] || 0); d.coins += coin; r.coin = coin; if (first) d.best[key] = r.score; if (r.idx >= 0) d.stars[r.idx] = Math.max(d.stars[r.idx] || 0, stars);
     Save.write();
     const nx = r.idx >= 0 && r.win && STAGES[r.idx + 1]; this.show('', 'veil');

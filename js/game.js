@@ -77,7 +77,7 @@ const Game = {
   next() {
     const r = this.run;
     if (r.mode === 'count' ? r.done >= r.stage.n : r.bossDown) return this.finish(true);
-    if (r.mode === 'boss' || r.mode === 'story' && r.done >= r.stage.n) { r.q = this.makeBoss(); r.boss = true; this.set('bossin'); r.q.slide = 0; return; }
+    if (r.mode === 'boss' || r.mode === 'story' && r.done >= r.stage.n) { r.q = this.makeBoss(); r.boss = true; this.set('bossin'); r.q.slide = 0; G3.tidy(); return; }
     r.q = r.queue.shift(); r.queue.push(this.soldier()); const o = r.q.order; r.q.say = o === 'all' ? pick(LINES.enter) : ORDERS[o].say; r.q.sayT = o === 'all' ? 1.6 : 2.4; r.teach = o !== 'all' && !Save.d.orderSeen; this.set('enter');
   },
   set(s) { this.run.state = s; this.run.st = 0; },
@@ -177,7 +177,8 @@ const Game = {
   clearItems() { this.run.items.forEach(i => { if (!i.gone) this.puff(i.x, i.y || i.y0); }); this.run.items = []; }, // 收場：場上的炸彈、道具化成一陣煙
   finish(win, why) {
     const r = this.run; if (r.over) return; r.over = true; r.win = win; r.why = why; r.endT = 0; this.stroke = null; this.trail = []; this.clearItems(); Sound.stopBgm();
-    if (win) { r.score += Math.ceil(r.time) * 50; Sound.win(); } else Sound.lose();
+    if (win) { r.score += Math.ceil(r.time) * 50; Sound.win(); if (r.mode === 'story' && r.idx >= 0) { const S = Save.d.stars; S[r.idx] = Math.max(S[r.idx] || 0, starsOf(r)); Save.write(); } } // 過關當下就存檔：之後的演出、劇情中斷也不用重打
+    else Sound.lose();
     this.pop(win ? '天下一剃!' : why === 'hp' ? '信譽掃地…' : '時間到!', W / 2, 420 + OY, 66, win ? '#ffd91f' : '#9ad0ff', false, 2);
   },
   pop(s, x, y, size, fill, burst, life = .85) { if (this.run) this.run.pops.push({ s, x, y, size, fill, burst, life, L: life, rot: rnd(-.16, .16) }); },

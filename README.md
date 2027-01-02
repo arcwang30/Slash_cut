@@ -45,6 +45,7 @@
 | `js/opening.js` | 開場流程：團隊 LOGO、點擊開始、青銅大門、標題圍布轉場 |
 | `js/crawl.js` | 開場星空跑字「髮油之亂」：三語故事、捲動速度、最後一句的時間點 |
 | `js/movie.js` | 10 秒開場動畫「六將集結」：鏡頭、招牌動作、姓名大字、音效時間點 |
+| `tools/gpu-probe.js`、`tools/finish-probe.js` | 顯示記憶體量測、過關流程壓力測試（絕招中或無雙中打倒 BOSS、顯示記憶體被收走） |
 | `tools/stage-studio.js` | 關卡選擇的底紋與戰役縮圖（設計用，不隨遊戲載入）。第 1～20 關輸出成 `assets/stages.webp`，第 21～50 關用 `Stg.scenes2()` 輸出成 `assets/stages2.webp` |
 | `tools/boss-30.js`、`boss-30-looks.js` | 第 21～50 關 BOSS 的剪前剪後樣板（不隨遊戲載入） |
 | `tools/chapter-studio.js` | 章節選擇的三組設計樣板（不隨遊戲載入） |

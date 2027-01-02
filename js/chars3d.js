@@ -5,9 +5,14 @@ window.Chars3D = K => {
   const sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, gs = x => Math.exp(-x * x), cache = {}, used = {}; let tick = 0; const memo = (k, f) => { used[k] = ++tick; if (!cache[k]) { cache[k] = f(); mapsOf(cache[k]).forEach(t => t.kept = 1); } return cache[k]; }; // kept = 大家共用的貼圖，釋放角色時不要一起丟
   /* 貼圖快取的上限：超過 max (位元組) 時，從最久沒用的開始丟；roots 裡正在顯示的不動。丟掉的下次用到會重畫 */
   const mapsOf = v => { const S = new Set(), add = m => [].concat(m || []).forEach(x => { if (x.map) S.add(x.map); }); if (v.isTexture) S.add(v); else if (v.isMaterial) add(v); else if (v.isObject3D) v.traverse(o => add(o.material)); return S; };
+  const bytes = g => { let n = g.index ? g.index.array.byteLength : 0; for (const k in g.attributes) n += g.attributes[k].array.byteLength; return n; };
+  const trimGeo = (max, live) => { // 髮型、臉型等共用模型 (沒有貼圖的快取)：沒在用的最多留 max 位元組，其餘從最久沒用的開始丟，不然玩越多關佔越多記憶體
+    const L = []; let sum = 0; for (const k in cache) { const v = cache[k], G = []; if (v.isBufferGeometry) G.push(v); else if (v.isObject3D) v.traverse(o => o.geometry && G.push(o.geometry)); if (!G.length || G.some(g => live.has(g))) continue; const n = G.reduce((a, g) => a + bytes(g), 0); sum += n; L.push([k, G, n]); }
+    L.sort((a, b) => used[a[0]] - used[b[0]]).forEach(([k, G, n]) => { if (sum <= max) return; sum -= n; delete cache[k]; delete used[k]; G.forEach(g => g.dispose()); });
+  };
   const trim = (max, roots) => {
     const live = new Set(), num = new Map(), L = [], size = t => t.image ? t.image.width * t.image.height * 5.3 : 0; let sum = 0;
-    roots.forEach(r => r && r.traverse(o => { if (o.geometry) live.add(o.geometry); [].concat(o.material || []).forEach(m => { live.add(m); if (m.map) live.add(m.map); }); }));
+    roots.forEach(r => r && r.traverse(o => { if (o.geometry) live.add(o.geometry); [].concat(o.material || []).forEach(m => { live.add(m); if (m.map) live.add(m.map); }); })); trimGeo(max / 12, live);
     for (const k in cache) { const v = cache[k], M = mapsOf(v); if (!M.size) continue; M.forEach(t => { if (!num.has(t)) sum += size(t); num.set(t, (num.get(t) || 0) + 1); }); const on = [...M].every(t => live.has(t)) || live.has(v); L.push({ k, v, M, on }); }
     if (sum <= max) return sum; L.filter(x => !x.on).sort((a, b) => used[a.k] - used[b.k]).forEach(({ k, v, M }) => {
       if (sum <= max) return; delete cache[k]; delete used[k]; if (v.isMaterial) v.dispose(); if (v.isObject3D) v.traverse(o => { if (o.geometry && !live.has(o.geometry)) o.geometry.dispose(); });
